@@ -1,0 +1,32 @@
+name: Issues
+
+# Mirrors ISSUES.md to GitHub issues.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ISSUES.md"
+      - "tools/issues.py"
+      - "tools/sync_issues.py"
+      - ".github/workflows/issues.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Never two synchronisations at once: they could create duplicates.
+concurrency:
+  group: issues
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Synchronise ISSUES.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/sync_issues.py

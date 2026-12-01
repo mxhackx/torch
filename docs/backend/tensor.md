@@ -25,6 +25,13 @@ offset + somme(indice[i] * strides[i])
 
 Multipliée par la taille du dtype, elle donne l'octet dans le storage.
 
+## Ordre des dimensions
+
+`shape`, `strides` et les indices suivent l'ordre **(z, y, x)**. La dernière
+dimension, x, varie le plus vite : son stride vaut 1. Pour une forme
+`{z, y, x}`, les strides sont `{y * x, x, 1}` et la position d'un élément est
+`z_i * y * x + y_i * x + x_i`.
+
 ## Choix
 
 - **Tableaux de taille fixe** (8 dimensions) : une seule allocation pour la

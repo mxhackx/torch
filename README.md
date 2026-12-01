@@ -1,0 +1,145 @@
+# libbackend
+
+Une bibliothèque de tenseurs multidimensionnels écrite en C11.
+
+**Documentation : https://mxhackx.github.io/torch/**
+
+> Projet en cours de développement. On peut créer un tenseur, le décrire et lire
+> ses éléments. Il n'y a pas encore de fonction publique pour écrire des
+> données, ni d'opérations de calcul.
+
+## Fonctionnalités présentes
+
+### Tenseurs
+
+- Jusqu'à 8 dimensions, ainsi que les scalaires et les tenseurs vides.
+- Ordre des dimensions **(z, y, x)** : x, la dernière, est contiguë en mémoire.
+- Lecture d'un élément, avec indices négatifs comptés depuis la fin.
+- Vérification de la validité d'un tenseur et des débordements de taille.
+
+### Types d'éléments
+
+`bool`, `uint8`, `int32`, `int64`, `float32`, `float64`.
+
+### Erreurs
+
+Chaque échec donne un message `fonction: cause`, propre à chaque thread :
+
+```
+tensor_get: index 3 out of range for dim 1 of size 3
+```
+
+### API publique
+
+| Fonction | Rôle |
+| --- | --- |
+| `tensor_new` | Créer un tenseur (données non initialisées) |
+| `tensor_release` | Libérer un tenseur |
+| `tensor_get` | Lire un élément |
+| `tensor_shape` | Obtenir la taille de chaque dimension |
+| `tensor_numel` | Compter les éléments |
+| `tensor_is_empty` | Savoir si le tenseur est vide |
+| `tensor_is_valid` | Vérifier sa cohérence |
+| `last_error`, `clear_error` | Lire et effacer le dernier message d'erreur |
+
+`include/main.h` déclare aussi des fonctions **pas encore écrites** (écriture,
+vues, calculs). Seules celles du tableau sont utilisables.
+
+### En interne
+
+- `storage` : mémoire partagée avec compteur de références, copie, clonage et
+  redimensionnement.
+- `dtype` : tailles, noms, familles, promotion et conversion des types.
+
+## Démarrage rapide
+
+Il faut `gcc` et `make`.
+
+```sh
+cd api
+make
+```
+
+Exemple, dans un fichier `demo.c` à la racine :
+
+```c
+#include <inttypes.h>
+#include "main.h"
+
+int main(void)
+{
+    const uint64_t shape[2] = {2, 3};
+    tensor_t *t = tensor_new(2, shape, 2, DT_INT32);
+
+    if (!t){
+        fprintf(stderr, "%s\n", last_error());
+        return 1;
+    }
+    printf("elements: %zu\n", tensor_numel(t));
+    printf("shape: %" PRIu64 "x%" PRIu64 "\n",
+        tensor_shape(t)[0], tensor_shape(t)[1]);
+    tensor_release(t);
+    return 0;
+}
+```
+
+```sh
+gcc -std=c11 demo.c -Iapi/include -Lapi -lbackend -o demo
+LD_LIBRARY_PATH=api ./demo
+```
+
+```
+elements: 6
+shape: 2x3
+```
+
+## Tests
+
+Les tests utilisent [Criterion](https://github.com/Snaipe/Criterion), avec
+AddressSanitizer et UBSan.
+
+```sh
+cd api
+make tests_run    # lancer les tests
+make coverage     # couverture, avec gcovr
+```
+
+Certains tests échouent actuellement à cause de problèmes connus.
+
+## Problèmes connus
+
+Ils sont listés dans [ISSUES.md](ISSUES.md). Le plus important : une dimension de
+taille 1 fait planter `tensor_is_valid` et `tensor_get`.
+
+```sh
+make issues       # les afficher dans le terminal
+```
+
+## Organisation
+
+```
+api/
+├── include/        headers communs
+├── src/
+│   ├── error/      messages d'erreur
+│   ├── storage/    mémoire
+│   └── tensor/     tenseurs et dtypes
+└── tests/src/      tests
+docs/               documentation et site
+tools/              scripts du projet
+```
+
+Conventions : au plus 5 fonctions non statiques et 5 statiques par fichier ; les
+fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
+`set`) ont leur propre fichier ; le code est commenté pour Doxygen.
+
+## Documentation
+
+- [Guide et référence de l'API](docs/api/index.md)
+- [Conception interne](docs/backend/architecture.md)
+- Pour la générer en local, avec Python 3.12, Doxygen et Graphviz :
+  `cd docs && make`
+
+## Licence
+
+[MIT](LICENSE)

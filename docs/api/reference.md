@@ -22,6 +22,20 @@ Un tenseur est manipulé par un pointeur `tensor_t *`.
 
 `MAX_NDIM` vaut 8.
 
+## Ordre des dimensions
+
+`shape` et `indices` se lisent dans l'ordre **(z, y, x)** : la dimension la plus
+externe d'abord, x en dernier.
+
+| ndim | Ordre | Exemple `shape` |
+| --- | --- | --- |
+| 1 | (x) | `{4}` : 4 valeurs |
+| 2 | (y, x) | `{3, 4}` : 3 lignes de 4 colonnes |
+| 3 | (z, y, x) | `{2, 3, 4}` : 2 plans de 3 lignes et 4 colonnes |
+
+Au-delà de 3 dimensions, les nouvelles s'ajoutent à gauche. Les éléments voisins
+en x sont contigus en mémoire.
+
 ## tensor_new
 
 ```c
@@ -66,9 +80,6 @@ Retourne `true` en cas de succès. En cas d'échec, `out` n'est pas modifié.
 
 **Problème connu :** `tensor_get` et `tensor_is_valid` plantent (division par
 zéro) si une dimension vaut 1.
-
-**Attention :** le header `proto.h` déclare encore l'ancienne signature, sans
-`indices_len`.
 
 ## tensor_numel
 

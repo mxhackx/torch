@@ -68,6 +68,16 @@ Quand le code change, mettre à jour les pages concernées.
   `.c` de `api/src/`.
 - Quand un fichier dépasse, le découper par thème, sans changer le contenu des
   fonctions, puis relancer les tests.
+- Une « fonction dieu » (plus de **60 lignes**) est seule dans son fichier.
+- Les fonctions primordiales (`new`, `get`, `set`) sont seules dans leur
+  fichier, avec uniquement les fonctions `static` qui les servent.
+
+### Commentaires Doxygen
+
+- Chaque fichier de `api/include/` et `api/src/` commence par un bloc `@file`
+  avec `@brief`.
+- Chaque fonction est commentée avec `@brief`, `@param`, `@return`, et `@note`
+  si besoin.
 
 ## À tenir à jour au fil du projet
 
@@ -75,11 +85,13 @@ Après chaque changement du code, vérifier :
 
 | Fichier ou dossier | Quand le modifier |
 | --- | --- |
-| `ISSUES.md` | Problème trouvé, corrigé, ou lignes déplacées (`make issues`) |
+| `ISSUES.md` | Problème trouvé, corrigé, ou lignes déplacées (`make issues`) ; source des issues GitHub (`tools/sync_issues.py`) |
 | `api/tests/src/` | Fonction ajoutée ou modifiée |
+| `README.md` | Fonctionnalité ajoutée ou retirée, problème majeur corrigé |
 | `docs/api/`, `docs/backend/` | Comportement, signature ou fichier modifié |
 | `docs/build_site.py` (`PAGES`) | Page ajoutée au site |
 | `docs/Doxyfile` | Nouveau dossier de sources |
+| `.github/workflows/docs.yml` | Changement de la génération du site |
 | `.gitignore` | Nouveau type de fichier généré |
 | `CLAUDE.md` | Nouvelle règle ou nouvelle structure |
 

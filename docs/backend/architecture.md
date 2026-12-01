@@ -19,17 +19,22 @@ Plusieurs tenseurs peuvent ainsi partager les mêmes données sans les copier.
 
 ## Fichiers
 
-Un fichier `.c` contient au plus 5 fonctions non statiques et 5 statiques.
+Un fichier `.c` contient au plus 5 fonctions non statiques et 5 statiques. Les
+fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
+`set`) ont leur propre fichier.
 
 | Module | Fichier | Contenu |
 | --- | --- | --- |
 | error | `error.c` | message d'erreur |
-| storage | `storage.c` | création, références, libération, taille |
+| storage | `new.c` | création |
+| storage | `storage.c` | références, libération, redimensionnement |
 | storage | `data.c` | accès, remplissage, échange |
 | storage | `info.c` | taille, compteur, état |
 | storage | `copy.c` | copies et clone |
-| tensor | `tensor.c` | création et libération |
-| tensor | `valid.c` | validité du layout |
+| tensor | `new.c` | création |
+| tensor | `tensor.c` | libération |
+| tensor | `layout.c` | vérification du layout |
+| tensor | `valid.c` | validité d'un tenseur |
 | tensor | `info.c` | nombre d'éléments, forme, vide |
 | tensor | `get.c` | lecture d'un élément |
 | tensor | `dtype.c` | tailles, noms, promotion |
