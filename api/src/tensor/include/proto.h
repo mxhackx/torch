@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Prototypes des tenseurs et des dtypes.
+ */
 #ifndef TENSOR_PROTO_H
     #define TENSOR_PROTO_H
     #include "struct.h"
@@ -12,6 +16,8 @@ const char *dtype_name(int d);
 
 int dtype_promote(int a, int b);
 int dtype_can_cast(int from, int to);
+
+bool check_tensor_layout(const tensor_t *tensor);
 
 
 /* device_t : à adapter (ici supposé défini dans le module storage) */
@@ -35,234 +41,234 @@ int dtype_can_cast(int from, int to);
  * Ordre : de la plus importante (1) à la moins importante (74)
  * ============================================================ */
 
-/* 1  Crée un Tensor avec une shape et un dtype */
+/** @brief Crée un Tensor avec une shape et un dtype (n° 1) */
 API tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape, size_t shape_len, dtype_t dtype);
 
-/* 2  Détruit le Tensor et libère son Storage si nécessaire */
+/** @brief Détruit le Tensor et libère son Storage si nécessaire (n° 2) */
 API void tensor_release(tensor_t *tensor);
 
-/* 3  Vérifie que les invariants du Tensor sont respectés */
+/** @brief Vérifie que les invariants du Tensor sont respectés (n° 3) */
 API bool tensor_is_valid(const tensor_t *tensor);
 
-/* 4  Nombre total d'éléments */
+/** @brief Nombre total d'éléments (n° 4) */
 API size_t tensor_numel(const tensor_t *t);
 
-/* 5  Taille de chaque dimension */
+/** @brief Taille de chaque dimension (n° 5) */
 API const uint64_t *tensor_shape(const tensor_t *t);
 
-/* 6  Lit un élément à partir de ses indices (copié dans out) */
-API bool tensor_get(const tensor_t *t, const int64_t *indices, void *out);
+/** @brief Lit un élément à partir de ses indices (copié dans out) (n° 6) */
+API bool tensor_get(const tensor_t *tensor, const int64_t *indices, size_t indices_len, void *out);
 
-/* 7  Modifie un élément à partir de ses indices */
+/** @brief Modifie un élément à partir de ses indices (n° 7) */
 API bool tensor_set(tensor_t *t, const int64_t *indices, const void *value);
 
-/* 8  Accès direct aux données (lecture/écriture) */
+/** @brief Accès direct aux données (lecture/écriture) (n° 8) */
 API void *tensor_data(tensor_t *t);
 
-/* 9  Nombre de dimensions */
+/** @brief Nombre de dimensions (n° 9) */
 API uint8_t tensor_ndim(const tensor_t *t);
 
-/* 10 Pas en mémoire pour avancer dans chaque dimension */
+/** @brief Pas en mémoire pour avancer dans chaque dimension (n° 10) */
 API const int64_t *tensor_strides(const tensor_t *t);
 
-/* 11 Taille totale des données en octets */
+/** @brief Taille totale des données en octets (n° 11) */
 API size_t tensor_nbytes(const tensor_t *t);
 
-/* 12 Taille d'un élément en octets */
+/** @brief Taille d'un élément en octets (n° 12) */
 API size_t tensor_itemsize(const tensor_t *t);
 
-/* 13 Type des éléments */
+/** @brief Type des éléments (n° 13) */
 API dtype_t tensor_dtype(const tensor_t *t);
 
-/* 14 Vérifie si les données sont rangées d'un seul bloc, dans l'ordre */
+/** @brief Vérifie si les données sont rangées d'un seul bloc, dans l'ordre (n° 14) */
 API bool tensor_is_contiguous(const tensor_t *t);
 
-/* 15 Crée une vue partageant le Storage */
+/** @brief Crée une vue partageant le Storage (n° 15) */
 API tensor_t *tensor_view(const tensor_t *t, uint8_t ndim, const int64_t *shape,
                         const int64_t *strides, int64_t offset);
 
-/* 16 Change la shape (partage le Storage si possible, sinon copie) */
+/** @brief Change la shape (partage le Storage si possible, sinon copie) (n° 16) */
 API tensor_t *tensor_reshape(const tensor_t *t, uint8_t ndim, const int64_t *shape);
 
-/* 17 Renvoie une version contiguë (copie seulement si nécessaire) */
+/** @brief Renvoie une version contiguë (copie seulement si nécessaire) (n° 17) */
 API tensor_t *tensor_contiguous(const tensor_t *t);
 
-/* 18 Fait une copie indépendante */
+/** @brief Fait une copie indépendante (n° 18) */
 API tensor_t *tensor_clone(const tensor_t *t);
 
-/* 19 Copie les données de src dans dst */
+/** @brief Copie les données de src dans dst (n° 19) */
 API bool tensor_copy(tensor_t *dst, const tensor_t *src);
 
-/* 20 Crée un Tensor à partir de données existantes (copiées) */
+/** @brief Crée un Tensor à partir de données existantes (copiées) (n° 20) */
 API tensor_t *tensor_from_data(const void *data, uint8_t ndim, const int64_t *shape,
                              dtype_t dtype);
 
-/* 21 Crée un Tensor rempli de 0 */
+/** @brief Crée un Tensor rempli de 0 (n° 21) */
 API tensor_t *tensor_zeros(uint8_t ndim, const int64_t *shape, dtype_t dtype);
 
-/* 22 Crée un Tensor rempli de 1 */
+/** @brief Crée un Tensor rempli de 1 (n° 22) */
 API tensor_t *tensor_ones(uint8_t ndim, const int64_t *shape, dtype_t dtype);
 
-/* 23 Crée un Tensor rempli avec une valeur */
+/** @brief Crée un Tensor rempli avec une valeur (n° 23) */
 API tensor_t *tensor_full(uint8_t ndim, const int64_t *shape, dtype_t dtype,
                         const void *value);
 
-/* 24 Crée un Tensor sans initialiser les données */
+/** @brief Crée un Tensor sans initialiser les données (n° 24) */
 API tensor_t *tensor_empty(uint8_t ndim, const int64_t *shape, dtype_t dtype);
 
-/* 25 Position de départ des données en mémoire */
+/** @brief Position de départ des données en mémoire (n° 25) */
 API int64_t tensor_offset(const tensor_t *t);
 
-/* 26 Vérifie si le Tensor est vide */
+/** @brief Vérifie si le Tensor est vide (n° 26) */
 API bool tensor_is_empty(const tensor_t *t);
 
-/* 27 Met tous les éléments à 0 */
+/** @brief Met tous les éléments à 0 (n° 27) */
 API bool tensor_zero(tensor_t *t);
 
-/* 28 Remplit tous les éléments avec une valeur */
+/** @brief Remplit tous les éléments avec une valeur (n° 28) */
 API bool tensor_fill(tensor_t *t, const void *value);
 
-/* 29 Accès aux données en lecture seule */
+/** @brief Accès aux données en lecture seule (n° 29) */
 API const void *tensor_const_data(const tensor_t *t);
 
-/* 30 Additionne élément par élément */
+/** @brief Additionne élément par élément (n° 30) */
 API tensor_t *tensor_add(const tensor_t *a, const tensor_t *b);
 
-/* 31 Multiplie élément par élément */
+/** @brief Multiplie élément par élément (n° 31) */
 API tensor_t *tensor_mul(const tensor_t *a, const tensor_t *b);
 
-/* 32 Soustrait élément par élément */
+/** @brief Soustrait élément par élément (n° 32) */
 API tensor_t *tensor_sub(const tensor_t *a, const tensor_t *b);
 
-/* 33 Divise élément par élément */
+/** @brief Divise élément par élément (n° 33) */
 API tensor_t *tensor_div(const tensor_t *a, const tensor_t *b);
 
-/* 34 Multiplication de matrices */
+/** @brief Multiplication de matrices (n° 34) */
 API tensor_t *tensor_matmul(const tensor_t *a, const tensor_t *b);
 
-/* 35 Somme des valeurs (sur un axe) */
+/** @brief Somme des valeurs (sur un axe) (n° 35) */
 API tensor_t *tensor_sum(const tensor_t *t, int axis, bool keepdim);
 
-/* 36 Échange deux dimensions */
+/** @brief Échange deux dimensions (n° 36) */
 API tensor_t *tensor_transpose(const tensor_t *t, uint8_t dim0, uint8_t dim1);
 
-/* 37 Réordonne les dimensions (dims : tableau de ndim indices) */
+/** @brief Réordonne les dimensions (dims : tableau de ndim indices) (n° 37) */
 API tensor_t *tensor_permute(const tensor_t *t, const uint8_t *dims);
 
-/* 38 Ajoute une dimension de taille 1 */
+/** @brief Ajoute une dimension de taille 1 (n° 38) */
 API tensor_t *tensor_unsqueeze(const tensor_t *t, uint8_t dim);
 
-/* 39 Supprime les dimensions de taille 1 */
+/** @brief Supprime les dimensions de taille 1 (n° 39) */
 API tensor_t *tensor_squeeze(const tensor_t *t);
 
-/* 40 Extrait une tranche [start, stop) avec un pas */
+/** @brief Extrait une tranche [start, stop) avec un pas (n° 40) */
 API tensor_t *tensor_slice(const tensor_t *t, uint8_t dim, int64_t start,
                          int64_t stop, int64_t step);
 
-/* 41 Extrait une portion d'une dimension (début + longueur) */
+/** @brief Extrait une portion d'une dimension (début + longueur) (n° 41) */
 API tensor_t *tensor_narrow(const tensor_t *t, uint8_t dim, int64_t start,
                           int64_t length);
 
-/* 42 Étend virtuellement des dimensions, sans copie (strides à 0) */
+/** @brief Étend virtuellement des dimensions, sans copie (strides à 0) (n° 42) */
 API tensor_t *tensor_expand(const tensor_t *t, uint8_t ndim, const int64_t *shape);
 
-/* 43 Aligne deux Tensors de shapes différentes (vues broadcastées) */
+/** @brief Aligne deux Tensors de shapes différentes (vues broadcastées) (n° 43) */
 API bool tensor_broadcast(const tensor_t *a, const tensor_t *b,
                           tensor_t **out_a, tensor_t **out_b);
 
-/* 44 Adapte un Tensor à une shape cible */
+/** @brief Adapte un Tensor à une shape cible (n° 44) */
 API tensor_t *tensor_broadcast_to(const tensor_t *t, uint8_t ndim, const int64_t *shape);
 
-/* 45 Calcule la shape commune de deux shapes (false si incompatibles) */
+/** @brief Calcule la shape commune de deux shapes (false si incompatibles) (n° 45) */
 API bool tensor_broadcast_shape(uint8_t ndim_a, const int64_t *shape_a,
                                 uint8_t ndim_b, const int64_t *shape_b,
                             uint8_t *out_ndim, int64_t *out_shape);
 
-/* 46 Compare : « égal ? » (résultat : Tensor booléen) */
+/** @brief Compare : « égal ? » (résultat : Tensor booléen) (n° 46) */
 API tensor_t *tensor_equal(const tensor_t *a, const tensor_t *b);
 
-/* 47 Compare : « différent ? » */
+/** @brief Compare : « différent ? » (n° 47) */
 API tensor_t *tensor_not_equal(const tensor_t *a, const tensor_t *b);
 
-/* 48 Compare : « strictement plus grand ? » */
+/** @brief Compare : « strictement plus grand ? » (n° 48) */
 API tensor_t *tensor_greater(const tensor_t *a, const tensor_t *b);
 
-/* 49 Compare : « strictement plus petit ? » */
+/** @brief Compare : « strictement plus petit ? » (n° 49) */
 API tensor_t *tensor_less(const tensor_t *a, const tensor_t *b);
 
-/* 50 Compare : « plus grand ou égal ? » */
+/** @brief Compare : « plus grand ou égal ? » (n° 50) */
 API tensor_t *tensor_greater_equal(const tensor_t *a, const tensor_t *b);
 
-/* 51 Compare : « plus petit ou égal ? » */
+/** @brief Compare : « plus petit ou égal ? » (n° 51) */
 API tensor_t *tensor_less_equal(const tensor_t *a, const tensor_t *b);
 
-/* 52 Produit scalaire de deux vecteurs */
+/** @brief Produit scalaire de deux vecteurs (n° 52) */
 API tensor_t *tensor_dot(const tensor_t *a, const tensor_t *b);
 
-/* 53 Moyenne des valeurs (sur un axe) */
+/** @brief Moyenne des valeurs (sur un axe) (n° 53) */
 API tensor_t *tensor_mean(const tensor_t *t, int axis, bool keepdim);
 
-/* 54 Plus grande valeur (sur un axe) */
+/** @brief Plus grande valeur (sur un axe) (n° 54) */
 API tensor_t *tensor_max(const tensor_t *t, int axis, bool keepdim);
 
-/* 55 Plus petite valeur (sur un axe) */
+/** @brief Plus petite valeur (sur un axe) (n° 55) */
 API tensor_t *tensor_min(const tensor_t *t, int axis, bool keepdim);
 
-/* 56 Position de la plus grande valeur (sur un axe) */
+/** @brief Position de la plus grande valeur (sur un axe) (n° 56) */
 API tensor_t *tensor_argmax(const tensor_t *t, int axis, bool keepdim);
 
-/* 57 Position de la plus petite valeur (sur un axe) */
+/** @brief Position de la plus petite valeur (sur un axe) (n° 57) */
 API tensor_t *tensor_argmin(const tensor_t *t, int axis, bool keepdim);
 
-/* 58 Élève chaque élément à une puissance */
+/** @brief Élève chaque élément à une puissance (n° 58) */
 API tensor_t *tensor_pow(const tensor_t *base, const tensor_t *exponent);
 
-/* 59 Logarithme de chaque élément */
+/** @brief Logarithme de chaque élément (n° 59) */
 API tensor_t *tensor_log(const tensor_t *t);
 
-/* 60 Exponentielle de chaque élément */
+/** @brief Exponentielle de chaque élément (n° 60) */
 API tensor_t *tensor_exp(const tensor_t *t);
 
-/* 61 Racine carrée de chaque élément */
+/** @brief Racine carrée de chaque élément (n° 61) */
 API tensor_t *tensor_sqrt(const tensor_t *t);
 
-/* 62 Valeur absolue de chaque élément */
+/** @brief Valeur absolue de chaque élément (n° 62) */
 API tensor_t *tensor_abs(const tensor_t *t);
 
-/* 63 Opposé de chaque élément */
+/** @brief Opposé de chaque élément (n° 63) */
 API tensor_t *tensor_neg(const tensor_t *t);
 
-/* 64 Transforme le Tensor lui-même en disposition contiguë */
+/** @brief Transforme le Tensor lui-même en disposition contiguë (n° 64) */
 API bool tensor_make_contiguous(tensor_t *t);
 
-/* 65 Position de départ du Tensor dans son Storage */
+/** @brief Position de départ du Tensor dans son Storage (n° 65) */
 API int64_t tensor_storage_offset(const tensor_t *t);
 
-/* 66 Dit si le Tensor est une vue */
+/** @brief Dit si le Tensor est une vue (n° 66) */
 API bool tensor_is_view(const tensor_t *t);
 
-/* 67 Vérifie si deux Tensors partagent le même Storage */
+/** @brief Vérifie si deux Tensors partagent le même Storage (n° 67) */
 API bool tensor_same_storage(const tensor_t *a, const tensor_t *b);
 
-/* 68 Dit si deux Tensors peuvent toucher les mêmes zones mémoire */
+/** @brief Dit si deux Tensors peuvent toucher les mêmes zones mémoire (n° 68) */
 API bool tensor_aliases(const tensor_t *a, const tensor_t *b);
 
-/* 69 Vérifie que deux Tensors sont strictement identiques */
+/** @brief Vérifie que deux Tensors sont strictement identiques (n° 69) */
 API bool tensor_equal_exact(const tensor_t *a, const tensor_t *b);
 
-/* 70 Compare deux Tensors avec une petite tolérance */
+/** @brief Compare deux Tensors avec une petite tolérance (n° 70) */
 API bool tensor_allclose(const tensor_t *a, const tensor_t *b, double rtol, double atol);
 
-/* 71 Change le type des éléments */
+/** @brief Change le type des éléments (n° 71) */
 API tensor_t *tensor_cast(const tensor_t *t, dtype_t dtype);
 
-/* 72 Envoie le Tensor vers un autre device ou backend */
+/** @brief Envoie le Tensor vers un autre device ou backend (n° 72) */
 //API tensor_t *tensor_to(const tensor_t *t, device_t device);
 
-/* 73 Échange les contenus de deux Tensors */
+/** @brief Échange les contenus de deux Tensors (n° 73) */
 API void tensor_swap(tensor_t *a, tensor_t *b);
 
-/* 74 Affiche le tensor_t */
+/** @brief Affiche le tensor_t (n° 74) */
 API void tensor_print(const tensor_t *t);
 
 #endif

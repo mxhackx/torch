@@ -1,28 +1,16 @@
+/**
+ * @file
+ * @brief Références, libération et redimensionnement d'un storage.
+ */
 #include "main.h"
 #include "include/struct.h"
 
-storage_t *storage_new(size_t nbytes)
-{
-    storage_t *storage = malloc(sizeof(storage_t));
-
-    if (!storage){
-        set_error("storage_new: out of memory");
-        return NULL;
-    }
-    storage->nbytes = nbytes;
-    storage->data = NULL;
-    if (nbytes > 0){
-        storage->data = malloc(nbytes);
-        if (!storage->data){
-            free(storage);
-            set_error("storage_new: cannot allocate %zu bytes", nbytes);
-            return NULL;
-        }
-    }
-    storage->refcount = 1;
-    return storage;
-}
-
+/**
+ * @brief Ajoute une référence.
+ *
+ * @param storage Storage concerné.
+ * @note NULL est ignoré. Le compteur s'arrête à SIZE_MAX.
+ */
 void storage_retain(storage_t *storage)
 {
     if (!storage || storage->refcount == SIZE_MAX)
@@ -30,6 +18,12 @@ void storage_retain(storage_t *storage)
     storage->refcount++;
 }
 
+/**
+ * @brief Libère le storage sans regarder le compteur.
+ *
+ * @param storage Storage concerné.
+ * @note Préférer storage_release.
+ */
 void storage_free(storage_t *storage)
 {
     if (!storage)
@@ -38,6 +32,12 @@ void storage_free(storage_t *storage)
     free(storage);
 }
 
+/**
+ * @brief Rend une référence et libère à 0.
+ *
+ * @param storage Storage concerné.
+ * @note NULL est ignoré.
+ */
 void storage_release(storage_t *storage)
 {
     if (!storage)
@@ -51,6 +51,14 @@ void storage_release(storage_t *storage)
         storage_free(storage);
 }
 
+/**
+ * @brief Redimensionne un storage non partagé.
+ *
+ * @param storage Storage concerné.
+ * @param new_nbytes Nouvelle taille en octets.
+ * @return 0 en cas de succès, -1 sinon.
+ * @note Les octets ajoutés ne sont pas initialisés.
+ */
 int storage_resize(storage_t *storage, size_t new_nbytes)
 {
     void *data = NULL;

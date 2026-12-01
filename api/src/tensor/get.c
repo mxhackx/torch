@@ -1,5 +1,18 @@
+/**
+ * @file
+ * @brief Lecture d'un élément.
+ */
 #include "main.h"
 
+/**
+ * @brief Copie un élément dans out.
+ *
+ * @param tensor Tenseur.
+ * @param indices Un indice par dimension, dans l'ordre (z, y, x) de shape ; un négatif compte depuis la fin.
+ * @param indices_len Nombre d'indices, égal à ndim.
+ * @param out Zone d'au moins la taille d'un élément.
+ * @return true en cas de succès ; sinon out n'est pas modifié.
+ */
 bool tensor_get(const tensor_t *tensor, const int64_t *indices, size_t indices_len, void *out)
 {
     void *data;

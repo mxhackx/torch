@@ -1,6 +1,18 @@
+/**
+ * @file
+ * @brief Copies d'octets entre storages et tampons, clonage.
+ */
 #include "main.h"
 #include "include/struct.h"
 
+/**
+ * @brief Copie un tampon vers le début du storage.
+ *
+ * @param storage Destination.
+ * @param src Tampon source.
+ * @param nbytes Nombre d'octets.
+ * @return 0 en cas de succès, -1 sinon.
+ */
 int storage_copy_from(storage_t *storage, const void *src, size_t nbytes)
 {
     if (!storage){
@@ -26,6 +38,14 @@ int storage_copy_from(storage_t *storage, const void *src, size_t nbytes)
     return (0);
 }
 
+/**
+ * @brief Copie le début du storage vers un tampon.
+ *
+ * @param storage Source.
+ * @param dst Tampon de destination.
+ * @param nbytes Nombre d'octets.
+ * @return 0 en cas de succès, -1 sinon.
+ */
 int storage_copy_to(const storage_t *storage, void *dst, size_t nbytes)
 {
     if (!storage){
@@ -51,6 +71,13 @@ int storage_copy_to(const storage_t *storage, void *dst, size_t nbytes)
     return (0);
 }
 
+/**
+ * @brief Copie un storage dans un autre de même taille.
+ *
+ * @param dst Destination.
+ * @param src Source.
+ * @return 0 en cas de succès, -1 sinon.
+ */
 int storage_copy(storage_t *dst, const storage_t *src)
 {
     if (!dst || !src){
@@ -74,6 +101,12 @@ int storage_copy(storage_t *dst, const storage_t *src)
     return (0);
 }
 
+/**
+ * @brief Crée une copie indépendante.
+ *
+ * @param storage Storage à copier.
+ * @return La copie, ou NULL en cas d'échec.
+ */
 storage_t *storage_clone(const storage_t *storage)
 {
     if (!storage){

@@ -1,5 +1,10 @@
+/**
+ * @file
+ * @brief Prototypes du module storage.
+ */
 #ifndef STORAGE_PROTO_H
     #define STORAGE_PROTO_H
+/** @brief Storage opaque hors du module. */
 typedef struct storage storage_t;
 storage_t *storage_new(size_t nbytes);
 

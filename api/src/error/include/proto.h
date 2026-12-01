@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Prototypes du module error.
+ */
 #ifndef ERROR_PROTO_H
     #define ERROR_PROTO_H
     #include "include.h"

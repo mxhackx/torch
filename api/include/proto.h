@@ -1,3 +1,7 @@
+/**
+ * @file
+ * @brief Regroupe les prototypes de tous les modules.
+ */
 #ifndef BACKEND_PROTO_H
     #define BACKEND_PROTO_H
     #include "../src/error/include/proto.h"

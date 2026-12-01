@@ -1,5 +1,15 @@
+/**
+ * @file
+ * @brief Nombre d'éléments, forme et vacuité d'un tenseur.
+ */
 #include "main.h"
 
+/**
+ * @brief Retourne le nombre d'éléments.
+ *
+ * @param tensor Tenseur.
+ * @return Le nombre d'éléments ; 0 si vide ou en cas d'erreur.
+ */
 size_t tensor_numel(const tensor_t *tensor)
 {
     size_t numel = 1;
@@ -25,6 +35,12 @@ size_t tensor_numel(const tensor_t *tensor)
     return numel;
 }
 
+/**
+ * @brief Retourne la taille de chaque dimension.
+ *
+ * @param tensor Tenseur.
+ * @return Le tableau interne, ou NULL si tensor est NULL.
+ */
 const uint64_t *tensor_shape(const tensor_t *tensor)
 {
     if (!tensor){
@@ -34,6 +50,12 @@ const uint64_t *tensor_shape(const tensor_t *tensor)
     return tensor->shape;
 }
 
+/**
+ * @brief Indique si une dimension vaut 0.
+ *
+ * @param tensor Tenseur.
+ * @return true si le tenseur n'a aucun élément ; false aussi en cas d'erreur.
+ */
 bool tensor_is_empty(const tensor_t * tensor)
 {
     void *data;

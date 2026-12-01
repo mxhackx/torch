@@ -1,6 +1,12 @@
+/**
+ * @file
+ * @brief Liste unique des dtypes (X-macro) : énumération, type C, nom, famille.
+ */
+/** @cond */
 X(DT_BOOL, uint8_t, bool, KIND_BOOL)
 X(DT_UINT8, uint8_t, uint8, KIND_INT)
 X(DT_INT32, int32_t, int32, KIND_INT)
 X(DT_INT64, int64_t, int64, KIND_INT)
 X(DT_FLOAT32, float, float32, KIND_FLOAT)
 X(DT_FLOAT64, double, float64, KIND_FLOAT)
+/** @endcond */

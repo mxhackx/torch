@@ -1,6 +1,16 @@
+/**
+ * @file
+ * @brief Accès aux octets d'un storage, remplissage et échange.
+ */
 #include "main.h"
 #include "include/struct.h"
 
+/**
+ * @brief Donne accès aux octets en écriture.
+ *
+ * @param storage Storage concerné.
+ * @return Les octets, ou NULL (storage absent ou vide).
+ */
 void *storage_data(storage_t *storage)
 {
     if (!storage){
@@ -10,6 +20,12 @@ void *storage_data(storage_t *storage)
     return storage->data;
 }
 
+/**
+ * @brief Donne accès aux octets en lecture seule.
+ *
+ * @param storage Storage concerné.
+ * @return Les octets, ou NULL (storage absent ou vide).
+ */
 const void *storage_const_data(storage_t *storage)
 {
     if (!storage){
@@ -19,6 +35,12 @@ const void *storage_const_data(storage_t *storage)
     return storage->data;
 }
 
+/**
+ * @brief Met tous les octets à 0.
+ *
+ * @param storage Storage concerné.
+ * @return 0 en cas de succès, -1 sinon.
+ */
 int storage_zero(storage_t *storage)
 {
     if (!storage){
@@ -35,6 +57,13 @@ int storage_zero(storage_t *storage)
     return (0);
 }
 
+/**
+ * @brief Remplit le storage avec un octet.
+ *
+ * @param storage Storage concerné.
+ * @param val Octet à répéter.
+ * @return 0 en cas de succès, -1 sinon.
+ */
 int storage_fill(storage_t *storage, unsigned char val)
 {
     if (!storage){
@@ -51,6 +80,14 @@ int storage_fill(storage_t *storage, unsigned char val)
     return (0);
 }
 
+/**
+ * @brief Échange les données et les tailles de deux storages.
+ *
+ * @param a Premier storage.
+ * @param b Second storage.
+ * @return 0 en cas de succès, -1 sinon.
+ * @note Les compteurs de références ne sont pas échangés.
+ */
 int storage_swap(storage_t *a, storage_t *b)
 {
     void *c;
