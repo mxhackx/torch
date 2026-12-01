@@ -1,0 +1,28 @@
+PROJECT_NAME           = libbackend
+PROJECT_BRIEF          = "Tenseurs en C11"
+OUTPUT_LANGUAGE        = French
+OUTPUT_DIRECTORY       = build/doxygen
+INPUT                  = doxygen_main.md ../api/include ../api/src
+USE_MDFILE_AS_MAINPAGE = doxygen_main.md
+RECURSIVE              = YES
+FILE_PATTERNS          = *.c *.h *.def *.md
+EXTENSION_MAPPING      = def=C
+STRIP_FROM_PATH        = ..
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+FULL_PATH_NAMES        = YES
+SOURCE_BROWSER         = YES
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = API= PRINTF_FMT(f,a)= _Thread_local=
+INCLUDE_PATH           = ../api/include
+GENERATE_TREEVIEW      = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = YES
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+DIRECTORY_GRAPH        = YES
+DOT_IMAGE_FORMAT       = svg
+QUIET                  = YES

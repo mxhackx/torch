@@ -1,0 +1,53 @@
+---
+title: Module tensor : forme, strides et offset en C
+description: Représentation d'un tenseur dans libbackend : shape, strides, offset, calcul de la position d'un élément et contrôles de débordement.
+---
+# Module tensor
+
+## Représentation
+
+```c
+typedef struct tensor {
+    storage_t *storage;
+    uint64_t shape[MAX_NDIM];
+    uint64_t strides[MAX_NDIM];
+    uint8_t ndim;
+    uint64_t offset;
+    dtype_t dtype;
+} tensor_t;
+```
+
+La position d'un élément, **en éléments**, vaut :
+
+```
+offset + somme(indice[i] * strides[i])
+```
+
+Multipliée par la taille du dtype, elle donne l'octet dans le storage.
+
+## Choix
+
+- **Tableaux de taille fixe** (8 dimensions) : une seule allocation pour la
+  structure.
+- **Ordre ligne** : la dernière dimension a un stride de 1. Une forme `2x3x4`
+  donne les strides `12, 4, 1`.
+- **Dimension 0** : elle compte comme 1 dans le calcul des strides.
+- **Strides en éléments**, indépendants du dtype.
+- **Stride 0** : une dimension répétée sans copie.
+
+## Validité
+
+`tensor_is_valid` calcule le plus grand index accessible et vérifie qu'il tient
+dans le storage. Les multiplications et additions sont contrôlées contre le
+débordement. `tensor_get` appelle cette vérification à chaque lecture : c'est
+sûr, mais cela a un coût dans une boucle.
+
+## Limites actuelles
+
+- Division par zéro dans `check_tensor_layout` quand une dimension vaut 1.
+- `tensor_new` accepte une dimension supérieure à `INT64_MAX` dans un tenseur
+  vide, que `tensor_is_valid` refuse ensuite.
+- `strides` est non signé : les strides négatifs sont impossibles, alors que
+  `proto.h` prévoit `int64_t`.
+- `tensor_new` n'initialise pas les données.
+- La plupart des fonctions déclarées dans `proto.h` ne sont pas encore écrites.

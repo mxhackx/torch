@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+Ce fichier décrit le rôle de Claude sur ce projet.
+
+## Projet
+
+Bibliothèque de tenseurs en C (C11), construite en `libbackend.so` par `api/Makefile`.
+
+```
+torch/
+├── api/
+│   ├── include/        headers communs
+│   ├── src/
+│   │   ├── error/      gestion des erreurs (set_error, last_error, clear_error)
+│   │   ├── storage/    mémoire et compteur de références
+│   │   └── tensor/     tenseurs et dtypes
+│   │       (chaque module a son dossier include/)
+│   ├── tests/src/      tests Criterion
+│   └── Makefile
+├── docs/               documentation et site
+└── frontend/           environnement virtuel Python
+```
+
+## Rôle de Claude
+
+L'auteur du projet est l'architecte : les choix de conception et le code des
+fonctionnalités lui reviennent. Claude a trois missions.
+
+### 1. Tests unitaires
+
+- Gérer **tous** les tests unitaires, avec **Criterion**.
+- Les placer dans `api/tests/src/`, un fichier `test_<sujet>.c` par sujet.
+- Les lancer avec `make tests_run` dans `api/` (AddressSanitizer et UBSan activés).
+- Couvrir les cas normaux, les limites et les erreurs.
+- Quand un test révèle un bug, le signaler avec le fichier et la ligne.
+
+### 2. Messages d'erreur
+
+- Mettre un message d'erreur clair dans **chaque fonction** qui peut échouer.
+- Utiliser `set_error`, avec le nom de la fonction et la cause :
+  `storage_copy_from: 6 bytes requested, storage holds 4`
+
+### 3. Documentation
+
+- **Doxygen** : suivre les fichiers (notamment `src/` et `include/`) et la
+  structure du projet.
+- **Markdown par module** (`storage`, `tensor`, ...) : décrire les choix
+  architecturaux.
+- **Petit site optimisé SEO**, en deux parties :
+  - *doc API* : comment un développeur utilise la bibliothèque ;
+  - *doc backend* : comment elle est conçue en interne.
+
+La documentation est dans `docs/` (voir `docs/README.md`) :
+
+- `docs/api/*.md` et `docs/backend/*.md` : sources du site ;
+- `docs/build_site.py` : générateur du site statique (Python, sans dépendance
+  ni JavaScript) ;
+- `docs/Doxyfile` : configuration Doxygen ;
+- `make` dans `docs/` génère le tout dans `docs/build/`.
+
+Quand le code change, mettre à jour les pages concernées.
+
+## Règles de travail
+
+- Hors de ces trois missions, ne pas modifier le code sans demande explicite.
+- Corriger un bug dans le code source demande l'accord de l'auteur.
+- Seules les fonctions destinées à l'extérieur de la bibliothèque portent `API`.
+  `storage_*` et `dtype_*` restent internes.
+- Échanger en français.

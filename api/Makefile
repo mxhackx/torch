@@ -1,0 +1,52 @@
+CC      := gcc
+CFLAGS  := -std=c11 -Wall -Wextra
+
+SRC     := $(wildcard ./src/*/*.c)
+T_SRC   := $(wildcard ./tests/src/*.c)
+
+OBJ     := $(SRC:./%.c=build/lib/%.o)
+T_OBJ   := $(SRC:./%.c=build/test/%.o) $(T_SRC:./%.c=build/test/%.o)
+DEPS    := $(OBJ:.o=.d) $(T_OBJ:.o=.d)
+
+LIB     := libbackend.so
+TESTS   := unit_tests
+
+.PHONY: all clean fclean tests_run coverage re
+
+all: $(LIB)
+
+$(LIB): $(OBJ)
+	$(CC) -shared $(OBJ) -lm -o $@
+
+# A source in src/<module>/ sees src/<module>/include first, then include/.
+build/lib/%.o: ./%.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -O2 -fPIC -fvisibility=hidden -MMD -MP \
+		-I$(<D)/include -I./include -c $< -o $@
+
+build/test/%.o: ./%.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -g3 --coverage -fsanitize=address,undefined \
+		-MMD -MP -I$(<D)/include -I./include -c $< -o $@
+
+$(TESTS): $(T_OBJ)
+	$(CC) --coverage -fsanitize=address,undefined $(T_OBJ) \
+		-lcriterion -lm -o $@
+
+tests_run: $(TESTS)
+	./$(TESTS)
+
+coverage: tests_run
+	gcovr --exclude tests/ --branches
+
+clean:
+	rm -rf build
+	find . -name "*~" -type f -delete
+	find . -name "*#" -type f -delete
+
+fclean: clean
+	rm -f $(LIB) $(TESTS)
+
+re: fclean all
+
+-include $(DEPS)

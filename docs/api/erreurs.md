@@ -1,0 +1,40 @@
+---
+title: Gérer les erreurs de libbackend en C
+description: Utiliser last_error et clear_error, comprendre les valeurs de retour et la liste des messages d'erreur des fonctions de libbackend.
+---
+# Gestion des erreurs
+
+## Principe
+
+Une fonction qui échoue le signale par sa valeur de retour (`NULL`, `false` ou
+0) et écrit un message au format `fonction: cause`.
+
+```c
+tensor_t *t = tensor_new(1, NULL, 1, DT_INT32);
+
+if (!t)
+    fprintf(stderr, "%s\n", last_error());
+```
+
+## Règles
+
+- Lisez `last_error` **seulement après un échec** : un appel réussi n'efface
+  pas le message précédent.
+- Chaque thread a son propre message.
+- Un message fait au plus 255 caractères.
+- Le pointeur retourné reste le même : son contenu change à l'erreur suivante.
+
+## Messages courants
+
+| Message | Cause |
+| --- | --- |
+| `tensor_new: invalid ndim or shape (...)` | Plus de 8 dimensions, `shape_len` différent de `ndim`, ou `shape` à `NULL` |
+| `tensor_new: invalid dtype N` | Type inconnu |
+| `tensor_new: shape too large, size overflows` | Taille impossible à représenter |
+| `tensor_new: cannot allocate N bytes` | Mémoire insuffisante |
+| `tensor_get: out is NULL` | Pas de zone de sortie |
+| `tensor_get: tensor is empty` | Une dimension vaut 0 |
+| `tensor_get: N indices given, tensor has M dims` | Mauvais nombre d'indices |
+| `tensor_get: index I out of range for dim D of size S` | Indice hors limites |
+| `tensor_is_valid: tensor is NULL` | Pointeur `NULL`, y compris via `tensor_get` |
+| `tensor_is_valid: layout exceeds the storage (N bytes)` | Tenseur incohérent |
