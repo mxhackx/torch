@@ -22,3 +22,10 @@ SITE_URL=https://votre.domaine make site
 
 Les pages Markdown sont la source du site. Chacune commence par `title` et
 `description`. Une nouvelle page s'ajoute aussi dans `PAGES` (`build_site.py`).
+
+## Publication
+
+Le workflow `.github/workflows/docs.yml` publie le site sur GitHub Pages à
+chaque push sur `main` qui touche `docs/`. L'adresse est réglée
+automatiquement. Dans le dépôt, « Settings », « Pages », la source doit être
+« GitHub Actions ».

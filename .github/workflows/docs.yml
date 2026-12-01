@@ -1,0 +1,47 @@
+name: Documentation
+
+# Builds the static site from docs/ and publishes it on GitHub Pages.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a running one is never cut in the middle.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # build_site.py needs Python 3.12 or later, the system one on 24.04.
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get the site address
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Build the site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: make -C docs site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/build/site
+
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5
