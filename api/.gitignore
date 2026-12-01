@@ -1,0 +1,14 @@
+# Compilation
+/build/
+*.o
+*.d
+*.so
+
+# Tests et couverture
+/unit_tests
+*.gcda
+*.gcno
+*.gcov
+/coverage*
+vgcore.*
+core

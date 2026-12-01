@@ -7,12 +7,8 @@
 #include "main.h"
 #include <criterion/criterion.h>
 
-/* Mirror of the private struct in storage.c: keep both in sync. */
-struct storage {
-    void *data;
-    size_t nbytes;
-    size_t refcount;
-};
+/* White-box checks need the layout of storage_t. */
+#include "../../src/storage/include/struct.h"
 
 /* Lets malloc fail by returning NULL instead of aborting under ASan. */
 const char *__asan_default_options(void)

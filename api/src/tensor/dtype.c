@@ -6,12 +6,6 @@ const size_t dt_sizes[DT_COUNT] = {
     #undef X
 };
 
-const dtype_kind_t dt_kinds[DT_COUNT] = {
-    #define X(enu, type, name, kind) [enu] = kind,
-    #include "dtype_list.def"
-    #undef X
-};
-
 char *const dt_names[DT_COUNT] = {
     #define X(enu, type, name, kind) #name,
     #include "dtype_list.def"
@@ -26,26 +20,6 @@ const dtype_t dt_promo[DT_COUNT][DT_COUNT] = {
     {DT_FLOAT32, DT_FLOAT32, DT_FLOAT32, DT_FLOAT32, DT_FLOAT32, DT_FLOAT64},
     {DT_FLOAT64, DT_FLOAT64, DT_FLOAT64, DT_FLOAT64, DT_FLOAT64, DT_FLOAT64}
 };
-
-int dtype_is_valid(int d)
-{
-    return d >= 0 && d < DT_COUNT;
-}
-
-int dtype_is_float(int d)
-{
-    return dtype_is_valid(d) && dt_kinds[d] == KIND_FLOAT;
-}
-
-int dtype_is_int(int d)
-{
-    return dtype_is_valid(d) && dt_kinds[d] == KIND_INT;
-}
-
-int dtype_is_bool(int d)
-{
-    return dtype_is_valid(d) && dt_kinds[d] == KIND_BOOL;
-}
 
 size_t dtype_size(int d)
 {

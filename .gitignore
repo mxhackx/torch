@@ -1,0 +1,16 @@
+# Secrets et fichiers locaux
+.env
+.env.*
+!.env.example
+
+# Éditeurs et système
+*~
+\#*\#
+.\#*
+*.swp
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/

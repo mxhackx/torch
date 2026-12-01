@@ -17,6 +17,24 @@ Les [types d'éléments](dtype.md) font partie du module tensor.
 Un tenseur ne possède pas directement ses octets : il pointe vers un storage.
 Plusieurs tenseurs peuvent ainsi partager les mêmes données sans les copier.
 
+## Fichiers
+
+Un fichier `.c` contient au plus 5 fonctions non statiques et 5 statiques.
+
+| Module | Fichier | Contenu |
+| --- | --- | --- |
+| error | `error.c` | message d'erreur |
+| storage | `storage.c` | création, références, libération, taille |
+| storage | `data.c` | accès, remplissage, échange |
+| storage | `info.c` | taille, compteur, état |
+| storage | `copy.c` | copies et clone |
+| tensor | `tensor.c` | création et libération |
+| tensor | `valid.c` | validité du layout |
+| tensor | `info.c` | nombre d'éléments, forme, vide |
+| tensor | `get.c` | lecture d'un élément |
+| tensor | `dtype.c` | tailles, noms, promotion |
+| tensor | `dtype_kind.c` | familles de types |
+
 ## Visibilité des symboles
 
 La bibliothèque est compilée avec `-fvisibility=hidden`. Seules les fonctions

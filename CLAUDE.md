@@ -18,13 +18,15 @@ torch/
 │   ├── tests/src/      tests Criterion
 │   └── Makefile
 ├── docs/               documentation et site
+├── tools/              scripts du projet (issues.py)
+├── ISSUES.md           problèmes connus
 └── frontend/           environnement virtuel Python
 ```
 
 ## Rôle de Claude
 
 L'auteur du projet est l'architecte : les choix de conception et le code des
-fonctionnalités lui reviennent. Claude a trois missions.
+fonctionnalités lui reviennent. Claude a quatre missions.
 
 ### 1. Tests unitaires
 
@@ -60,8 +62,33 @@ La documentation est dans `docs/` (voir `docs/README.md`) :
 
 Quand le code change, mettre à jour les pages concernées.
 
+### 4. Découpage des fichiers
+
+- Au plus **5 fonctions non statiques** et **5 fonctions statiques** par fichier
+  `.c` de `api/src/`.
+- Quand un fichier dépasse, le découper par thème, sans changer le contenu des
+  fonctions, puis relancer les tests.
+
+## À tenir à jour au fil du projet
+
+Après chaque changement du code, vérifier :
+
+| Fichier ou dossier | Quand le modifier |
+| --- | --- |
+| `ISSUES.md` | Problème trouvé, corrigé, ou lignes déplacées (`make issues`) |
+| `api/tests/src/` | Fonction ajoutée ou modifiée |
+| `docs/api/`, `docs/backend/` | Comportement, signature ou fichier modifié |
+| `docs/build_site.py` (`PAGES`) | Page ajoutée au site |
+| `docs/Doxyfile` | Nouveau dossier de sources |
+| `.gitignore` | Nouveau type de fichier généré |
+| `CLAUDE.md` | Nouvelle règle ou nouvelle structure |
+
 ## Règles de travail
 
+- Les structures d'un module vont dans son `include/struct.h`.
+- **Headers : sans permission explicite**, ne créer aucun fichier `.h` ni dossier
+  `include/`, et n'ajouter aucun `#include` dans un `.h`. Demander d'abord, même
+  quand un découpage de fichiers semble l'exiger.
 - Hors de ces trois missions, ne pas modifier le code sans demande explicite.
 - Corriger un bug dans le code source demande l'accord de l'auteur.
 - Seules les fonctions destinées à l'extérieur de la bibliothèque portent `API`.

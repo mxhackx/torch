@@ -1,0 +1,11 @@
+# Environnement virtuel Python (python3 -m venv .)
+/bin/
+/include/
+/lib/
+/lib64
+/share/
+/pyvenv.cfg
+
+# Python
+__pycache__/
+*.pyc

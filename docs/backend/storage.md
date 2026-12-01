@@ -11,8 +11,8 @@ Un storage est une zone d'octets, sans notion de type ni de forme.
 ## Choix
 
 **Structure opaque.** Le header déclare seulement `typedef struct storage
-storage_t;`. La définition est dans `storage.c` : les autres modules passent par
-les fonctions.
+storage_t;`. La définition est dans `include/struct.h`, inclus seulement par
+les fichiers du module : les autres modules passent par les fonctions.
 
 **Compteur de références.** `storage_new` démarre à 1, `storage_retain`
 incrémente, `storage_release` décrémente et libère à 0. Les vues pourront ainsi
