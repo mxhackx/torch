@@ -35,7 +35,7 @@ typedef struct tensor {
     uint64_t shape[MAX_NDIM]; /**< Taille de chaque dimension, ordre (z, y, x). */
     uint64_t strides[MAX_NDIM]; /**< Pas de chaque dimension, en éléments. */
     uint8_t ndim; /**< Nombre de dimensions. */
-    uint64_t offset; /**< Premier élément, en éléments. */
+    size_t offset; /**< Premier élément, en éléments. */
     dtype_t dtype; /**< Type des éléments. */
 } tensor_t;
 

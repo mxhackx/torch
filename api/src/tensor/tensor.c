@@ -17,3 +17,15 @@ void tensor_release(tensor_t *tensor)
     storage_release(tensor->storage);
     free(tensor);
 }
+
+/**
+ * @brief Libère un pointeur et retourne NULL.
+ *
+ * @param data Mémoire à libérer, NULL accepté.
+ * @return NULL.
+ */
+void *free_and_return_null(void *data)
+{
+    free(data);
+    return NULL;
+}

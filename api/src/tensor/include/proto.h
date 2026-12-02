@@ -13,12 +13,14 @@ int dtype_is_bool(int d);
 
 size_t dtype_size(int d);
 const char *dtype_name(int d);
-
+void *free_and_return_null(void *data);
 int dtype_promote(int a, int b);
 int dtype_can_cast(int from, int to);
 
 bool check_tensor_layout(const tensor_t *tensor);
 
+bool check_view(const char *caller, uint8_t ndim, const uint64_t *shape,
+    size_t shape_len, dtype_t dtype);
 
 /* device_t : à adapter (ici supposé défini dans le module storage) */
 
@@ -84,8 +86,9 @@ API dtype_t tensor_dtype(const tensor_t *tensor);
 API bool tensor_is_contiguous(const tensor_t *tensor);
 
 /** @brief Crée une vue partageant le Storage (n° 15) */
-API tensor_t *tensor_view(const tensor_t *t, uint8_t ndim, const int64_t *shape,
-                        const int64_t *strides, int64_t offset);
+API tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
+    const uint64_t *shape, size_t shape_len, const uint64_t *strides,
+    size_t offset);
 
 /** @brief Change la shape (partage le Storage si possible, sinon copie) (n° 16) */
 API tensor_t *tensor_reshape(const tensor_t *t, uint8_t ndim, const int64_t *shape);
@@ -117,7 +120,7 @@ API tensor_t *tensor_full(uint8_t ndim, const int64_t *shape, dtype_t dtype,
 API tensor_t *tensor_empty(uint8_t ndim, const int64_t *shape, dtype_t dtype);
 
 /** @brief Position de départ des données en mémoire (n° 25) */
-API int64_t tensor_offset(const tensor_t *t);
+API uint64_t tensor_offset(const tensor_t *t);
 
 /** @brief Vérifie si le Tensor est vide (n° 26) */
 API bool tensor_is_empty(const tensor_t *t);

@@ -41,7 +41,7 @@ bool tensor_is_contiguous(const tensor_t *tensor)
         return true;
     for (int i = tensor->ndim - 1; i >= 0; i--){
         if (tensor->strides[i] != expected_stride){
-            set_error("tensor_is_contiguous: incorrect stride, found : %ju must be : %ju", tensor->strides[i], expected_stride);
+            set_error("tensor_is_contiguous: incorrect stride, found : %" PRIu64 " must be : %" PRIu64, tensor->strides[i], expected_stride);
             return false;
         }
         if (__builtin_mul_overflow(expected_stride, tensor->shape[i], &expected_stride)){
@@ -50,4 +50,11 @@ bool tensor_is_contiguous(const tensor_t *tensor)
         }
     }
     return true;
+}
+
+uint64_t tensor_offset(const tensor_t *tensor)
+{
+    if (!tensor_is_valid(tensor))
+        return (-1);
+    return tensor->offset;
 }
