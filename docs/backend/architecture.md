@@ -33,6 +33,8 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | storage | `copy.c` | copies et clone |
 | tensor | `new.c` | création |
 | tensor | `tensor.c` | libération |
+| tensor | `check.c` | vérification de ndim, shape et dtype |
+| tensor | `view.c` | création d'une vue |
 | tensor | `layout.c` | vérification du layout |
 | tensor | `valid.c` | validité d'un tenseur |
 | tensor | `info.c` | nombre d'éléments, forme, vide |

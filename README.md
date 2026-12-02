@@ -5,7 +5,7 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 **Documentation : https://mxhackx.github.io/torch/**
 
 > Projet en cours de développement. On peut créer un tenseur, le décrire, lire
-> et écrire ses éléments. Il n'y a pas encore d'opérations de calcul.
+> et écrire ses éléments, en créer des vues. Il n'y a pas encore d'opérations de calcul.
 
 ## Fonctionnalités présentes
 
@@ -37,6 +37,7 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_release` | Libérer un tenseur |
 | `tensor_get` | Lire un élément |
 | `tensor_set` | Écrire un élément |
+| `tensor_view` | Créer une vue qui partage les données |
 | `tensor_data`, `tensor_ndim`, `tensor_strides` | Données, dimensions et pas |
 | `tensor_nbytes`, `tensor_itemsize`, `tensor_dtype` | Tailles et type |
 | `tensor_is_contiguous` | Savoir si les éléments sont rangés d'un seul bloc |

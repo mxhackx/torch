@@ -4,7 +4,7 @@ description: Signatures, paramètres et valeurs de retour des fonctions publique
 ---
 # Référence de l'API
 
-La bibliothèque exporte les 17 fonctions ci-dessous. Les messages d'échec sont
+La bibliothèque exporte les 18 fonctions ci-dessous. Les messages d'échec sont
 décrits dans [Gestion des erreurs](erreurs.md).
 
 ## Types
@@ -93,6 +93,25 @@ place de `out` : une zone de la taille d'un élément.
 
 Retourne `true` en cas de succès. En cas d'échec, le tenseur n'est pas modifié.
 L'écriture est visible par tous les tenseurs qui partagent le même storage.
+
+## tensor_view
+
+```c
+tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
+    const uint64_t *shape, size_t shape_len, const uint64_t *strides,
+    size_t offset);
+```
+
+Crée une vue : un nouveau tenseur qui partage le storage de `tensor`, sans
+copier les données. `shape` est dans l'ordre (z, y, x), `strides` et `offset`
+sont en éléments. `strides` peut être `NULL` si `ndim` vaut 0.
+
+Retourne la vue, ou `NULL` si les arguments sont invalides ou si la vue
+dépasse le storage. Libérer avec `tensor_release` : le storage reste vivant
+tant qu'une vue l'utilise.
+
+**Limite :** `offset` est compté depuis le début du storage, pas depuis le
+premier élément de `tensor`.
 
 ## Propriétés d'un tenseur
 

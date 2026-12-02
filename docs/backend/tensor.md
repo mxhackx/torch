@@ -49,6 +49,15 @@ dans le storage. Les multiplications et additions sont contrôlées contre le
 débordement. `tensor_get` appelle cette vérification à chaque lecture : c'est
 sûr, mais cela a un coût dans une boucle.
 
+## Vues
+
+`tensor_view` (`view.c`) crée un tenseur qui partage le storage de la source :
+le compteur de références monte de 1, et `tensor_release` le rend. La vue doit
+tenir dans le storage : l'étendue (dernier index accessible + 1), multipliée
+par la taille d'un élément puis ajoutée à l'offset, est comparée à la taille du
+storage, avec contrôle des débordements. `check.c` partage la validation de
+`ndim`, `shape` et `dtype` avec `tensor_new`.
+
 ## Limites actuelles
 
 - Division par zéro dans `check_tensor_layout` quand une dimension vaut 1.
@@ -57,4 +66,5 @@ sûr, mais cela a un coût dans une boucle.
 - `strides` est non signé : les strides négatifs sont impossibles, alors que
   `proto.h` prévoit `int64_t`.
 - `tensor_new` n'initialise pas les données.
+- `offset` de `tensor_view` est compté depuis le début du storage (n° 14).
 - La plupart des fonctions déclarées dans `proto.h` ne sont pas encore écrites.
