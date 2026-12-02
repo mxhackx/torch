@@ -58,9 +58,9 @@ shape: 2x3
 
 ## À savoir avant de commencer
 
-- **Les données d'un nouveau tenseur ne sont pas initialisées.** La valeur lue
-  par `tensor_get` dans l'exemple est indéterminée.
-- Il n'existe pas encore de fonction publique pour écrire dans un tenseur.
+- **Les données d'un nouveau tenseur ne sont pas initialisées** : écrivez avant
+  de lire. Dans l'exemple, la valeur lue par `tensor_get` est indéterminée.
+- Pour écrire dans un tenseur, utilisez `tensor_set`.
 - Tout tenseur créé doit être libéré avec `tensor_release`.
 - `include/main.h` déclare aussi des fonctions internes ou pas encore écrites.
   Seules celles de la [référence](reference.md) sont utilisables.

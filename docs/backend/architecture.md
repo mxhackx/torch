@@ -37,6 +37,9 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `valid.c` | validité d'un tenseur |
 | tensor | `info.c` | nombre d'éléments, forme, vide |
 | tensor | `get.c` | lecture d'un élément |
+| tensor | `set.c` | écriture d'un élément |
+| tensor | `accessors.c` | données, dimensions, strides, tailles |
+| tensor | `props.c` | dtype et contiguïté |
 | tensor | `dtype.c` | tailles, noms, promotion |
 | tensor | `dtype_kind.c` | familles de types |
 

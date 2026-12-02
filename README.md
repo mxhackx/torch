@@ -4,9 +4,8 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 
 **Documentation : https://mxhackx.github.io/torch/**
 
-> Projet en cours de développement. On peut créer un tenseur, le décrire et lire
-> ses éléments. Il n'y a pas encore de fonction publique pour écrire des
-> données, ni d'opérations de calcul.
+> Projet en cours de développement. On peut créer un tenseur, le décrire, lire
+> et écrire ses éléments. Il n'y a pas encore d'opérations de calcul.
 
 ## Fonctionnalités présentes
 
@@ -14,7 +13,8 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 
 - Jusqu'à 8 dimensions, ainsi que les scalaires et les tenseurs vides.
 - Ordre des dimensions **(z, y, x)** : x, la dernière, est contiguë en mémoire.
-- Lecture d'un élément, avec indices négatifs comptés depuis la fin.
+- Lecture et écriture d'un élément, avec indices négatifs comptés depuis la fin.
+- Propriétés : données, dimensions, strides, tailles, type, contiguïté.
 - Vérification de la validité d'un tenseur et des débordements de taille.
 
 ### Types d'éléments
@@ -36,6 +36,10 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_new` | Créer un tenseur (données non initialisées) |
 | `tensor_release` | Libérer un tenseur |
 | `tensor_get` | Lire un élément |
+| `tensor_set` | Écrire un élément |
+| `tensor_data`, `tensor_ndim`, `tensor_strides` | Données, dimensions et pas |
+| `tensor_nbytes`, `tensor_itemsize`, `tensor_dtype` | Tailles et type |
+| `tensor_is_contiguous` | Savoir si les éléments sont rangés d'un seul bloc |
 | `tensor_shape` | Obtenir la taille de chaque dimension |
 | `tensor_numel` | Compter les éléments |
 | `tensor_is_empty` | Savoir si le tenseur est vide |

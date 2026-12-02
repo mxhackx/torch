@@ -36,5 +36,8 @@ if (!t)
 | `tensor_get: tensor is empty` | Une dimension vaut 0 |
 | `tensor_get: N indices given, tensor has M dims` | Mauvais nombre d'indices |
 | `tensor_get: index I out of range for dim D of size S` | Indice hors limites |
+| `tensor_set: value is NULL` | Pas de valeur à écrire |
+| `tensor_set: tensor is empty` | Une dimension vaut 0 |
+| `tensor_X: tensor is not valid` | Une propriété (`ndim`, `dtype`…) appelée sur un tenseur invalide |
 | `tensor_is_valid: tensor is NULL` | Pointeur `NULL`, y compris via `tensor_get` |
 | `tensor_is_valid: layout exceeds the storage (N bytes)` | Tenseur incohérent |

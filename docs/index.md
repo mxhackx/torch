@@ -23,6 +23,5 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 
 ## État du projet
 
-Le projet est en développement. Il permet de créer un tenseur, de le décrire
-et de lire ses éléments. Il n'y a pas encore de fonction publique pour écrire
-des données, ni d'opérations de calcul.
+Le projet est en développement. Il permet de créer un tenseur, de le décrire,
+de lire et d'écrire ses éléments. Il n'y a pas encore d'opérations de calcul.

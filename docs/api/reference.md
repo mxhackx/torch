@@ -4,7 +4,7 @@ description: Signatures, paramètres et valeurs de retour des fonctions publique
 ---
 # Référence de l'API
 
-La bibliothèque exporte les 9 fonctions ci-dessous. Les messages d'échec sont
+La bibliothèque exporte les 17 fonctions ci-dessous. Les messages d'échec sont
 décrits dans [Gestion des erreurs](erreurs.md).
 
 ## Types
@@ -80,6 +80,45 @@ Retourne `true` en cas de succès. En cas d'échec, `out` n'est pas modifié.
 
 **Problème connu :** `tensor_get` et `tensor_is_valid` plantent (division par
 zéro) si une dimension vaut 1.
+
+## tensor_set
+
+```c
+bool tensor_set(tensor_t *tensor, const int64_t *indices,
+    size_t indices_len, const void *value);
+```
+
+Écrit un élément. Les paramètres sont ceux de `tensor_get`, avec `value` à la
+place de `out` : une zone de la taille d'un élément.
+
+Retourne `true` en cas de succès. En cas d'échec, le tenseur n'est pas modifié.
+L'écriture est visible par tous les tenseurs qui partagent le même storage.
+
+## Propriétés d'un tenseur
+
+```c
+void *tensor_data(tensor_t *tensor);
+uint8_t tensor_ndim(const tensor_t *tensor);
+const int64_t *tensor_strides(const tensor_t *tensor);
+size_t tensor_nbytes(const tensor_t *tensor);
+size_t tensor_itemsize(const tensor_t *tensor);
+dtype_t tensor_dtype(const tensor_t *tensor);
+bool tensor_is_contiguous(const tensor_t *tensor);
+```
+
+| Fonction | Retourne |
+| --- | --- |
+| `tensor_data` | Les données, ou `NULL` pour un tenseur vide ou invalide |
+| `tensor_ndim` | Le nombre de dimensions |
+| `tensor_strides` | Le pas de chaque dimension, en éléments |
+| `tensor_nbytes` | La taille des données en octets |
+| `tensor_itemsize` | La taille d'un élément en octets |
+| `tensor_dtype` | Le type des éléments |
+| `tensor_is_contiguous` | `true` si les éléments sont rangés d'un seul bloc |
+
+**Problème connu :** pour un tenseur invalide, ces fonctions écrivent un message
+mais retournent une valeur qui ne permet pas de le reconnaître. Appelez
+`clear_error` avant, puis lisez `last_error`.
 
 ## tensor_numel
 

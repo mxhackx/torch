@@ -3,25 +3,30 @@
 Afficher dans le terminal : `make issues` (à la racine).
 Les issues GitHub sont créées à partir de ce fichier à chaque push sur `main`
 (`make issues-preview` pour voir le résultat sans rien envoyer).
-Dernière vérification : 2026-12-01.
+Dernière vérification : 2026-12-02.
 
 ## Ouverts
 
 | N° | Gravité | Erreur | Lignes | Correctifs possibles | Tests |
 | --- | --- | --- | --- | --- | --- |
-| 2 | Crash | Division par zéro quand une dimension vaut 1 | [layout.c:32](api/src/tensor/layout.c#L32), [layout.c:40](api/src/tensor/layout.c#L40), [layout.c:54](api/src/tensor/layout.c#L54) | Ligne 32 : `if (tensor->strides[i] == 0 \|\| dim == 1)` | 7 échecs : `tensor_get::single_element_1d`, `tensor_get::size_one_first_dim`, `tensor_get::size_one_last_dim`, `tensor_get::all_dims_of_size_one`, `tensor_get::offset_on_last_element`, `tensor_get::huge_offset`, `tensor_is_valid::size_one_dimension` |
+| 2 | Crash | Division par zéro quand une dimension vaut 1 | [layout.c:32](api/src/tensor/layout.c#L32), [layout.c:40](api/src/tensor/layout.c#L40), [layout.c:54](api/src/tensor/layout.c#L54) | Ligne 32 : `if (tensor->strides[i] == 0 \|\| dim == 1)` | 8 échecs : `tensor_get::single_element_1d`, `tensor_get::size_one_first_dim`, `tensor_get::size_one_last_dim`, `tensor_get::all_dims_of_size_one`, `tensor_get::offset_on_last_element`, `tensor_get::huge_offset`, `tensor_is_valid::size_one_dimension`, `tensor_set::size_one_dimension` |
 | 3 | Bug | `tensor_new` accepte une dimension supérieure à `INT64_MAX` dans un tenseur vide, que `tensor_is_valid` refuse | [new.c:60](api/src/tensor/new.c#L60) | Dans la boucle : `if (shape[i] > INT64_MAX) return (-1);` | 1 échec : `tensor_new::result_is_always_valid` |
 | 4 | Conception | `strides` est non signé : strides négatifs impossibles, branche jamais exécutée | [struct.h:36](api/src/tensor/include/struct.h#L36), [layout.c:50](api/src/tensor/layout.c#L50) | Passer `strides` en `int64_t`, ou supprimer la branche | Aucun : cas impossible à écrire avec un type non signé |
-| 5 | Conception | Les données d'un nouveau tenseur ne sont pas initialisées | [new.c:105](api/src/tensor/new.c#L105) | Appeler `storage_zero` après `storage_new`, ou le documenter comme voulu | Aucun : comportement à décider |
+| 5 | Conception | Les données d'un nouveau tenseur ne sont pas initialisées | [new.c:107](api/src/tensor/new.c#L107) | Appeler `storage_zero` après `storage_new`, ou le documenter comme voulu | Aucun : comportement à décider |
 | 6 | Mineur | Un compteur de références saturé est quand même décrémenté | [storage.c:16](api/src/storage/storage.c#L16), [storage.c:49](api/src/storage/storage.c#L49) | Dans `storage_release`, ignorer `SIZE_MAX` | Aucun : `storage::retain_saturates` ne teste que `storage_retain` |
-| 7 | Mineur | Avertissements : comparaisons signé et non signé | [get.c:49](api/src/tensor/get.c#L49), [get.c:51](api/src/tensor/get.c#L51) | `size_t i` pour la boucle ; convertir `shape[i]` en `int64_t` | Aucun : visible à la compilation (`make`) |
+| 7 | Mineur | Avertissements : comparaisons signé et non signé | [get.c:49](api/src/tensor/get.c#L49), [get.c:51](api/src/tensor/get.c#L51), [set.c:49](api/src/tensor/set.c#L49), [set.c:51](api/src/tensor/set.c#L51) | `size_t i` pour la boucle ; convertir `shape[i]` en `int64_t` | Aucun : visible à la compilation (`make`) |
 | 8 | Mineur | Avertissement : variable `data` inutilisée | [info.c:61](api/src/tensor/info.c#L61) | Supprimer la déclaration | Aucun : visible à la compilation (`make`) |
+| 9 | Bug | Les accesseurs renvoient `(-1)` en cas d'erreur, sur des types non signés, un enum ou un pointeur : valeur ambiguë (255, `SIZE_MAX`…) | [accessors.c:33](api/src/tensor/accessors.c#L33), [accessors.c:49](api/src/tensor/accessors.c#L49), [accessors.c:65](api/src/tensor/accessors.c#L65), [accessors.c:81](api/src/tensor/accessors.c#L81), [props.c:18](api/src/tensor/props.c#L18) | Retourner `0` ou `NULL`, ou ajouter un paramètre de sortie et retourner `bool` | Aucun : les tests vérifient seulement le message |
+| 10 | Mineur | `tensor_strides` retourne `const int64_t *` mais renvoie un tableau `uint64_t` | [accessors.c:45](api/src/tensor/accessors.c#L45) | Passer `strides` en `int64_t` (voir n° 4), ou changer le type de retour | Aucun : visible à la compilation (`make`) |
+| 11 | Mineur | `tensor_is_contiguous` écrit une erreur pour un simple « non » | [props.c:43](api/src/tensor/props.c#L43) | Retirer le `set_error` : un « non » n'est pas une erreur | Aucun |
+| 12 | Conception | `tensor_get` et `tensor_set` dupliquent le calcul de la position (une soixantaine de lignes) | [get.c:16](api/src/tensor/get.c#L16), [set.c:16](api/src/tensor/set.c#L16) | Extraire une fonction commune (demande un prototype dans `proto.h`) | Aucun : les tests couvrent les deux |
 
 ## Résolus
 
 | N° | Erreur | Correctif |
 | --- | --- | --- |
 | 1 | Prototype de `tensor_get` différent de sa définition | `size_t indices_len` ajouté dans `proto.h` |
+| 13 | `set_errot` au lieu de `set_error` dans `accessors.c` : symbole manquant à l'édition de liens | Nom corrigé |
 | - | `storage_data` : header et définition différents | Prototypes alignés dans `storage/include/proto.h` |
 
 ## Tenir ce fichier à jour
