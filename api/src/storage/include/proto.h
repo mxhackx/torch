@@ -31,5 +31,9 @@ storage_t *storage_clone(const storage_t *storage);
 
 int storage_swap(storage_t *a, storage_t *b);
 int storage_resize(storage_t *storage, size_t new_nbytes);
+int storage_set(storage_t *storage, const void *val, size_t offset,
+    size_t itemsize);
+int storage_fill_value(storage_t *storage, const void *val, size_t offset,
+    size_t itemsize);
 
 #endif

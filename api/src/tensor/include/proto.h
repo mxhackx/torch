@@ -101,20 +101,24 @@ API tensor_t *tensor_clone(const tensor_t *tensor);
 API bool tensor_copy(tensor_t *dst, const tensor_t *src);
 
 /** @brief Crée un Tensor à partir de données existantes (copiées) (n° 20) */
-API tensor_t *tensor_from_data(const void *data, uint8_t ndim, const int64_t *shape,
-                             dtype_t dtype);
+API tensor_t *tensor_from_data(const void *data, size_t data_nbytes, uint8_t ndim,
+    const uint64_t *shape, size_t shape_len, dtype_t dtype);
 
 /** @brief Crée un Tensor rempli de 0 (n° 21) */
-API tensor_t *tensor_zeros(uint8_t ndim, const int64_t *shape, size_t shape_len, dtype_t dtype);
+API tensor_t *tensor_zeros(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+    dtype_t dtype);
 
 /** @brief Crée un Tensor rempli de 1 (n° 22) */
-API tensor_t *tensor_ones(uint8_t ndim, const int64_t *shape, dtype_t dtype);
+API tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+    dtype_t dtype);
 
 /** @brief Crée un Tensor rempli avec une valeur (n° 23) */
-API tensor_t *tensor_full(uint8_t ndim, const int64_t *shape, size_t shape_len, dtype_t dtype, const void *value);
+API tensor_t *tensor_full(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+    dtype_t dtype, const void *value);
 
 /** @brief Crée un Tensor sans initialiser les données (n° 24) */
-tensor_t *tensor_empty(uint8_t ndim, const int64_t *shape, size_t shape_len, dtype_t dtype);
+API tensor_t *tensor_empty(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+    dtype_t dtype);
 
 /** @brief Position de départ des données en mémoire (n° 25) */
 API uint64_t tensor_offset(const tensor_t *tensor);
