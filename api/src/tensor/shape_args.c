@@ -14,7 +14,7 @@
  * @param dtype Type des éléments.
  * @return true si les arguments sont valides, false sinon.
  */
-bool check_view(const char *caller, uint8_t ndim, const uint64_t *shape,
+bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape,
     size_t shape_len, dtype_t dtype)
 {
     if (ndim > MAX_NDIM || ndim != shape_len || (ndim > 0 && !shape)){

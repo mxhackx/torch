@@ -55,7 +55,7 @@ sûr, mais cela a un coût dans une boucle.
 le compteur de références monte de 1, et `tensor_release` le rend. La vue doit
 tenir dans le storage : l'étendue (dernier index accessible + 1), multipliée
 par la taille d'un élément puis ajoutée à l'offset, est comparée à la taille du
-storage, avec contrôle des débordements. `check.c` partage la validation de
+storage, avec contrôle des débordements. `shape_args.c` partage la validation de
 `ndim`, `shape` et `dtype` avec `tensor_new`.
 
 ## Limites actuelles

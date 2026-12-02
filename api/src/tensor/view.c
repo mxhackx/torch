@@ -65,7 +65,7 @@ tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
     size_t nbytes;
     size_t offset_bytes;
 
-    if (!tensor_is_valid(tensor) || !check_view("tensor_view", ndim, shape,
+    if (!tensor_is_valid(tensor) || !check_shape_args("tensor_view", ndim, shape,
         shape_len, tensor->dtype))
         return NULL;
     if (ndim > 0 && !strides){

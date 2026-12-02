@@ -14,7 +14,8 @@
  * @return true en cas de succès, false en cas de débordement.
  * @note Strides en éléments, ordre ligne.
  */
-static bool fill_tensor(tensor_t *tensor, const uint64_t *shape, uint8_t ndim, size_t *nbytes)
+static bool fill_layout(tensor_t *tensor, const uint64_t *shape,
+    uint8_t ndim, size_t *nbytes)
 {
     uint64_t numel = 1;
     uint64_t dim = 0;
@@ -52,7 +53,7 @@ tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape, size_t shape_len,
     tensor_t *tensor = NULL;
     size_t nbytes;
 
-    if (!check_view("tensor_new", ndim, shape, shape_len, dtype))
+    if (!check_shape_args("tensor_new", ndim, shape, shape_len, dtype))
         return NULL;
     nbytes = dtype_size(dtype);
     tensor = calloc(1, sizeof(*tensor));
@@ -60,7 +61,7 @@ tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape, size_t shape_len,
         set_error("tensor_new: tensor allocation failed");
         return NULL;
     }
-    if (!fill_tensor(tensor, shape, ndim, &nbytes)){
+    if (!fill_layout(tensor, shape, ndim, &nbytes)){
         set_error("tensor_new: shape too large, size overflows");
         return free_and_return_null(tensor);
     }
