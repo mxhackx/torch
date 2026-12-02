@@ -60,28 +60,28 @@ API const uint64_t *tensor_shape(const tensor_t *t);
 API bool tensor_get(const tensor_t *tensor, const int64_t *indices, size_t indices_len, void *out);
 
 /** @brief Modifie un élément à partir de ses indices (n° 7) */
-API bool tensor_set(tensor_t *t, const int64_t *indices, const void *value);
+API bool tensor_set(tensor_t *tensor, const int64_t *indices, size_t indices_len, const void *value);
 
 /** @brief Accès direct aux données (lecture/écriture) (n° 8) */
-API void *tensor_data(tensor_t *t);
+API void *tensor_data(tensor_t *tensor);
 
 /** @brief Nombre de dimensions (n° 9) */
-API uint8_t tensor_ndim(const tensor_t *t);
+API uint8_t tensor_ndim(const tensor_t *tensor);
 
 /** @brief Pas en mémoire pour avancer dans chaque dimension (n° 10) */
-API const int64_t *tensor_strides(const tensor_t *t);
+API const int64_t *tensor_strides(const tensor_t *tensor);
 
 /** @brief Taille totale des données en octets (n° 11) */
-API size_t tensor_nbytes(const tensor_t *t);
+API size_t tensor_nbytes(const tensor_t *tensor);
 
 /** @brief Taille d'un élément en octets (n° 12) */
-API size_t tensor_itemsize(const tensor_t *t);
+API size_t tensor_itemsize(const tensor_t *tensor);
 
 /** @brief Type des éléments (n° 13) */
-API dtype_t tensor_dtype(const tensor_t *t);
+API dtype_t tensor_dtype(const tensor_t *tensor);
 
 /** @brief Vérifie si les données sont rangées d'un seul bloc, dans l'ordre (n° 14) */
-API bool tensor_is_contiguous(const tensor_t *t);
+API bool tensor_is_contiguous(const tensor_t *tensor);
 
 /** @brief Crée une vue partageant le Storage (n° 15) */
 API tensor_t *tensor_view(const tensor_t *t, uint8_t ndim, const int64_t *shape,
