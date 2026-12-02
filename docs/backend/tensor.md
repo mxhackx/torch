@@ -58,6 +58,15 @@ par la taille d'un élément puis ajoutée à l'offset, est comparée à la tail
 storage, avec contrôle des débordements. `shape_args.c` partage la validation de
 `ndim`, `shape` et `dtype` avec `tensor_new`.
 
+## Création et remplissage
+
+`create.c` regroupe `tensor_empty`, `tensor_zeros`, `tensor_ones` et
+`tensor_full`, qui passent tous par `tensor_new` puis remplissent le storage
+avec `storage_zero` ou `storage_fill_value`. Pour `tensor_ones`, la valeur 1 est
+écrite au format du dtype. `tensor_from_data` copie des données et exige une
+taille exacte. `tensor_fill` parcourt les éléments avec les strides et
+l'offset : il fonctionne donc sur une vue sans toucher au reste du storage.
+
 ## Limites actuelles
 
 - Division par zéro dans `check_tensor_layout` quand une dimension vaut 1.
@@ -66,5 +75,6 @@ storage, avec contrôle des débordements. `shape_args.c` partage la validation 
 - `strides` est non signé : les strides négatifs sont impossibles, alors que
   `proto.h` prévoit `int64_t`.
 - `tensor_new` n'initialise pas les données.
+- `tensor_data` ignore l'offset du tenseur, alors que `tensor_const_data` le prend en compte (n° 15).
 - `offset` de `tensor_view` est compté depuis le début du storage (n° 14).
 - La plupart des fonctions déclarées dans `proto.h` ne sont pas encore écrites.

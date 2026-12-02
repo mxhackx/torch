@@ -345,3 +345,88 @@ Test(storage, success_sets_no_error)
     storage_release(s);
     cr_assert_str_empty(last_error());
 }
+
+Test(storage_set, writes_at_an_offset)
+{
+    storage_t *s = filled(8, 0);
+    const unsigned char val[2] = {7, 9};
+    const unsigned char *data = s->data;
+
+    cr_assert_eq(storage_set(s, val, 3, 2), 0, "%s", last_error());
+    cr_assert_eq(data[2], 0);
+    cr_assert_eq(data[3], 7);
+    cr_assert_eq(data[4], 9);
+    cr_assert_eq(data[5], 0);
+    cr_assert_eq(storage_set(s, val, 6, 2), 0);
+    storage_release(s);
+}
+
+Test(storage_set, errors)
+{
+    storage_t *s = filled(4, 0);
+    const char val = 1;
+
+    CHECK_ERROR(storage_set(NULL, &val, 0, 1), -1,
+        "storage_set: storage is NULL");
+    CHECK_ERROR(storage_set(s, &val, 4, 1), -1,
+        "storage_set: 1 bytes at offset 4 do not fit, storage holds 4");
+    CHECK_ERROR(storage_set(s, &val, 0, 5), -1,
+        "storage_set: 5 bytes at offset 0 do not fit, storage holds 4");
+    CHECK_ERROR(storage_set(s, NULL, 0, 1), -1,
+        "storage_set: value must be non-null");
+    storage_release(s);
+}
+
+Test(storage_fill_value, repeats_the_pattern)
+{
+    storage_t *s = filled(10, 0);
+    const int16_t val = 0x0102;
+    const unsigned char *data = s->data;
+
+    cr_assert_eq(storage_fill_value(s, &val, 0, 2), 0, "%s", last_error());
+    for (size_t i = 0; i < 10; i += 2){
+        cr_assert_eq(data[i], 0x02);
+        cr_assert_eq(data[i + 1], 0x01);
+    }
+    storage_release(s);
+}
+
+Test(storage_fill_value, starts_at_the_offset)
+{
+    storage_t *s = filled(6, 0);
+    const unsigned char val = 5;
+    const unsigned char *data = s->data;
+
+    cr_assert_eq(storage_fill_value(s, &val, 2, 1), 0);
+    cr_assert_eq(data[1], 0);
+    for (size_t i = 2; i < 6; i++)
+        cr_assert_eq(data[i], 5);
+    storage_release(s);
+}
+
+Test(storage_fill_value, empty_storage_is_accepted)
+{
+    storage_t *s = storage_new(0);
+    const char val = 1;
+
+    cr_assert_eq(storage_fill_value(s, &val, 0, 4), 0, "%s", last_error());
+    storage_release(s);
+}
+
+Test(storage_fill_value, errors)
+{
+    storage_t *s = filled(4, 0);
+    const char val = 1;
+
+    CHECK_ERROR(storage_fill_value(NULL, &val, 0, 1), -1,
+        "storage_fill_value: storage is NULL");
+    CHECK_ERROR(storage_fill_value(s, &val, 0, 0), -1,
+        "storage_fill_value: 0 bytes at offset 0 do not fit, storage holds 4");
+    CHECK_ERROR(storage_fill_value(s, &val, 0, 8), -1,
+        "storage_fill_value: 8 bytes at offset 0 do not fit, storage holds 4");
+    CHECK_ERROR(storage_fill_value(s, &val, 4, 1), -1,
+        "storage_fill_value: 1 bytes at offset 4 do not fit, storage holds 4");
+    CHECK_ERROR(storage_fill_value(s, NULL, 0, 1), -1,
+        "storage_fill_value: value must be non-null");
+    storage_release(s);
+}

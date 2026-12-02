@@ -31,6 +31,7 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | storage | `data.c` | accès, remplissage, échange |
 | storage | `info.c` | taille, compteur, état |
 | storage | `copy.c` | copies et clone |
+| storage | `write.c` | écriture d'un élément, remplissage par motif |
 | tensor | `new.c` | création |
 | tensor | `tensor.c` | libération |
 | tensor | `shape_args.c` | vérification de ndim, shape et dtype |
@@ -41,7 +42,10 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `get.c` | lecture d'un élément |
 | tensor | `set.c` | écriture d'un élément |
 | tensor | `accessors.c` | données, dimensions, strides, tailles |
-| tensor | `props.c` | dtype et contiguïté |
+| tensor | `props.c` | dtype, contiguïté, offset, lecture seule |
+| tensor | `create.c` | tenseurs vides, de zéros, de uns, d'une valeur |
+| tensor | `from_data.c` | tenseur à partir de données |
+| tensor | `fill.c` | remplissage |
 | tensor | `dtype.c` | tailles, noms, promotion |
 | tensor | `dtype_kind.c` | familles de types |
 

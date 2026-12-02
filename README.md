@@ -38,8 +38,12 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_get` | Lire un élément |
 | `tensor_set` | Écrire un élément |
 | `tensor_view` | Créer une vue qui partage les données |
+| `tensor_empty`, `tensor_zeros`, `tensor_ones`, `tensor_full` | Créer un tenseur vide, de zéros, de uns, d'une valeur |
+| `tensor_from_data` | Créer un tenseur à partir de données copiées |
+| `tensor_fill` | Remplir tous les éléments avec une valeur |
 | `tensor_data`, `tensor_ndim`, `tensor_strides` | Données, dimensions et pas |
 | `tensor_nbytes`, `tensor_itemsize`, `tensor_dtype` | Tailles et type |
+| `tensor_offset`, `tensor_const_data` | Position de départ, données en lecture seule |
 | `tensor_is_contiguous` | Savoir si les éléments sont rangés d'un seul bloc |
 | `tensor_shape` | Obtenir la taille de chaque dimension |
 | `tensor_numel` | Compter les éléments |

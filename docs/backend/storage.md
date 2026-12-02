@@ -30,6 +30,7 @@ l'appelant d'utiliser `storage_zero` ou `storage_fill`.
 | `storage_new`, `storage_clone` | Créer, copier |
 | `storage_retain`, `storage_release` | Partager, rendre |
 | `storage_zero`, `storage_fill` | Initialiser |
+| `storage_set`, `storage_fill_value` | Écrire un élément, remplir avec un motif à partir d'un offset |
 | `storage_copy_from`, `storage_copy_to`, `storage_copy` | Transférer des octets |
 | `storage_swap` | Échanger données et tailles, pas les compteurs |
 | `storage_resize` | Redimensionner, seulement si non partagé |

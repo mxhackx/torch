@@ -4,7 +4,7 @@ description: Signatures, paramètres et valeurs de retour des fonctions publique
 ---
 # Référence de l'API
 
-La bibliothèque exporte les 18 fonctions ci-dessous. Les messages d'échec sont
+La bibliothèque exporte les 26 fonctions ci-dessous. Les messages d'échec sont
 décrits dans [Gestion des erreurs](erreurs.md).
 
 ## Types
@@ -113,6 +113,44 @@ tant qu'une vue l'utilise.
 **Limite :** `offset` est compté depuis le début du storage, pas depuis le
 premier élément de `tensor`.
 
+## Créer avec des valeurs
+
+```c
+tensor_t *tensor_empty(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+    dtype_t dtype);
+tensor_t *tensor_zeros(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+    dtype_t dtype);
+tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+    dtype_t dtype);
+tensor_t *tensor_full(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+    dtype_t dtype, const void *value);
+tensor_t *tensor_from_data(const void *data, size_t data_nbytes, uint8_t ndim,
+    const uint64_t *shape, size_t shape_len, dtype_t dtype);
+```
+
+Les paramètres `ndim`, `shape`, `shape_len` et `dtype` sont ceux de
+`tensor_new`. Chaque fonction retourne le tenseur, ou `NULL` en cas d'échec.
+
+| Fonction | Contenu du tenseur |
+| --- | --- |
+| `tensor_empty` | Non initialisé (équivalent de `tensor_new`) |
+| `tensor_zeros` | Des zéros |
+| `tensor_ones` | Des uns, au format du dtype (`1.0` pour un flottant) |
+| `tensor_full` | `value` partout : une zone de la taille d'un élément |
+| `tensor_from_data` | Une copie de `data`, en ordre ligne |
+
+Pour `tensor_from_data`, `data_nbytes` doit être égal à la taille du tenseur,
+sinon la fonction échoue. Un tenseur vide accepte `data` à `NULL`.
+
+## tensor_fill
+
+```c
+bool tensor_fill(tensor_t *tensor, const void *value);
+```
+
+Écrit `value` dans tous les éléments. Sur une vue, seuls les éléments de la vue
+sont modifiés. Retourne `true` en cas de succès.
+
 ## Propriétés d'un tenseur
 
 ```c
@@ -123,6 +161,8 @@ size_t tensor_nbytes(const tensor_t *tensor);
 size_t tensor_itemsize(const tensor_t *tensor);
 dtype_t tensor_dtype(const tensor_t *tensor);
 bool tensor_is_contiguous(const tensor_t *tensor);
+uint64_t tensor_offset(const tensor_t *tensor);
+const void *tensor_const_data(const tensor_t *tensor);
 ```
 
 | Fonction | Retourne |
@@ -134,6 +174,8 @@ bool tensor_is_contiguous(const tensor_t *tensor);
 | `tensor_itemsize` | La taille d'un élément en octets |
 | `tensor_dtype` | Le type des éléments |
 | `tensor_is_contiguous` | `true` si les éléments sont rangés d'un seul bloc |
+| `tensor_offset` | La position du premier élément dans le storage, en éléments |
+| `tensor_const_data` | Le premier élément en lecture seule (offset pris en compte), ou `NULL` |
 
 **Problème connu :** pour un tenseur invalide, ces fonctions écrivent un message
 mais retournent une valeur qui ne permet pas de le reconnaître. Appelez

@@ -18,9 +18,10 @@ Dernière vérification : 2026-12-02.
 | 8 | Mineur | Avertissement : variable `data` inutilisée | [info.c:61](api/src/tensor/info.c#L61) | Supprimer la déclaration | Aucun : visible à la compilation (`make`) |
 | 9 | Bug | Les accesseurs renvoient `(-1)` en cas d'erreur, sur des types non signés, un enum ou un pointeur : valeur ambiguë (255, `SIZE_MAX`…) | [accessors.c:33](api/src/tensor/accessors.c#L33), [accessors.c:49](api/src/tensor/accessors.c#L49), [accessors.c:65](api/src/tensor/accessors.c#L65), [accessors.c:81](api/src/tensor/accessors.c#L81), [props.c:18](api/src/tensor/props.c#L18) | Retourner `0` ou `NULL`, ou ajouter un paramètre de sortie et retourner `bool` | Aucun : les tests vérifient seulement le message |
 | 10 | Mineur | `tensor_strides` retourne `const int64_t *` mais renvoie un tableau `uint64_t` | [accessors.c:45](api/src/tensor/accessors.c#L45) | Passer `strides` en `int64_t` (voir n° 4), ou changer le type de retour | Aucun : visible à la compilation (`make`) |
-| 11 | Mineur | `tensor_is_contiguous` écrit une erreur pour un simple « non » | [props.c:43](api/src/tensor/props.c#L43) | Retirer le `set_error` : un « non » n'est pas une erreur | Aucun |
+| 11 | Mineur | `tensor_is_contiguous` écrit une erreur pour un simple « non » | [props.c:44](api/src/tensor/props.c#L44) | Retirer le `set_error` : un « non » n'est pas une erreur | Aucun |
 | 12 | Conception | `tensor_get` et `tensor_set` dupliquent le calcul de la position (une soixantaine de lignes) | [get.c:16](api/src/tensor/get.c#L16), [set.c:16](api/src/tensor/set.c#L16) | Extraire une fonction commune (demande un prototype dans `proto.h`) | Aucun : les tests couvrent les deux |
 | 14 | Conception | `tensor_view` compte `offset` depuis le début du storage et ignore l'`offset` du tenseur source : une vue d'une vue pointe au mauvais endroit | [view.c:59](api/src/tensor/view.c#L59) | Ajouter `tensor->offset` à `offset`, ou documenter que `offset` est absolu | Aucun : comportement à décider |
+| 15 | Conception | `tensor_data` ignore l'offset du tenseur (une vue pointe sur le début du storage), alors que `tensor_const_data` le prend en compte | [accessors.c:19](api/src/tensor/accessors.c#L19) | Ajouter l'offset comme dans `tensor_const_data`, ou documenter la différence | Aucun : comportement à décider |
 
 ## Résolus
 
