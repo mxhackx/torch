@@ -46,7 +46,7 @@ bool tensor_get(const tensor_t *tensor, const int64_t *indices, size_t indices_l
         return false;
     }
     index = tensor->offset;
-    for (int i = 0; i < indices_len; i++){
+    for (size_t i = 0; i < indices_len; i++){
         int64_t indice = indices[i] < 0 ? indices[i] + (int64_t)tensor->shape[i] : indices[i];
         if (indice >= tensor->shape[i] || indice < 0){
             set_error("tensor_get: index %lld out of range for dim %d "

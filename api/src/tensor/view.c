@@ -14,7 +14,7 @@
  * @param nelems Étendue de la vue en éléments (0 si elle est vide).
  * @return true en cas de succès, false en cas de débordement.
  */
-static bool fill_view(tensor_t *view, const uint64_t *shape,
+static bool compute_view_extent(tensor_t *view, const uint64_t *shape,
     const uint64_t *strides, uint8_t ndim, size_t *nelems)
 {
     uint64_t dim = 0;
@@ -24,7 +24,7 @@ static bool fill_view(tensor_t *view, const uint64_t *shape,
     for (int i = ndim - 1; i >= 0; i--){
         if (__builtin_mul_overflow(shape[i] == 0 ? 0 : shape[i] - 1,
             strides[i], &dim)){
-            set_error("fill_view: overflow between shape[%d] and strides[%d]",
+            set_error("compute_view_extent: overflow between shape[%d] and strides[%d]",
                 i, i);
             return false;
         }
@@ -32,7 +32,7 @@ static bool fill_view(tensor_t *view, const uint64_t *shape,
         view->shape[i] = shape[i];
         view->strides[i] = strides[i];
         if (__builtin_add_overflow(*nelems, dim, nelems)){
-            set_error("fill_view: extent overflows");
+            set_error("compute_view_extent: extent overflows");
             return false;
         }
     }
@@ -78,7 +78,7 @@ tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
         return NULL;
     }
     itemsize = dtype_size(tensor->dtype);
-    if (!fill_view(view, shape, strides, ndim, &nbytes)
+    if (!compute_view_extent(view, shape, strides, ndim, &nbytes)
         || __builtin_mul_overflow(offset, itemsize, &offset_bytes)
         || __builtin_mul_overflow(nbytes, itemsize, &nbytes)
         || __builtin_add_overflow(nbytes, offset_bytes, &nbytes)){

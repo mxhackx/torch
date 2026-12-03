@@ -4,7 +4,7 @@ description: Signatures, paramètres et valeurs de retour des fonctions publique
 ---
 # Référence de l'API
 
-La bibliothèque exporte les 26 fonctions ci-dessous. Les messages d'échec sont
+La bibliothèque exporte les 29 fonctions ci-dessous. Les messages d'échec sont
 décrits dans [Gestion des erreurs](erreurs.md).
 
 ## Types
@@ -141,6 +141,120 @@ Les paramètres `ndim`, `shape`, `shape_len` et `dtype` sont ceux de
 
 Pour `tensor_from_data`, `data_nbytes` doit être égal à la taille du tenseur,
 sinon la fonction échoue. Un tenseur vide accepte `data` à `NULL`.
+
+## tensor_clone
+
+```c
+tensor_t *tensor_clone(const tensor_t *tensor);
+```
+
+Crée une copie indépendante : même `ndim`, `dtype`, `shape`, `strides` et
+`offset` que la source, contiguë ou non, vue comprise. Le storage est une copie
+de celui de la source : modifier l'un ne modifie pas l'autre. Retourne `NULL`
+en cas d'échec.
+
+Une vue clonée emporte tout le storage de sa source, pas seulement ses propres
+éléments. Pour une copie compacte, il faudra `tensor_contiguous`.
+
+## tensor_copy
+
+```c
+bool tensor_copy(tensor_t *dst, const tensor_t *src);
+```
+
+Copie les éléments de `src` dans `dst`, sans rien allouer. La copie suit
+l'ordre logique (z, y, x) : `src` et `dst` peuvent avoir des strides et des
+offsets différents (contigu vers non contigu, et inversement). Sur une vue,
+seuls les éléments de la vue sont écrits.
+
+Retourne `true` en cas de succès. Elle échoue, sans rien écrire, si :
+
+- un des deux tenseurs est invalide ;
+- les `dtype` diffèrent (aucune conversion) ;
+- les `shape` diffèrent ;
+- `src` et `dst` partagent un storage et leurs plages d'octets se chevauchent.
+  Le test est prudent : deux moitiés de colonnes d'un même tenseur sont
+  refusées, deux moitiés de lignes sont acceptées.
+
+Copier un tenseur sur lui-même ne fait rien.
+
+## Opérations binaires
+
+```c
+tensor_t *tensor_add(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_sub(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_mul(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_div(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_mod(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_pow(const tensor_t *base, const tensor_t *exponent);
+```
+
+Appliquent l'opération à `a` et `b` élément par élément et retournent un
+nouveau tenseur contigu. Les deux opérandes ne sont pas modifiés.
+
+- `a` et `b` doivent avoir la même `shape` : il n'y a pas encore de diffusion.
+  Leurs strides, leurs offsets et leurs `dtype` peuvent différer.
+- Le résultat prend le dtype promu : `int32` + `float32` donne `float32`.
+- Sur des booléens, `tensor_add` vaut `true` si l'un des deux est vrai.
+- Une opération entière qui déborde revient à zéro (modulo 2^64), sans erreur.
+- `tensor_div` et `tensor_mod` : un diviseur entier nul est une erreur ; en
+  flottant le résultat est `inf` ou `NaN`. Les divisions entières tronquent
+  vers zéro, et `tensor_mod` donne un reste de même signe que `a`.
+- `tensor_pow` : un exposant entier négatif donne `0`, sauf pour une base de
+  `1` ou de `-1`.
+
+Retourne `NULL`, avec un message du type `tensor_sub: a or b is not valid` ou
+`tensor_mul: shape mismatch ...`, si un tenseur est invalide ou si les `shape`
+diffèrent.
+
+## Opérations unaires
+
+```c
+tensor_t *tensor_neg(const tensor_t *tensor);
+tensor_t *tensor_abs(const tensor_t *tensor);
+tensor_t *tensor_log(const tensor_t *tensor);
+tensor_t *tensor_exp(const tensor_t *tensor);
+tensor_t *tensor_sqrt(const tensor_t *tensor);
+```
+
+Appliquent l'opération à chaque élément et retournent un nouveau tenseur
+contigu.
+
+- `tensor_neg` et `tensor_abs` gardent le dtype. `abs(INT64_MIN)` reste
+  `INT64_MIN`, et `tensor_neg` sur un booléen ne change rien.
+- `tensor_log`, `tensor_exp` et `tensor_sqrt` donnent un `float32` pour un
+  entier ou un booléen, et gardent `float32` ou `float64` pour un flottant.
+- `log(0)` vaut `-inf`, `log` et `sqrt` d'un nombre négatif valent `NaN`
+  (comme PyTorch).
+
+Retourne `NULL`, avec un message `tensor_log: tensor is not valid`, si le
+tenseur est invalide.
+
+## Opérations personnalisées
+
+```c
+typedef struct binary_fns { int64_t (*i)(int64_t, int64_t); double (*f)(double, double); } binary_fns_t;
+typedef struct unary_fns  { int64_t (*i)(int64_t);          double (*f)(double); }          unary_fns_t;
+
+tensor_t *tensor_custom_binary_op(const tensor_t *a, const tensor_t *b, const binary_fns_t *fns);
+tensor_t *tensor_custom_unary_op(const tensor_t *tensor, const unary_fns_t *fns);
+```
+
+Appliquent vos propres fonctions : `fns->i` pour les éléments entiers (bool,
+`uint8`, `int32`, `int64`, reçus en `int64_t`) et `fns->f` pour les flottants
+(reçus en `double`). Les règles de `shape` et de dtype sont celles des
+opérations binaires ; l'opération unaire garde le dtype de l'entrée.
+
+```c
+static int64_t max_i(int64_t x, int64_t y) { return x > y ? x : y; }
+static double max_f(double x, double y) { return x > y ? x : y; }
+
+const binary_fns_t fns = {max_i, max_f};
+tensor_t *r = tensor_custom_binary_op(a, b, &fns);
+```
+
+Retourne `NULL` si un tenseur est invalide, si les `shape` diffèrent, ou si
+`fns`, `fns->i` ou `fns->f` est `NULL`.
 
 ## tensor_fill
 

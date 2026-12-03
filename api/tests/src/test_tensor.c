@@ -7,7 +7,7 @@
 #include "main.h"
 #include <criterion/criterion.h>
 
-/* Defined in tensor.c, not declared in any header. */
+/* Defined in release.c, not declared in any header. */
 void *free_and_return_null(void *data);
 
 #define CHECK_ERROR(call, expected, message)            \

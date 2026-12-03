@@ -17,7 +17,7 @@ ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
 PREDEFINED             = API= PRINTF_FMT(f,a)= _Thread_local=
-INCLUDE_PATH           = ../api/include
+INCLUDE_PATH           = ../api/include ../api/src/tensor/include ../api/src/storage/include ../api/src/error/include
 GENERATE_TREEVIEW      = YES
 GENERATE_LATEX         = NO
 HAVE_DOT               = YES

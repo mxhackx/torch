@@ -41,6 +41,11 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_empty`, `tensor_zeros`, `tensor_ones`, `tensor_full` | Créer un tenseur vide, de zéros, de uns, d'une valeur |
 | `tensor_from_data` | Créer un tenseur à partir de données copiées |
 | `tensor_fill` | Remplir tous les éléments avec une valeur |
+| `tensor_clone` | Copie indépendante, même disposition que la source |
+| `tensor_add`, `tensor_sub`, `tensor_mul`, `tensor_div`, `tensor_mod`, `tensor_pow` | Opérations binaires élément par élément, dtype promu |
+| `tensor_neg`, `tensor_abs`, `tensor_log`, `tensor_exp`, `tensor_sqrt` | Opérations unaires élément par élément |
+| `tensor_custom_binary_op`, `tensor_custom_unary_op` | Opération élément par élément avec vos propres fonctions |
+| `tensor_copy` | Copier les éléments d'un tenseur dans un autre |
 | `tensor_data`, `tensor_ndim`, `tensor_strides` | Données, dimensions et pas |
 | `tensor_nbytes`, `tensor_itemsize`, `tensor_dtype` | Tailles et type |
 | `tensor_offset`, `tensor_const_data` | Position de départ, données en lecture seule |

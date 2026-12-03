@@ -1,0 +1,27 @@
+/**
+ * @file
+ * @brief Liste unique des opérations binaires (X-macro).
+ *
+ * Chaque ligne `BINARY_OP(enum, nom, calcul_entier, calcul_flottant)` donne
+ * une opération `tensor_<nom>(a, b)`. Les calculs utilisent `x` et `y`
+ * (int64_t pour les entiers, double pour les flottants).
+ * `BINARY_OP_CUSTOM(enum, nom)` déclare une opération dont les calculs sont
+ * fournis par l'appelant : seule la constante d'énumération est générée.
+ */
+#ifndef BINARY_OP_CUSTOM
+    #define BINARY_OP_CUSTOM(enu, name)
+    #define BINARY_OP_CUSTOM_IS_EMPTY
+#endif
+/** @cond */
+BINARY_OP(OP_ADD, add, (int64_t)((uint64_t)x + (uint64_t)y), x + y)
+BINARY_OP(OP_SUB, sub, (int64_t)((uint64_t)x - (uint64_t)y), x - y)
+BINARY_OP(OP_MUL, mul, (int64_t)((uint64_t)x * (uint64_t)y), x * y)
+BINARY_OP(OP_DIV, div, op_int_div(x, y), x / y)
+BINARY_OP(OP_MOD, mod, op_int_mod(x, y), fmod(x, y))
+BINARY_OP(OP_POW, pow, op_int_pow(x, y), pow(x, y))
+BINARY_OP_CUSTOM(OP_CUSTOM_BINARY, custom_binary_op)
+/** @endcond */
+#ifdef BINARY_OP_CUSTOM_IS_EMPTY
+    #undef BINARY_OP_CUSTOM
+    #undef BINARY_OP_CUSTOM_IS_EMPTY
+#endif

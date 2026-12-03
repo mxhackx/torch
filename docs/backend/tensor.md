@@ -67,6 +67,51 @@ avec `storage_zero` ou `storage_fill_value`. Pour `tensor_ones`, la valeur 1 est
 taille exacte. `tensor_fill` parcourt les éléments avec les strides et
 l'offset : il fonctionne donc sur une vue sans toucher au reste du storage.
 
+## Opérations élément par élément
+
+Les opérations sont décrites par deux listes X-macro, comme les dtypes :
+`binary_op_list.def` (`add`, `sub`, `mul`, `div`, `mod`, `pow`) et
+`unary_op_list.def` (`neg`, `abs`, `log`, `exp`, `sqrt`). Chaque ligne donne
+l'énumération, le nom, un calcul pour les entiers (`int64_t`) et un calcul pour
+les flottants (`double`) ; une liste unaire ajoute le dtype du résultat (`SAME`
+ou `FLOAT`). La même ligne génère :
+
+- la constante de `tensor_op_t` ou `tensor_unary_op_t` (`struct.h`) ;
+- le prototype `tensor_<nom>` (`proto.h`) ;
+- la fonction `tensor_<nom>` (`operations.c`, `unary_ops.c`), qui passe son nom
+  au moteur pour que les messages d'erreur citent la bonne fonction ;
+- le calcul lui-même, dans le `switch` de `apply_binary` (`elementwise.c`) ou
+  d'`apply_unary` (`unary.c`).
+
+Ajouter une opération revient donc à ajouter une ligne dans la liste.
+
+Les moteurs `tensor_elementwise` et `tensor_unary` vérifient les arguments,
+créent le résultat contigu (dtype promu pour le binaire, `SAME` ou `FLOAT` pour
+l'unaire), parcourent les éléments avec leurs strides (`tensor_byte_offset`,
+`tensor_next_index`), lisent chaque valeur en entier et en flottant
+(`tensor_load_value`), appliquent l'opération, puis écrivent au format du
+résultat (`tensor_store_value`). Les deux calculs sont faits à chaque élément ;
+seul celui qui correspond au dtype du résultat est écrit. Il n'y a pas de
+diffusion : les shapes doivent être égales.
+
+Les calculs entiers évitent les comportements indéfinis : l'addition, la
+soustraction, la multiplication et la puissance se font en `uint64_t` puis
+reviennent en `int64_t` (débordement modulo 2^64) ; `op_int_div` et `op_int_mod`
+(`int_math.c`) traitent `INT64_MIN / -1`. Un diviseur entier nul est refusé par
+le moteur avant le calcul. En flottant, les résultats suivent PyTorch : `inf`,
+`-inf` et `NaN` sans erreur.
+
+### Opérations personnalisées
+
+`BINARY_OP_CUSTOM` et `UNARY_OP_CUSTOM` déclarent dans la liste une opération
+dont les calculs viennent de l'appelant. Seule la constante d'énumération est
+générée : `tensor_custom_binary_op` et `tensor_custom_unary_op` (`custom_ops.c`)
+sont écrites à la main, avec un paramètre `fns` en plus. Les moteurs reçoivent
+ce paramètre : `NULL` pour une opération de la liste, non nul (avec `i` et `f`
+non nuls) pour l'opération personnalisée, et refusent toute autre combinaison.
+Les macros `BINARY_OP_CUSTOM` et `UNARY_OP_CUSTOM` sont définies à vide par la
+liste si l'inclusion ne les définit pas.
+
 ## Limites actuelles
 
 - Division par zéro dans `check_tensor_layout` quand une dimension vaut 1.

@@ -27,25 +27,35 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | --- | --- | --- |
 | error | `error.c` | message d'erreur |
 | storage | `new.c` | création |
-| storage | `storage.c` | références, libération, redimensionnement |
-| storage | `data.c` | accès, remplissage, échange |
+| storage | `lifecycle.c` | références, libération, redimensionnement |
+| storage | `bytes.c` | accès, remplissage, échange |
 | storage | `info.c` | taille, compteur, état |
 | storage | `copy.c` | copies et clone |
 | storage | `write.c` | écriture d'un élément, remplissage par motif |
 | tensor | `new.c` | création |
-| tensor | `tensor.c` | libération |
+| tensor | `release.c` | libération |
 | tensor | `shape_args.c` | vérification de ndim, shape et dtype |
 | tensor | `view.c` | création d'une vue |
-| tensor | `layout.c` | vérification du layout |
-| tensor | `valid.c` | validité d'un tenseur |
-| tensor | `info.c` | nombre d'éléments, forme, vide |
+| tensor | `check_layout.c` | vérification du layout |
+| tensor | `is_valid.c` | validité d'un tenseur |
+| tensor | `shape_info.c` | nombre d'éléments, forme, vide |
 | tensor | `get.c` | lecture d'un élément |
 | tensor | `set.c` | écriture d'un élément |
-| tensor | `accessors.c` | données, dimensions, strides, tailles |
-| tensor | `props.c` | dtype, contiguïté, offset, lecture seule |
+| tensor | `getters.c` | données, dimensions, strides, tailles |
+| tensor | `metadata.c` | dtype, offset, lecture seule |
+| tensor | `contiguous.c` | contiguïté |
 | tensor | `create.c` | tenseurs vides, de zéros, de uns, d'une valeur |
 | tensor | `from_data.c` | tenseur à partir de données |
 | tensor | `fill.c` | remplissage |
+| tensor | `byte_offset.c` | position d'un élément dans le storage, élément suivant |
+| tensor | `elementwise.c` | moteur des opérations binaires, dtype promu |
+| tensor | `operations.c` | `tensor_add`, `sub`, `mul`, `div`, `mod`, `pow` (générées) |
+| tensor | `unary.c` | moteur des opérations unaires |
+| tensor | `unary_ops.c` | `tensor_neg`, `abs`, `log`, `exp`, `sqrt` (générées) |
+| tensor | `custom_ops.c` | opérations avec les fonctions de l'appelant |
+| tensor | `value.c` | lecture et écriture d'un élément selon son dtype |
+| tensor | `int_math.c` | division, modulo et puissance entiers sans comportement indéfini |
+| tensor | `clone.c` | copie indépendante, copie dans un tenseur existant |
 | tensor | `dtype.c` | tailles, noms, promotion |
 | tensor | `dtype_kind.c` | familles de types |
 

@@ -1,0 +1,27 @@
+/**
+ * @file
+ * @brief Liste unique des opérations unaires (X-macro).
+ *
+ * Chaque ligne `UNARY_OP(enum, nom, calcul_entier, calcul_flottant, dtype)`
+ * donne une opération `tensor_<nom>(tensor)`. Les calculs utilisent `x`
+ * (int64_t pour les entiers, double pour les flottants). `dtype` vaut `SAME`
+ * (le résultat garde le dtype de l'entrée) ou `FLOAT` (un entier ou un bool
+ * donne un float32). `UNARY_OP_CUSTOM(enum, nom)` déclare une opération dont
+ * les calculs sont fournis par l'appelant.
+ */
+#ifndef UNARY_OP_CUSTOM
+    #define UNARY_OP_CUSTOM(enu, name)
+    #define UNARY_OP_CUSTOM_IS_EMPTY
+#endif
+/** @cond */
+UNARY_OP(UOP_NEG, neg, (int64_t)(0 - (uint64_t)x), -x, SAME)
+UNARY_OP(UOP_ABS, abs, x < 0 ? (int64_t)(0 - (uint64_t)x) : x, fabs(x), SAME)
+UNARY_OP(UOP_LOG, log, 0, log(x), FLOAT)
+UNARY_OP(UOP_EXP, exp, 0, exp(x), FLOAT)
+UNARY_OP(UOP_SQRT, sqrt, 0, sqrt(x), FLOAT)
+UNARY_OP_CUSTOM(UOP_CUSTOM_UNARY, custom_unary_op)
+/** @endcond */
+#ifdef UNARY_OP_CUSTOM_IS_EMPTY
+    #undef UNARY_OP_CUSTOM
+    #undef UNARY_OP_CUSTOM_IS_EMPTY
+#endif

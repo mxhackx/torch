@@ -10,7 +10,7 @@
  * @param dtype Type des éléments.
  * @param out Tampon d'au moins 8 octets.
  */
-static void write_one(dtype_t dtype, void *out)
+static void write_one_value(dtype_t dtype, void *out)
 {
     memset(out, 0, 8);
     switch (dtype){
@@ -89,7 +89,7 @@ tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape, size_t shape_len,
 
     if (!tensor)
         return NULL;
-    write_one(dtype, one);
+    write_one_value(dtype, one);
     if (storage_fill_value(tensor->storage, one, 0, dtype_size(dtype)) == -1){
         set_error("tensor_ones: cannot fill the storage");
         tensor_release(tensor);

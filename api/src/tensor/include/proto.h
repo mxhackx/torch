@@ -5,7 +5,6 @@
 #ifndef TENSOR_PROTO_H
     #define TENSOR_PROTO_H
     #include "struct.h"
-    
 int dtype_is_valid(int d);
 int dtype_is_float(int d);
 int dtype_is_int(int d);
@@ -18,6 +17,18 @@ int dtype_promote(int a, int b);
 int dtype_can_cast(int from, int to);
 
 bool check_tensor_layout(const tensor_t *tensor);
+
+size_t tensor_byte_offset(const tensor_t *tensor, const uint64_t *indices);
+void tensor_next_index(const tensor_t *tensor, uint64_t *indices);
+void tensor_load_value(const void *p, dtype_t dtype, int64_t *i, double *f);
+void tensor_store_value(void *p, dtype_t dtype, int64_t i, double f);
+int64_t op_int_div(int64_t x, int64_t y);
+int64_t op_int_mod(int64_t x, int64_t y);
+int64_t op_int_pow(int64_t base, int64_t exponent);
+tensor_t *tensor_elementwise(const char *caller, const tensor_t *a,
+    const tensor_t *b, tensor_op_t op, const binary_fns_t *fns);
+tensor_t *tensor_unary(const char *caller, const tensor_t *tensor,
+    tensor_unary_op_t op, const unary_fns_t *fns);
 
 bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape,
     size_t shape_len, dtype_t dtype);
@@ -135,17 +146,21 @@ API bool tensor_fill(tensor_t *tensor, const void *value);
 /** @brief Accès aux données en lecture seule (n° 29) */
 API const void *tensor_const_data(const tensor_t *tensor);
 
-/** @brief Additionne élément par élément (n° 30) */
-API tensor_t *tensor_add(const tensor_t *a, const tensor_t *b);
+/**
+ * @name Opérations binaires élément par élément (n° 30-33, 58)
+ * Générées depuis binary_op_list.def : tensor_add, tensor_sub, tensor_mul,
+ * tensor_div, tensor_mod et tensor_pow, toutes de la forme (a, b).
+ * @{
+ */
+    #define BINARY_OP(enu, name, op_i, op_f) \
+API tensor_t *tensor_##name(const tensor_t *a, const tensor_t *b);
+    #include "binary_op_list.def"
+    #undef BINARY_OP
+/** @} */
 
-/** @brief Multiplie élément par élément (n° 31) */
-API tensor_t *tensor_mul(const tensor_t *a, const tensor_t *b);
-
-/** @brief Soustrait élément par élément (n° 32) */
-API tensor_t *tensor_sub(const tensor_t *a, const tensor_t *b);
-
-/** @brief Divise élément par élément (n° 33) */
-API tensor_t *tensor_div(const tensor_t *a, const tensor_t *b);
+/** @brief Opération binaire personnalisée : fns->i pour les entiers, fns->f pour les flottants */
+API tensor_t *tensor_custom_binary_op(const tensor_t *a, const tensor_t *b,
+    const binary_fns_t *fns);
 
 /** @brief Multiplication de matrices (n° 34) */
 API tensor_t *tensor_matmul(const tensor_t *a, const tensor_t *b);
@@ -224,23 +239,21 @@ API tensor_t *tensor_argmax(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Position de la plus petite valeur (sur un axe) (n° 57) */
 API tensor_t *tensor_argmin(const tensor_t *tensor, int axis, bool keepdim);
 
-/** @brief Élève chaque élément à une puissance (n° 58) */
-API tensor_t *tensor_pow(const tensor_t *base, const tensor_t *exponent);
+/**
+ * @name Opérations unaires élément par élément (n° 59-63)
+ * Générées depuis unary_op_list.def : tensor_neg, tensor_abs, tensor_log,
+ * tensor_exp et tensor_sqrt, toutes de la forme (tensor).
+ * @{
+ */
+    #define UNARY_OP(enu, name, op_i, op_f, out) \
+API tensor_t *tensor_##name(const tensor_t *tensor);
+    #include "unary_op_list.def"
+    #undef UNARY_OP
+/** @} */
 
-/** @brief Logarithme de chaque élément (n° 59) */
-API tensor_t *tensor_log(const tensor_t *tensor);
-
-/** @brief Exponentielle de chaque élément (n° 60) */
-API tensor_t *tensor_exp(const tensor_t *tensor);
-
-/** @brief Racine carrée de chaque élément (n° 61) */
-API tensor_t *tensor_sqrt(const tensor_t *tensor);
-
-/** @brief Valeur absolue de chaque élément (n° 62) */
-API tensor_t *tensor_abs(const tensor_t *tensor);
-
-/** @brief Opposé de chaque élément (n° 63) */
-API tensor_t *tensor_neg(const tensor_t *tensor);
+/** @brief Opération unaire personnalisée : fns->i pour les entiers, fns->f pour les flottants */
+API tensor_t *tensor_custom_unary_op(const tensor_t *tensor,
+    const unary_fns_t *fns);
 
 /** @brief Transforme le Tensor lui-même en disposition contiguë (n° 64) */
 API bool tensor_make_contiguous(tensor_t *tensor);

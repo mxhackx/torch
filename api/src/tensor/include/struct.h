@@ -39,4 +39,36 @@ typedef struct tensor {
     dtype_t dtype; /**< Type des éléments. */
 } tensor_t;
 
+/** @brief Opération binaire élément par élément. */
+typedef enum tensor_op {
+    #define BINARY_OP(enu, name, op_i, op_f) enu,
+    #define BINARY_OP_CUSTOM(enu, name) enu,
+    #include "binary_op_list.def"
+    #undef BINARY_OP
+    #undef BINARY_OP_CUSTOM
+    OP_COUNT
+} tensor_op_t;
+
+/** @brief Opération unaire élément par élément. */
+typedef enum tensor_unary_op {
+    #define UNARY_OP(enu, name, op_i, op_f, out) enu,
+    #define UNARY_OP_CUSTOM(enu, name) enu,
+    #include "unary_op_list.def"
+    #undef UNARY_OP
+    #undef UNARY_OP_CUSTOM
+    UOP_COUNT
+} tensor_unary_op_t;
+
+/** @brief Calculs fournis par l'appelant pour une opération binaire. */
+typedef struct binary_fns {
+    int64_t (*i)(int64_t x, int64_t y); /**< Entiers, bool et uint8. */
+    double (*f)(double x, double y); /**< Flottants. */
+} binary_fns_t;
+
+/** @brief Calculs fournis par l'appelant pour une opération unaire. */
+typedef struct unary_fns {
+    int64_t (*i)(int64_t x); /**< Entiers, bool et uint8. */
+    double (*f)(double x); /**< Flottants. */
+} unary_fns_t;
+
 #endif

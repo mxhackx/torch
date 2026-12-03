@@ -4,6 +4,7 @@
  */
 #ifndef STORAGE_STRUCT_H
     #define STORAGE_STRUCT_H
+    #include "include.h"
 /** @brief Zone d'octets partagée. */
 typedef struct storage {
     void *data; /**< Octets, NULL si nbytes vaut 0. */
