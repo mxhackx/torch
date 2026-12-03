@@ -59,6 +59,9 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `dtype.c` | tailles, noms, promotion |
 | tensor | `dtype_kind.c` | familles de types |
 
+Les listes X-macro sont dans `api/src/tensor/include/` : `dtype_list.def`
+(types), `binary_op_list.def` et `unary_op_list.def` (opérations).
+
 ## Visibilité des symboles
 
 La bibliothèque est compilée avec `-fvisibility=hidden`. Seules les fonctions

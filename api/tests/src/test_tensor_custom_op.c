@@ -122,3 +122,62 @@ Test(tensor_custom_unary_op, errors)
     cr_assert_null(tensor_unary("test", x, UOP_COUNT, NULL));
     tensor_release(x);
 }
+
+Test(tensor_custom_binary_op, invalid_operation_is_rejected)
+{
+    const binary_fns_t ok = {max_i, max_f};
+    const int32_t a[2] = {1, 2};
+    tensor_t *x = make(DT_INT32, a, sizeof(a), 2);
+
+    cr_assert_null(tensor_elementwise("test", x, x, (tensor_op_t)-1, NULL));
+    cr_assert_null(tensor_elementwise("test", x, x, OP_COUNT, &ok));
+    cr_assert_null(tensor_elementwise("test", x, x, OP_CUSTOM_BINARY, NULL));
+    tensor_release(x);
+}
+
+Test(tensor_custom_binary_op, shape_mismatch_and_non_contiguous_operands)
+{
+    const binary_fns_t fns = {max_i, max_f};
+    const int32_t a[6] = {1, 2, 3, 4, 5, 6};
+    const uint64_t shape[2] = {2, 3};
+    const uint64_t swapped[2] = {3, 2};
+    const uint64_t strides[2] = {1, 3};
+    tensor_t *x = tensor_from_data(a, sizeof(a), 2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_view(x, 2, swapped, 2, strides, 0);
+    tensor_t *r = NULL;
+    const int32_t expected[6] = {1, 4, 2, 5, 3, 6};
+
+    cr_assert_not_null(t, "%s", last_error());
+    cr_assert_null(tensor_custom_binary_op(x, t, &fns));
+    cr_assert_str_eq(last_error(), "tensor_custom_binary_op: shape mismatch "
+        "(ndim 2 and 2, or different sizes)");
+    r = tensor_custom_binary_op(t, t, &fns);
+    cr_assert_not_null(r, "%s", last_error());
+    for (int i = 0; i < 6; i++)
+        cr_assert_eq(((const int32_t *)storage_data(r->storage))[i], expected[i], "element %d", i);
+    tensor_release(r);
+    tensor_release(t);
+    tensor_release(x);
+}
+
+Test(tensor_custom_unary_op, empty_and_scalar_tensors)
+{
+    const unary_fns_t fns = {square_i, square_f};
+    const double v = 3.0;
+    const uint64_t empty[1] = {0};
+    tensor_t *s = tensor_full(0, NULL, 0, DT_FLOAT64, &v);
+    tensor_t *e = tensor_new(1, empty, 1, DT_INT64);
+    tensor_t *rs = tensor_custom_unary_op(s, &fns);
+    tensor_t *re = tensor_custom_unary_op(e, &fns);
+    double out = 0;
+
+    cr_assert_not_null(rs, "%s", last_error());
+    cr_assert(tensor_get(rs, NULL, 0, &out));
+    cr_assert_eq(out, 9.0);
+    cr_assert_not_null(re, "%s", last_error());
+    cr_assert_eq(tensor_numel(re), 0);
+    tensor_release(re);
+    tensor_release(rs);
+    tensor_release(e);
+    tensor_release(s);
+}

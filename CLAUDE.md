@@ -105,4 +105,7 @@ Après chaque changement du code, vérifier :
 - Corriger un bug dans le code source demande l'accord de l'auteur.
 - Seules les fonctions destinées à l'extérieur de la bibliothèque portent `API`.
   `storage_*` et `dtype_*` restent internes.
+- Commits : ne jamais mentionner Claude (ni auteur associé, ni ligne `Co-Authored-By`,
+  ni « Generated with »).
 - Échanger en français.
+

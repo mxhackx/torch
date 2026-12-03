@@ -18,10 +18,12 @@ SITE_NAME = "libbackend"
 PAGES = [
     ("index.md", "Accueil"),
     ("api/index.md", "Démarrage"),
+    ("api/operations.md", "Opérations"),
     ("api/reference.md", "Référence API"),
     ("api/erreurs.md", "Erreurs"),
     ("backend/architecture.md", "Architecture"),
     ("backend/tensor.md", "tensor"),
+    ("backend/operations.md", "Opérations (backend)"),
     ("backend/storage.md", "storage"),
     ("backend/dtype.md", "dtype"),
     ("backend/error.md", "error"),

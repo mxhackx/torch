@@ -192,3 +192,69 @@ Test(tensor_unary, errors_name_the_calling_function)
     cr_assert_null(tensor_sqrt(NULL));
     cr_assert_str_eq(last_error(), "tensor_sqrt: tensor is not valid");
 }
+
+Test(tensor_unary, operand_is_not_modified_and_result_is_independent)
+{
+    const double a[2] = {4.0, 9.0};
+    tensor_t *x = make(DT_FLOAT64, a, sizeof(a), 2);
+    tensor_t *r = tensor_sqrt(x);
+
+    cr_assert_not_null(r, "%s", last_error());
+    cr_assert_neq(r->storage, x->storage);
+    cr_assert_eq(((const double *)storage_data(x->storage))[0], 4.0);
+    cr_assert_eq(((const double *)storage_data(x->storage))[1], 9.0);
+    tensor_release(r);
+    tensor_release(x);
+}
+
+Test(tensor_unary, bool_and_uint8_inputs)
+{
+    const uint8_t a[2] = {0, 1};
+    const uint8_t u[2] = {0, 200};
+    tensor_t *b = make(DT_BOOL, a, sizeof(a), 2);
+    tensor_t *x = make(DT_UINT8, u, sizeof(u), 2);
+    tensor_t *nb = tensor_neg(b);
+    tensor_t *nx = tensor_neg(x);
+    tensor_t *eb = tensor_exp(b);
+
+    cr_assert_not_null(nb, "%s", last_error());
+    cr_assert_not_null(nx, "%s", last_error());
+    cr_assert_not_null(eb, "%s", last_error());
+    cr_assert_eq(nb->dtype, DT_BOOL);
+    cr_assert_eq(((const uint8_t *)storage_data(nb->storage))[1], 1, "neg on a bool is the identity");
+    cr_assert_eq(((const uint8_t *)storage_data(nx->storage))[1], 56, "neg on uint8 wraps");
+    cr_assert_eq(eb->dtype, DT_FLOAT32);
+    cr_assert_float_eq(((const float *)storage_data(eb->storage))[1], expf(1.0f), 1e-5);
+    tensor_release(eb);
+    tensor_release(nx);
+    tensor_release(nb);
+    tensor_release(x);
+    tensor_release(b);
+}
+
+Test(tensor_unary, works_on_the_maximum_number_of_dimensions)
+{
+    const uint64_t shape[MAX_NDIM] = {2, 2, 2, 2, 2, 2, 2, 2};
+    const int32_t v = -3;
+    tensor_t *x = tensor_full(MAX_NDIM, shape, MAX_NDIM, DT_INT32, &v);
+    tensor_t *r = tensor_abs(x);
+
+    cr_assert_not_null(r, "%s", last_error());
+    cr_assert_eq(tensor_numel(r), 256);
+    for (int i = 0; i < 256; i++)
+        cr_assert_eq(((const int32_t *)storage_data(r->storage))[i], 3);
+    tensor_release(r);
+    tensor_release(x);
+}
+
+Test(tensor_unary, invalid_operation_is_rejected)
+{
+    const double a[2] = {1.0, 2.0};
+    tensor_t *x = make(DT_FLOAT64, a, sizeof(a), 2);
+
+    cr_assert_null(tensor_unary("test", x, (tensor_unary_op_t)-1, NULL));
+    cr_assert_str_eq(last_error(), "test: invalid operation -1 (custom "
+        "functions are required for, and only for, a custom operation)");
+    cr_assert_null(tensor_unary("test", x, UOP_CUSTOM_UNARY, NULL));
+    tensor_release(x);
+}

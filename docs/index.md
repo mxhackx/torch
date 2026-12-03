@@ -10,6 +10,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 ## Utiliser la bibliothèque
 
 - [Démarrage rapide](api/index.md) : compiler et écrire un premier programme.
+- [Opérations sur les tenseurs](api/operations.md) : calcul, dtypes et fonctions personnalisées.
 - [Référence des fonctions](api/reference.md) : signatures et comportements.
 - [Gestion des erreurs](api/erreurs.md) : lire et comprendre les messages.
 
@@ -17,6 +18,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 
 - [Architecture](backend/architecture.md) : modules et règles communes.
 - [Module tensor](backend/tensor.md) : forme, strides et vues.
+- [Opérations élément par élément](backend/operations.md) : X-macros et moteurs.
 - [Module storage](backend/storage.md) : mémoire et compteur de références.
 - [Types d'éléments](backend/dtype.md) : dtypes et promotion.
 - [Module error](backend/error.md) : messages d'erreur par thread.
@@ -24,4 +26,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 ## État du projet
 
 Le projet est en développement. Il permet de créer un tenseur, de le décrire,
-de lire et d'écrire ses éléments. Il n'y a pas encore d'opérations de calcul.
+de lire et d'écrire ses éléments, de le copier, et de calculer élément par
+élément (`add`, `sub`, `mul`, `div`, `mod`, `pow`, `neg`, `abs`, `log`, `exp`,
+`sqrt`, plus vos propres opérations). La diffusion, les réductions (`sum`,
+`mean`…) et `matmul` ne sont pas encore écrites.

@@ -6,7 +6,7 @@ description: Les six types d'éléments de libbackend, leur définition unique p
 
 ## Une seule liste
 
-`include/dtype_list.def` décrit chaque type une fois :
+`api/src/tensor/include/dtype_list.def` décrit chaque type une fois :
 
 ```c
 X(DT_INT32, int32_t, int32, KIND_INT)

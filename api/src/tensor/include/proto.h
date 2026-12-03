@@ -162,6 +162,42 @@ API tensor_t *tensor_##name(const tensor_t *a, const tensor_t *b);
 API tensor_t *tensor_custom_binary_op(const tensor_t *a, const tensor_t *b,
     const binary_fns_t *fns);
 
+/** @brief Compare : « égal ? » (résultat : Tensor booléen) (n° 46) */
+API tensor_t *tensor_equal(const tensor_t *a, const tensor_t *b);
+
+/** @brief Compare : « différent ? » (n° 47) */
+API tensor_t *tensor_not_equal(const tensor_t *a, const tensor_t *b);
+
+/** @brief Compare : « strictement plus grand ? » (n° 48) */
+API tensor_t *tensor_greater(const tensor_t *a, const tensor_t *b);
+
+/** @brief Compare : « strictement plus petit ? » (n° 49) */
+API tensor_t *tensor_less(const tensor_t *a, const tensor_t *b);
+
+/** @brief Compare : « plus grand ou égal ? » (n° 50) */
+API tensor_t *tensor_greater_equal(const tensor_t *a, const tensor_t *b);
+
+/** @brief Compare : « plus petit ou égal ? » (n° 51) */
+API tensor_t *tensor_less_equal(const tensor_t *a, const tensor_t *b);
+
+/** @brief Produit scalaire de deux vecteurs (n° 52) */
+API tensor_t *tensor_dot(const tensor_t *a, const tensor_t *b);
+
+/** @brief Moyenne des valeurs (sur un axe) (n° 53) */
+API tensor_t *tensor_mean(const tensor_t *tensor, int axis, bool keepdim);
+
+/** @brief Plus grande valeur (sur un axe) (n° 54) */
+API tensor_t *tensor_max(const tensor_t *tensor, int axis, bool keepdim);
+
+/** @brief Plus petite valeur (sur un axe) (n° 55) */
+API tensor_t *tensor_min(const tensor_t *tensor, int axis, bool keepdim);
+
+/** @brief Position de la plus grande valeur (sur un axe) (n° 56) */
+API tensor_t *tensor_argmax(const tensor_t *tensor, int axis, bool keepdim);
+
+/** @brief Position de la plus petite valeur (sur un axe) (n° 57) */
+API tensor_t *tensor_argmin(const tensor_t *tensor, int axis, bool keepdim);
+
 /** @brief Multiplication de matrices (n° 34) */
 API tensor_t *tensor_matmul(const tensor_t *a, const tensor_t *b);
 

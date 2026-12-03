@@ -56,6 +56,11 @@ elements: 6
 shape: 2x3
 ```
 
+## Et ensuite
+
+- Calculer avec des tenseurs : [Opérations sur les tenseurs](operations.md).
+- Toutes les fonctions : [Référence de l'API](reference.md).
+
 ## À savoir avant de commencer
 
 - **Les données d'un nouveau tenseur ne sont pas initialisées** : écrivez avant

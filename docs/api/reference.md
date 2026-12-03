@@ -4,7 +4,7 @@ description: Signatures, paramètres et valeurs de retour des fonctions publique
 ---
 # Référence de l'API
 
-La bibliothèque exporte les 29 fonctions ci-dessous. Les messages d'échec sont
+La bibliothèque exporte les 41 fonctions ci-dessous. Les messages d'échec sont
 décrits dans [Gestion des erreurs](erreurs.md).
 
 ## Types
@@ -179,6 +179,8 @@ Retourne `true` en cas de succès. Elle échoue, sans rien écrire, si :
 Copier un tenseur sur lui-même ne fait rien.
 
 ## Opérations binaires
+
+Guide complet, dtypes et valeurs limites : [Opérations sur les tenseurs](operations.md).
 
 ```c
 tensor_t *tensor_add(const tensor_t *a, const tensor_t *b);
