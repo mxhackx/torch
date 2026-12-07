@@ -1,0 +1,12 @@
+/**
+ * @file
+ * @brief Liste des comparaisons (X-macro) : constante, nom, expression.
+ */
+/** @cond */
+COMPARE_OP(CMP_EQ, equal,         x == y)
+COMPARE_OP(CMP_NE, not_equal,     x != y)
+COMPARE_OP(CMP_GT, greater,       x >  y)
+COMPARE_OP(CMP_LT, less,          x <  y)
+COMPARE_OP(CMP_GE, greater_equal, x >= y)
+COMPARE_OP(CMP_LE, less_equal,    x <= y)
+/** @endcond */

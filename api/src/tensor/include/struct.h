@@ -59,6 +59,14 @@ typedef enum tensor_unary_op {
     UOP_COUNT
 } tensor_unary_op_t;
 
+/** @brief Comparaison élément par élément. */
+typedef enum tensor_comp {
+    #define COMPARE_OP(enu, name, op) enu,
+    #include "compare_list.def"
+    #undef COMPARE_OP
+    CMP_COUNT,
+} tensor_comp_t;
+
 /** @brief Calculs fournis par l'appelant pour une opération binaire. */
 typedef struct binary_fns {
     int64_t (*i)(int64_t x, int64_t y); /**< Entiers, bool et uint8. */

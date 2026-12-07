@@ -15,6 +15,7 @@ const char *dtype_name(int d);
 void *free_and_return_null(void *data);
 int dtype_promote(int a, int b);
 int dtype_can_cast(int from, int to);
+int dtype_compare(const void *va, const void *vb, dtype_t da, dtype_t db);
 
 bool check_tensor_layout(const tensor_t *tensor);
 
@@ -29,6 +30,8 @@ tensor_t *tensor_elementwise(const char *caller, const tensor_t *a,
     const tensor_t *b, tensor_op_t op, const binary_fns_t *fns);
 tensor_t *tensor_unary(const char *caller, const tensor_t *tensor,
     tensor_unary_op_t op, const unary_fns_t *fns);
+tensor_t *tensor_compare(const char *caller, const tensor_t *a,
+    const tensor_t *b, tensor_comp_t op);
 
 bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape,
     size_t shape_len, dtype_t dtype);
@@ -50,8 +53,10 @@ bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape,
  *    tensor_offset et tensor_storage_offset lisent donc le même champ.
  */
 
+/* Dans chaque partie : de la plus importante (1) à la moins importante (74). */
+
 /* ============================================================
- * Ordre : de la plus importante (1) à la moins importante (74)
+ * Fonctions implémentées
  * ============================================================ */
 
 /** @brief Crée un Tensor avec une shape et un dtype (n° 1) */
@@ -99,12 +104,6 @@ API bool tensor_is_contiguous(const tensor_t *tensor);
 /** @brief Crée une vue partageant le Storage (n° 15) */
 API tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim, const uint64_t *shape, size_t shape_len, const uint64_t *strides, size_t offset);
 
-/** @brief Change la shape (partage le Storage si possible, sinon copie) (n° 16) */
-API tensor_t *tensor_reshape(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
-
-/** @brief Renvoie une version contiguë (copie seulement si nécessaire) (n° 17) */
-API tensor_t *tensor_contiguous(const tensor_t *tensor);
-
 /** @brief Fait une copie indépendante (n° 18) */
 API tensor_t *tensor_clone(const tensor_t *tensor);
 
@@ -137,9 +136,6 @@ API uint64_t tensor_offset(const tensor_t *tensor);
 /** @brief Vérifie si le Tensor est vide (n° 26) */
 API bool tensor_is_empty(const tensor_t *tensor);
 
-/** @brief Met tous les éléments à 0 (n° 27) */
-API bool tensor_zero(tensor_t *tensor);
-
 /** @brief Remplit tous les éléments avec une valeur (n° 28) */
 API bool tensor_fill(tensor_t *tensor, const void *value);
 
@@ -162,6 +158,18 @@ API tensor_t *tensor_##name(const tensor_t *a, const tensor_t *b);
 API tensor_t *tensor_custom_binary_op(const tensor_t *a, const tensor_t *b,
     const binary_fns_t *fns);
 
+/**
+ * @name Opérations unaires élément par élément (n° 59-63)
+ * Générées depuis unary_op_list.def : tensor_neg, tensor_abs, tensor_log,
+ * tensor_exp et tensor_sqrt, toutes de la forme (tensor).
+ * @{
+ */
+    #define UNARY_OP(enu, name, op_i, op_f, out) \
+API tensor_t *tensor_##name(const tensor_t *tensor);
+    #include "unary_op_list.def"
+    #undef UNARY_OP
+/** @} */
+
 /** @brief Compare : « égal ? » (résultat : Tensor booléen) (n° 46) */
 API tensor_t *tensor_equal(const tensor_t *a, const tensor_t *b);
 
@@ -180,23 +188,22 @@ API tensor_t *tensor_greater_equal(const tensor_t *a, const tensor_t *b);
 /** @brief Compare : « plus petit ou égal ? » (n° 51) */
 API tensor_t *tensor_less_equal(const tensor_t *a, const tensor_t *b);
 
-/** @brief Produit scalaire de deux vecteurs (n° 52) */
-API tensor_t *tensor_dot(const tensor_t *a, const tensor_t *b);
+/** @brief Opération unaire personnalisée : fns->i pour les entiers, fns->f pour les flottants */
+API tensor_t *tensor_custom_unary_op(const tensor_t *tensor,
+    const unary_fns_t *fns);
 
-/** @brief Moyenne des valeurs (sur un axe) (n° 53) */
-API tensor_t *tensor_mean(const tensor_t *tensor, int axis, bool keepdim);
+/* ============================================================
+ * Fonctions à implémenter
+ * ============================================================ */
 
-/** @brief Plus grande valeur (sur un axe) (n° 54) */
-API tensor_t *tensor_max(const tensor_t *tensor, int axis, bool keepdim);
+/** @brief Change la shape (partage le Storage si possible, sinon copie) (n° 16) */
+API tensor_t *tensor_reshape(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
 
-/** @brief Plus petite valeur (sur un axe) (n° 55) */
-API tensor_t *tensor_min(const tensor_t *tensor, int axis, bool keepdim);
+/** @brief Renvoie une version contiguë (copie seulement si nécessaire) (n° 17) */
+API tensor_t *tensor_contiguous(const tensor_t *tensor);
 
-/** @brief Position de la plus grande valeur (sur un axe) (n° 56) */
-API tensor_t *tensor_argmax(const tensor_t *tensor, int axis, bool keepdim);
-
-/** @brief Position de la plus petite valeur (sur un axe) (n° 57) */
-API tensor_t *tensor_argmin(const tensor_t *tensor, int axis, bool keepdim);
+/** @brief Met tous les éléments à 0 (n° 27) */
+API bool tensor_zero(tensor_t *tensor);
 
 /** @brief Multiplication de matrices (n° 34) */
 API tensor_t *tensor_matmul(const tensor_t *a, const tensor_t *b);
@@ -239,24 +246,6 @@ API bool tensor_broadcast_shape(uint8_t ndim_a, const int64_t *shape_a,
                                 uint8_t ndim_b, const int64_t *shape_b,
                             uint8_t *out_ndim, int64_t *out_shape);
 
-/** @brief Compare : « égal ? » (résultat : Tensor booléen) (n° 46) */
-API tensor_t *tensor_equal(const tensor_t *a, const tensor_t *b);
-
-/** @brief Compare : « différent ? » (n° 47) */
-API tensor_t *tensor_not_equal(const tensor_t *a, const tensor_t *b);
-
-/** @brief Compare : « strictement plus grand ? » (n° 48) */
-API tensor_t *tensor_greater(const tensor_t *a, const tensor_t *b);
-
-/** @brief Compare : « strictement plus petit ? » (n° 49) */
-API tensor_t *tensor_less(const tensor_t *a, const tensor_t *b);
-
-/** @brief Compare : « plus grand ou égal ? » (n° 50) */
-API tensor_t *tensor_greater_equal(const tensor_t *a, const tensor_t *b);
-
-/** @brief Compare : « plus petit ou égal ? » (n° 51) */
-API tensor_t *tensor_less_equal(const tensor_t *a, const tensor_t *b);
-
 /** @brief Produit scalaire de deux vecteurs (n° 52) */
 API tensor_t *tensor_dot(const tensor_t *a, const tensor_t *b);
 
@@ -274,22 +263,6 @@ API tensor_t *tensor_argmax(const tensor_t *tensor, int axis, bool keepdim);
 
 /** @brief Position de la plus petite valeur (sur un axe) (n° 57) */
 API tensor_t *tensor_argmin(const tensor_t *tensor, int axis, bool keepdim);
-
-/**
- * @name Opérations unaires élément par élément (n° 59-63)
- * Générées depuis unary_op_list.def : tensor_neg, tensor_abs, tensor_log,
- * tensor_exp et tensor_sqrt, toutes de la forme (tensor).
- * @{
- */
-    #define UNARY_OP(enu, name, op_i, op_f, out) \
-API tensor_t *tensor_##name(const tensor_t *tensor);
-    #include "unary_op_list.def"
-    #undef UNARY_OP
-/** @} */
-
-/** @brief Opération unaire personnalisée : fns->i pour les entiers, fns->f pour les flottants */
-API tensor_t *tensor_custom_unary_op(const tensor_t *tensor,
-    const unary_fns_t *fns);
 
 /** @brief Transforme le Tensor lui-même en disposition contiguë (n° 64) */
 API bool tensor_make_contiguous(tensor_t *tensor);

@@ -63,15 +63,73 @@ const char *dtype_name(int d)
  *
  * @param a Premier dtype.
  * @param b Second dtype.
- * @return Le dtype promu ; 0 (aussi DT_BOOL) si un dtype est invalide.
+ * @return Le dtype promu, ou -1 si un dtype est invalide.
  */
 int dtype_promote(int a, int b)
 {
     if (!dtype_is_valid(a) || !dtype_is_valid(b)) {
         set_error("dtype_promote: invalid dtype (%d, %d)", a, b);
-        return 0;
+        return -1;
     }
     return dt_promo[a][b];
+}
+
+/** @brief Lit *p avec son dtype d, puis convertit la valeur en type T. */
+#define READ_AS(T, p, d) \
+    ((d) == DT_INT32 ? (T)*(const int32_t *)(p) : \
+     (d) == DT_INT64 ? (T)*(const int64_t *)(p) : \
+     (d) == DT_FLOAT32 ? (T)*(const float *)(p) : \
+     (d) == DT_FLOAT64 ? (T)*(const double *)(p) : \
+     (T)*(const uint8_t *)(p))
+
+/** @brief -1, 0 ou 1 selon l'ordre de x et y. */
+#define ORDER(x, y) ((x) < (y) ? -1 : (x) == (y) ? 0 : 1)
+
+/**
+ * @brief Compare deux éléments de dtypes éventuellement différents.
+ *
+ * Chaque élément est lu avec son propre dtype puis converti vers le dtype
+ * promu (dtype_promote) avant la comparaison.
+ *
+ * @param va Adresse du premier élément.
+ * @param vb Adresse du second élément.
+ * @param da Dtype du premier élément.
+ * @param db Dtype du second élément.
+ * @return -1 si va < vb, 0 si égaux, 1 si va > vb, 2 si non comparables
+ *         (pointeur NULL, dtype invalide ou NaN).
+ */
+int dtype_compare(const void *va, const void *vb, dtype_t da, dtype_t db)
+{
+    int dtype = dtype_promote(da, db);
+
+    if (dtype == -1)
+        return 2;
+    if (!va || !vb) {
+        set_error("dtype_compare: NULL element pointer");
+        return 2;
+    }
+    switch (dtype){
+        case DT_BOOL:
+        case DT_UINT8:
+        case DT_INT32:
+        case DT_INT64: {
+            int64_t x = READ_AS(int64_t, va, da);
+            int64_t y = READ_AS(int64_t, vb, db);
+            return ORDER(x, y);
+        }
+        case DT_FLOAT32: {
+            float x = READ_AS(float, va, da);
+            float y = READ_AS(float, vb, db);
+            return x != x || y != y ? 2 : ORDER(x, y);
+        }
+        case DT_FLOAT64: {
+            double x = READ_AS(double, va, da);
+            double y = READ_AS(double, vb, db);
+            return x != x || y != y ? 2 : ORDER(x, y);
+        }
+        default:
+            return 2;
+    }
 }
 
 /**
