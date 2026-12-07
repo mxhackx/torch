@@ -53,6 +53,15 @@ if (!t)
 | `tensor_unsqueeze: cannot insert dim D into N dims (max 8)` | Position invalide ou 8 dimensions déjà |
 | `tensor_narrow: start S and length L out of range for size N` | Portion hors limites |
 | `tensor_slice: invalid dim D (tensor has N) or step P (must be positive)` | Dimension ou pas invalide |
+| `tensor_cast: invalid tensor or dtype N` | Tenseur ou dtype invalide |
+| `tensor_allclose: shape mismatch or negative tolerance` | Shapes différentes ou tolérance négative |
+| `tensor_broadcast_shape: sizes A and B are incompatible` | Shapes non diffusables |
+| `tensor_expand: cannot expand dim D to S` | Seule une dimension de taille 1 s'étend (aussi `broadcast_to`) |
+| `tensor_sum: axis A out of range for N dims` | Axe inexistant (toutes les réductions) |
+| `tensor_mean: dtype int32 is not a float, use tensor_cast first` | Moyenne d'entiers refusée |
+| `tensor_max: axis A is empty` | Aucun élément à comparer (aussi `min`, `argmax`, `argmin`) |
+| `tensor_matmul: inner sizes differ (A and B)` | Tailles incompatibles (aussi `tensor_dot`) |
+| `tensor_dot: expects 1 dim, got A and B` | `dot` réservé aux vecteurs |
 | `tensor_div: integer division by zero` | Division ou modulo entier par zéro (`div`, `mod`) |
 | `tensor_neg: tensor is not valid` | Opérande unaire invalide (même forme pour `abs`, `log`, `exp`, `sqrt`) |
 | `tensor_custom_binary_op: fns->i and fns->f must not be NULL` | Fonction manquante dans `fns` (aussi pour `tensor_custom_unary_op`) |

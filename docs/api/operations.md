@@ -52,7 +52,8 @@ Signatures et détails : [Référence de l'API](reference.md).
 ## Conditions sur les opérandes
 
 - Les deux tenseurs d'une opération binaire doivent avoir **la même shape**.
-  Il n'y a pas de diffusion (broadcast).
+  Les opérations ne diffusent pas d'elles-mêmes : utilisez d'abord
+  `tensor_broadcast`.
 - Leurs `dtype`, leurs strides et leurs offsets peuvent différer : une vue
   transposée est acceptée.
 - Un tenseur vide donne un résultat vide, un scalaire (0 dimension) donne un

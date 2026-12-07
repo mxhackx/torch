@@ -49,6 +49,10 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_reshape`, `tensor_transpose`, `tensor_permute` | Changer la shape ou l'ordre des dimensions |
 | `tensor_unsqueeze`, `tensor_squeeze` | Ajouter ou retirer des dimensions de taille 1 |
 | `tensor_slice`, `tensor_narrow` | Extraire une partie d'une dimension |
+| `tensor_sum`, `tensor_mean`, `tensor_max`, `tensor_min`, `tensor_argmax`, `tensor_argmin` | Réductions le long d'un axe |
+| `tensor_dot`, `tensor_matmul` | Produit scalaire, produit de matrices |
+| `tensor_expand`, `tensor_broadcast`, `tensor_broadcast_to`, `tensor_broadcast_shape` | Diffusion |
+| `tensor_contiguous`, `tensor_make_contiguous`, `tensor_cast`, `tensor_allclose` | Copie contiguë, conversion, égalité approchée |
 | `tensor_zero` | Mettre tous les éléments à 0 |
 | `tensor_storage_offset`, `tensor_is_view`, `tensor_same_storage`, `tensor_aliases` | Position et partage du storage |
 | `tensor_equal_exact` | Savoir si deux tenseurs sont identiques |
@@ -64,8 +68,8 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_is_valid` | Vérifier sa cohérence |
 | `last_error`, `clear_error` | Lire et effacer le dernier message d'erreur |
 
-`include/main.h` déclare aussi des fonctions **pas encore écrites** (réductions,
-diffusion, algèbre). Seules celles du tableau sont utilisables.
+`include/main.h` déclare aussi des fonctions internes : seules celles du tableau
+sont exportées par la bibliothèque.
 
 ### En interne
 

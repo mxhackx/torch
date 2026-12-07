@@ -4,7 +4,7 @@ description: Signatures, paramètres et valeurs de retour des fonctions publique
 ---
 # Référence de l'API
 
-La bibliothèque exporte les 62 fonctions ci-dessous. Les messages d'échec sont
+La bibliothèque exporte les 78 fonctions ci-dessous. Les messages d'échec sont
 décrits dans [Gestion des erreurs](erreurs.md).
 
 ## Types
@@ -191,7 +191,7 @@ tensor_t *tensor_pow(const tensor_t *base, const tensor_t *exponent);
 Appliquent l'opération à `a` et `b` élément par élément et retournent un
 nouveau tenseur contigu. Les deux opérandes ne sont pas modifiés.
 
-- `a` et `b` doivent avoir la même `shape` : il n'y a pas encore de diffusion.
+- `a` et `b` doivent avoir la même `shape` : l'opération ne diffuse pas d'elle-même (voir `tensor_broadcast`).
   Leurs strides, leurs offsets et leurs `dtype` peuvent différer.
 - Le résultat prend le dtype promu : `int32` + `float32` donne `float32`.
 - Sur des booléens, `tensor_add` vaut `true` si l'un des deux est vrai.
@@ -315,6 +315,85 @@ partagé, une écriture se voit des deux côtés.
 
 **Limites :** le pas de `tensor_slice` doit être positif. Un résultat vide de
 `tensor_slice` ou `tensor_narrow` ne partage pas le storage.
+
+## Copie et conversion
+
+```c
+tensor_t *tensor_contiguous(const tensor_t *tensor);
+bool tensor_make_contiguous(tensor_t *tensor);
+tensor_t *tensor_cast(const tensor_t *tensor, dtype_t dtype);
+bool tensor_allclose(const tensor_t *a, const tensor_t *b, double rtol, double atol);
+```
+
+| Fonction | Effet |
+| --- | --- |
+| `tensor_contiguous` | Version contiguë : partage le storage si la source l'est déjà, copie sinon |
+| `tensor_make_contiguous` | Rend le tenseur lui-même contigu ; s'il est copié, il ne partage plus ses données |
+| `tensor_cast` | Copie dans un autre dtype. Flottant vers entier : troncature, bornes saturées, `NaN` donne 0. Vers `bool` : vrai si non nul |
+| `tensor_allclose` | `true` si `abs(a - b) <= atol + rtol * abs(b)` partout ; un `NaN` n'est proche de rien |
+
+## Diffusion (broadcast)
+
+```c
+bool tensor_broadcast_shape(uint8_t ndim_a, const int64_t *shape_a,
+    uint8_t ndim_b, const int64_t *shape_b,
+    uint8_t *out_ndim, int64_t *out_shape);
+tensor_t *tensor_expand(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
+tensor_t *tensor_broadcast_to(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
+bool tensor_broadcast(const tensor_t *a, const tensor_t *b,
+    tensor_t **out_a, tensor_t **out_b);
+```
+
+Les dimensions sont alignées à droite et une dimension de taille 1 s'étend.
+Les vues obtenues ne copient rien (stride 0) : écrire dans une dimension étendue
+modifie toutes ses répétitions. `out_shape` doit contenir `MAX_NDIM` cases.
+
+Les opérations (`tensor_add`, comparaisons…) **ne diffusent pas toutes seules** :
+
+```c
+tensor_t *x = NULL;
+tensor_t *y = NULL;
+tensor_t *sum = NULL;
+
+if (tensor_broadcast(a, b, &x, &y))
+    sum = tensor_add(x, y);
+tensor_release(x);
+tensor_release(y);
+```
+
+## Réductions
+
+```c
+tensor_t *tensor_sum(const tensor_t *tensor, int axis, bool keepdim);
+tensor_t *tensor_mean(const tensor_t *tensor, int axis, bool keepdim);
+tensor_t *tensor_max(const tensor_t *tensor, int axis, bool keepdim);
+tensor_t *tensor_min(const tensor_t *tensor, int axis, bool keepdim);
+tensor_t *tensor_argmax(const tensor_t *tensor, int axis, bool keepdim);
+tensor_t *tensor_argmin(const tensor_t *tensor, int axis, bool keepdim);
+```
+
+Réduisent la dimension `axis` (négatif : depuis la fin). Avec `keepdim`, elle
+reste avec une taille de 1.
+
+| Fonction | Dtype du résultat | Axe vide |
+| --- | --- | --- |
+| `tensor_sum` | `int64` pour les entiers et `bool`, sinon celui de l'entrée | 0 |
+| `tensor_mean` | celui de l'entrée, **flottants seulement** | `NaN` |
+| `tensor_max`, `tensor_min` | celui de l'entrée ; un `NaN` l'emporte | erreur |
+| `tensor_argmax`, `tensor_argmin` | `int64`, première position | erreur |
+
+Pour réduire tout le tenseur, mettez-le d'abord à plat avec `tensor_reshape`.
+
+## Produits
+
+```c
+tensor_t *tensor_dot(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_matmul(const tensor_t *a, const tensor_t *b);
+```
+
+`tensor_dot` prend deux vecteurs de même taille et rend un scalaire.
+`tensor_matmul` accepte des vecteurs et des matrices (pas de lots à plus de
+2 dimensions). Le résultat prend le dtype promu.
 
 ## Utilitaires
 

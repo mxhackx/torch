@@ -28,5 +28,6 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 Le projet est en développement. Il permet de créer un tenseur, de le décrire,
 de lire et d'écrire ses éléments, de le copier, et de calculer élément par
 élément (`add`, `sub`, `mul`, `div`, `mod`, `pow`, `neg`, `abs`, `log`, `exp`,
-`sqrt`, plus vos propres opérations). La diffusion, les réductions (`sum`,
-`mean`…) et `matmul` ne sont pas encore écrites.
+`sqrt`, plus vos propres opérations), de comparer, de changer de forme, de
+diffuser, de réduire (`sum`, `mean`…) et de multiplier des matrices. Il reste
+le changement de device (`tensor_to`).

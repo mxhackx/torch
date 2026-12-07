@@ -33,6 +33,8 @@ tensor_t *tensor_unary(const char *caller, const tensor_t *tensor,
     tensor_unary_op_t op, const unary_fns_t *fns);
 tensor_t *tensor_compare(const char *caller, const tensor_t *a,
     const tensor_t *b, tensor_comp_t op);
+tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
+    bool keepdim, tensor_reduce_t op);
 
 bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape,
     size_t shape_len, dtype_t dtype);
@@ -240,10 +242,6 @@ API tensor_t *tensor_slice(const tensor_t *tensor, uint8_t dim, int64_t start,
 API tensor_t *tensor_narrow(const tensor_t *tensor, uint8_t dim, int64_t start,
                           int64_t length);
 
-/* ============================================================
- * Fonctions à implémenter
- * ============================================================ */
-
 /** @brief Renvoie une version contiguë (copie seulement si nécessaire) (n° 17) */
 API tensor_t *tensor_contiguous(const tensor_t *tensor);
 
@@ -294,6 +292,10 @@ API bool tensor_allclose(const tensor_t *a, const tensor_t *b, double rtol, doub
 
 /** @brief Change le type des éléments (n° 71) */
 API tensor_t *tensor_cast(const tensor_t *tensor, dtype_t dtype);
+
+/* ============================================================
+ * Fonctions à implémenter
+ * ============================================================ */
 
 /** @brief Envoie le Tensor vers un autre device ou backend (n° 72) */
 //API tensor_t *tensor_to(const tensor_t *tensor, device_t device);

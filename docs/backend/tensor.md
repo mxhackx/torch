@@ -85,6 +85,16 @@ storage. Deux exceptions :
 - un résultat vide a son propre storage, car `check_tensor_layout` refuse un
   tenseur vide posé sur un storage non vide.
 
+## Réductions, diffusion et produits
+
+- `tensor_reduce` (`reduce.c`) sert les six réductions : il parcourt les
+  éléments du résultat, puis la ligne réduite avec le stride de l'axe. Il est
+  piloté par `tensor_reduce_t`, un enum ordinaire.
+- La diffusion ne crée que des vues, avec un stride nul sur les dimensions
+  répétées.
+- `matmul` et `dot` partagent un moteur naïf à trois boucles, sans découpage par
+  blocs : correct, mais lent sur de grandes matrices.
+
 ## Limites actuelles
 
 - `tensor_new` accepte une dimension supérieure à `INT64_MAX` dans un tenseur
@@ -94,4 +104,5 @@ storage. Deux exceptions :
 - `tensor_new` n'initialise pas les données.
 - `tensor_data` ignore l'offset du tenseur, alors que `tensor_const_data` le prend en compte (n° 15).
 - `offset` de `tensor_view` est compté depuis le début du storage (n° 14).
-- La plupart des fonctions déclarées dans `proto.h` ne sont pas encore écrites : `matmul`, `sum`, `mean`, la diffusion…
+- `tensor_to` (changement de device) n'est pas écrite.
+- Les opérations élément par élément ne diffusent pas d'elles-mêmes.

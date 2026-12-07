@@ -62,6 +62,12 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `squeeze.c` | `unsqueeze`, `squeeze` |
 | tensor | `slice.c` | `narrow`, `slice` |
 | tensor | `reshape.c` | `reshape` |
+| tensor | `convert.c` | `contiguous`, `make_contiguous`, `cast` |
+| tensor | `allclose.c` | égalité approchée |
+| tensor | `broadcast.c` | diffusion : shape commune et vues étendues |
+| tensor | `reduce.c` | moteur des réductions |
+| tensor | `reductions.c`, `arg_reductions.c` | les six réductions |
+| tensor | `matmul.c` | `dot`, `matmul` |
 | tensor | `value.c` | lecture et écriture d'un élément selon son dtype |
 | tensor | `int_math.c` | division, modulo et puissance entiers sans comportement indéfini |
 | tensor | `clone.c` | copie indépendante, copie dans un tenseur existant |

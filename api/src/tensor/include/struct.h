@@ -67,6 +67,16 @@ typedef enum tensor_comp {
     CMP_COUNT,
 } tensor_comp_t;
 
+/** @brief Réduction le long d'un axe. */
+typedef enum tensor_reduce {
+    REDUCE_SUM,
+    REDUCE_MEAN,
+    REDUCE_MAX,
+    REDUCE_MIN,
+    REDUCE_ARGMAX,
+    REDUCE_ARGMIN
+} tensor_reduce_t;
+
 /** @brief Calculs fournis par l'appelant pour une opération binaire. */
 typedef struct binary_fns {
     int64_t (*i)(int64_t x, int64_t y); /**< Entiers, bool et uint8. */
