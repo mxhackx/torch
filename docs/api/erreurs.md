@@ -45,6 +45,14 @@ if (!t)
 | `tensor_add: shape mismatch (ndim 1 and 2, or different sizes)` | Les deux tenseurs n'ont pas la même shape |
 | `tensor_equal: a or b is not valid` | Comparaison avec un opérande invalide (même forme pour les cinq autres) |
 | `tensor_equal: shape mismatch (ndim 1 and 2, or different sizes)` | Comparaison de shapes différentes |
+| `tensor_zero: tensor is not valid` | Utilitaire appelé sur un tenseur invalide (aussi `storage_offset`, `is_view`, `print`) |
+| `tensor_swap: a or b is not valid` | Idem à deux tenseurs (aussi `same_storage`, `aliases`, `equal_exact`) |
+| `tensor_reshape: shape incompatible with N elements` | La shape demandée ne contient pas le même nombre d'éléments |
+| `tensor_transpose: dims A and B, tensor has N dims` | Dimension inexistante |
+| `tensor_permute: invalid or repeated dim D at position P` | `dims` n'est pas une permutation |
+| `tensor_unsqueeze: cannot insert dim D into N dims (max 8)` | Position invalide ou 8 dimensions déjà |
+| `tensor_narrow: start S and length L out of range for size N` | Portion hors limites |
+| `tensor_slice: invalid dim D (tensor has N) or step P (must be positive)` | Dimension ou pas invalide |
 | `tensor_div: integer division by zero` | Division ou modulo entier par zéro (`div`, `mod`) |
 | `tensor_neg: tensor is not valid` | Opérande unaire invalide (même forme pour `abs`, `log`, `exp`, `sqrt`) |
 | `tensor_custom_binary_op: fns->i and fns->f must not be NULL` | Fonction manquante dans `fns` (aussi pour `tensor_custom_unary_op`) |

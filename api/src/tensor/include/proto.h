@@ -21,6 +21,7 @@ bool check_tensor_layout(const tensor_t *tensor);
 
 size_t tensor_byte_offset(const tensor_t *tensor, const uint64_t *indices);
 void tensor_next_index(const tensor_t *tensor, uint64_t *indices);
+void tensor_byte_range(const tensor_t *tensor, size_t *first, size_t *last);
 void tensor_load_value(const void *p, dtype_t dtype, int64_t *i, double *f);
 void tensor_store_value(void *p, dtype_t dtype, int64_t i, double f);
 int64_t op_int_div(int64_t x, int64_t y);
@@ -192,24 +193,32 @@ API tensor_t *tensor_less_equal(const tensor_t *a, const tensor_t *b);
 API tensor_t *tensor_custom_unary_op(const tensor_t *tensor,
     const unary_fns_t *fns);
 
-/* ============================================================
- * Fonctions à implémenter
- * ============================================================ */
-
-/** @brief Change la shape (partage le Storage si possible, sinon copie) (n° 16) */
-API tensor_t *tensor_reshape(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
-
-/** @brief Renvoie une version contiguë (copie seulement si nécessaire) (n° 17) */
-API tensor_t *tensor_contiguous(const tensor_t *tensor);
-
 /** @brief Met tous les éléments à 0 (n° 27) */
 API bool tensor_zero(tensor_t *tensor);
 
-/** @brief Multiplication de matrices (n° 34) */
-API tensor_t *tensor_matmul(const tensor_t *a, const tensor_t *b);
+/** @brief Position de départ du Tensor dans son Storage (n° 65) */
+API int64_t tensor_storage_offset(const tensor_t *tensor);
 
-/** @brief Somme des valeurs (sur un axe) (n° 35) */
-API tensor_t *tensor_sum(const tensor_t *tensor, int axis, bool keepdim);
+/** @brief Dit si le Tensor est une vue (n° 66) */
+API bool tensor_is_view(const tensor_t *tensor);
+
+/** @brief Vérifie si deux Tensors partagent le même Storage (n° 67) */
+API bool tensor_same_storage(const tensor_t *a, const tensor_t *b);
+
+/** @brief Dit si deux Tensors peuvent toucher les mêmes zones mémoire (n° 68) */
+API bool tensor_aliases(const tensor_t *a, const tensor_t *b);
+
+/** @brief Vérifie que deux Tensors sont strictement identiques (n° 69) */
+API bool tensor_equal_exact(const tensor_t *a, const tensor_t *b);
+
+/** @brief Échange les contenus de deux Tensors (n° 73) */
+API void tensor_swap(tensor_t *a, tensor_t *b);
+
+/** @brief Affiche le tensor_t (n° 74) */
+API void tensor_print(const tensor_t *tensor);
+
+/** @brief Change la shape (partage le Storage si possible, sinon copie) (n° 16) */
+API tensor_t *tensor_reshape(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
 
 /** @brief Échange deux dimensions (n° 36) */
 API tensor_t *tensor_transpose(const tensor_t *tensor, uint8_t dim0, uint8_t dim1);
@@ -230,6 +239,19 @@ API tensor_t *tensor_slice(const tensor_t *tensor, uint8_t dim, int64_t start,
 /** @brief Extrait une portion d'une dimension (début + longueur) (n° 41) */
 API tensor_t *tensor_narrow(const tensor_t *tensor, uint8_t dim, int64_t start,
                           int64_t length);
+
+/* ============================================================
+ * Fonctions à implémenter
+ * ============================================================ */
+
+/** @brief Renvoie une version contiguë (copie seulement si nécessaire) (n° 17) */
+API tensor_t *tensor_contiguous(const tensor_t *tensor);
+
+/** @brief Multiplication de matrices (n° 34) */
+API tensor_t *tensor_matmul(const tensor_t *a, const tensor_t *b);
+
+/** @brief Somme des valeurs (sur un axe) (n° 35) */
+API tensor_t *tensor_sum(const tensor_t *tensor, int axis, bool keepdim);
 
 /** @brief Étend virtuellement des dimensions, sans copie (strides à 0) (n° 42) */
 API tensor_t *tensor_expand(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
@@ -267,21 +289,6 @@ API tensor_t *tensor_argmin(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Transforme le Tensor lui-même en disposition contiguë (n° 64) */
 API bool tensor_make_contiguous(tensor_t *tensor);
 
-/** @brief Position de départ du Tensor dans son Storage (n° 65) */
-API int64_t tensor_storage_offset(const tensor_t *tensor);
-
-/** @brief Dit si le Tensor est une vue (n° 66) */
-API bool tensor_is_view(const tensor_t *tensor);
-
-/** @brief Vérifie si deux Tensors partagent le même Storage (n° 67) */
-API bool tensor_same_storage(const tensor_t *a, const tensor_t *b);
-
-/** @brief Dit si deux Tensors peuvent toucher les mêmes zones mémoire (n° 68) */
-API bool tensor_aliases(const tensor_t *a, const tensor_t *b);
-
-/** @brief Vérifie que deux Tensors sont strictement identiques (n° 69) */
-API bool tensor_equal_exact(const tensor_t *a, const tensor_t *b);
-
 /** @brief Compare deux Tensors avec une petite tolérance (n° 70) */
 API bool tensor_allclose(const tensor_t *a, const tensor_t *b, double rtol, double atol);
 
@@ -290,11 +297,5 @@ API tensor_t *tensor_cast(const tensor_t *tensor, dtype_t dtype);
 
 /** @brief Envoie le Tensor vers un autre device ou backend (n° 72) */
 //API tensor_t *tensor_to(const tensor_t *tensor, device_t device);
-
-/** @brief Échange les contenus de deux Tensors (n° 73) */
-API void tensor_swap(tensor_t *a, tensor_t *b);
-
-/** @brief Affiche le tensor_t (n° 74) */
-API void tensor_print(const tensor_t *tensor);
 
 #endif

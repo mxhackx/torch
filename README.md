@@ -46,6 +46,13 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_neg`, `tensor_abs`, `tensor_log`, `tensor_exp`, `tensor_sqrt` | Opérations unaires élément par élément |
 | `tensor_equal`, `tensor_not_equal`, `tensor_greater`, `tensor_less`, `tensor_greater_equal`, `tensor_less_equal` | Comparaisons élément par élément, résultat `bool` |
 | `tensor_custom_binary_op`, `tensor_custom_unary_op` | Opération élément par élément avec vos propres fonctions |
+| `tensor_reshape`, `tensor_transpose`, `tensor_permute` | Changer la shape ou l'ordre des dimensions |
+| `tensor_unsqueeze`, `tensor_squeeze` | Ajouter ou retirer des dimensions de taille 1 |
+| `tensor_slice`, `tensor_narrow` | Extraire une partie d'une dimension |
+| `tensor_zero` | Mettre tous les éléments à 0 |
+| `tensor_storage_offset`, `tensor_is_view`, `tensor_same_storage`, `tensor_aliases` | Position et partage du storage |
+| `tensor_equal_exact` | Savoir si deux tenseurs sont identiques |
+| `tensor_swap`, `tensor_print` | Échanger deux tenseurs, afficher un tenseur |
 | `tensor_copy` | Copier les éléments d'un tenseur dans un autre |
 | `tensor_data`, `tensor_ndim`, `tensor_strides` | Données, dimensions et pas |
 | `tensor_nbytes`, `tensor_itemsize`, `tensor_dtype` | Tailles et type |
@@ -57,8 +64,8 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_is_valid` | Vérifier sa cohérence |
 | `last_error`, `clear_error` | Lire et effacer le dernier message d'erreur |
 
-`include/main.h` déclare aussi des fonctions **pas encore écrites** (formes,
-réductions, diffusion). Seules celles du tableau sont utilisables.
+`include/main.h` déclare aussi des fonctions **pas encore écrites** (réductions,
+diffusion, algèbre). Seules celles du tableau sont utilisables.
 
 ### En interne
 
@@ -123,8 +130,7 @@ Certains tests échouent actuellement à cause de problèmes connus.
 
 ## Problèmes connus
 
-Ils sont listés dans [ISSUES.md](ISSUES.md). Le plus important : une dimension de
-taille 1 fait planter `tensor_is_valid` et `tensor_get`.
+Ils sont listés dans [ISSUES.md](ISSUES.md).
 
 ```sh
 make issues       # les afficher dans le terminal

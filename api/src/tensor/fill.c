@@ -58,3 +58,21 @@ bool tensor_fill(tensor_t *tensor, const void *value)
     }
     return true;
 }
+
+/**
+ * @brief Met tous les éléments d'un tenseur à 0.
+ *
+ * @param tensor Tenseur.
+ * @return true en cas de succès, false sinon.
+ * @note Sur une vue, seuls ses éléments sont mis à 0.
+ */
+bool tensor_zero(tensor_t *tensor)
+{
+    const uint64_t zero = 0;
+
+    if (!tensor_is_valid(tensor)){
+        set_error("tensor_zero: tensor is not valid");
+        return false;
+    }
+    return tensor_fill(tensor, &zero);
+}

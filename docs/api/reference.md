@@ -4,7 +4,7 @@ description: Signatures, paramètres et valeurs de retour des fonctions publique
 ---
 # Référence de l'API
 
-La bibliothèque exporte les 47 fonctions ci-dessous. Les messages d'échec sont
+La bibliothèque exporte les 62 fonctions ci-dessous. Les messages d'échec sont
 décrits dans [Gestion des erreurs](erreurs.md).
 
 ## Types
@@ -77,9 +77,6 @@ Copie un élément dans `out`.
 - `out` : zone d'au moins la taille d'un élément.
 
 Retourne `true` en cas de succès. En cas d'échec, `out` n'est pas modifié.
-
-**Problème connu :** `tensor_get` et `tensor_is_valid` plantent (division par
-zéro) si une dimension vaut 1.
 
 ## tensor_set
 
@@ -287,6 +284,67 @@ bool tensor_fill(tensor_t *tensor, const void *value);
 
 Écrit `value` dans tous les éléments. Sur une vue, seuls les éléments de la vue
 sont modifiés. Retourne `true` en cas de succès.
+
+## Changer de forme
+
+```c
+tensor_t *tensor_reshape(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
+tensor_t *tensor_transpose(const tensor_t *tensor, uint8_t dim0, uint8_t dim1);
+tensor_t *tensor_permute(const tensor_t *tensor, const uint8_t *dims);
+tensor_t *tensor_unsqueeze(const tensor_t *tensor, uint8_t dim);
+tensor_t *tensor_squeeze(const tensor_t *tensor);
+tensor_t *tensor_slice(const tensor_t *tensor, uint8_t dim, int64_t start,
+    int64_t stop, int64_t step);
+tensor_t *tensor_narrow(const tensor_t *tensor, uint8_t dim, int64_t start,
+    int64_t length);
+```
+
+Chaque fonction retourne un nouveau tenseur, à libérer avec `tensor_release`,
+ou `NULL` en cas d'échec. Sauf indication, c'est une **vue** : le storage est
+partagé, une écriture se voit des deux côtés.
+
+| Fonction | Résultat |
+| --- | --- |
+| `tensor_reshape` | Mêmes éléments, autre shape ; une dimension peut valoir `-1`. Vue si la source est contiguë, **copie** sinon |
+| `tensor_transpose` | Deux dimensions échangées |
+| `tensor_permute` | Dimensions dans l'ordre de `dims` (`ndim` indices, sans répétition) |
+| `tensor_unsqueeze` | Une dimension de taille 1 ajoutée en position `dim` |
+| `tensor_squeeze` | Toutes les dimensions de taille 1 retirées |
+| `tensor_narrow` | `length` éléments à partir de `start` (négatif : depuis la fin) |
+| `tensor_slice` | `[start, stop)` avec un pas ; les bornes suivent les règles de Python |
+
+**Limites :** le pas de `tensor_slice` doit être positif. Un résultat vide de
+`tensor_slice` ou `tensor_narrow` ne partage pas le storage.
+
+## Utilitaires
+
+```c
+bool tensor_zero(tensor_t *tensor);
+int64_t tensor_storage_offset(const tensor_t *tensor);
+bool tensor_is_view(const tensor_t *tensor);
+bool tensor_same_storage(const tensor_t *a, const tensor_t *b);
+bool tensor_aliases(const tensor_t *a, const tensor_t *b);
+bool tensor_equal_exact(const tensor_t *a, const tensor_t *b);
+void tensor_swap(tensor_t *a, tensor_t *b);
+void tensor_print(const tensor_t *tensor);
+```
+
+| Fonction | Effet |
+| --- | --- |
+| `tensor_zero` | Met tous les éléments à 0 ; sur une vue, seulement les siens |
+| `tensor_storage_offset` | Position du premier élément dans le storage, en éléments ; -1 en cas d'erreur |
+| `tensor_is_view` | `true` si l'offset n'est pas nul, si le tenseur n'est pas contigu ou ne couvre pas tout le storage |
+| `tensor_same_storage` | `true` si les deux tenseurs partagent le storage |
+| `tensor_aliases` | `true` si leurs plages d'octets se chevauchent (test prudent) |
+| `tensor_equal_exact` | `true` si dtype, shape et valeurs sont identiques ; un `NaN` n'est égal à rien |
+| `tensor_swap` | Échange les contenus des deux tenseurs, sans copier de données |
+| `tensor_print` | Écrit sur la sortie standard, par exemple `tensor([[1, 2], [3, 4]], dtype=int32)` |
+
+**Limites :** `tensor_is_view` ne reconnaît pas une vue qui couvre tout le
+storage dans l'ordre. `tensor_print` affiche tous les éléments, sans abréviation.
+
+Un argument invalide écrit un message du type `tensor_zero: tensor is not valid` ;
+les fonctions à deux résultats possibles retournent alors `false`.
 
 ## Propriétés d'un tenseur
 

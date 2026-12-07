@@ -46,14 +46,22 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `contiguous.c` | contiguïté |
 | tensor | `create.c` | tenseurs vides, de zéros, de uns, d'une valeur |
 | tensor | `from_data.c` | tenseur à partir de données |
-| tensor | `fill.c` | remplissage |
-| tensor | `byte_offset.c` | position d'un élément dans le storage, élément suivant |
+| tensor | `fill.c` | remplissage, mise à zéro |
+| tensor | `byte_offset.c` | position d'un élément dans le storage, élément suivant, plage d'octets |
 | tensor | `elementwise.c` | moteur des opérations binaires, dtype promu |
 | tensor | `operations.c` | `tensor_add`, `sub`, `mul`, `div`, `mod`, `pow` (générées) |
 | tensor | `unary.c` | moteur des opérations unaires |
 | tensor | `unary_ops.c` | `tensor_neg`, `abs`, `log`, `exp`, `sqrt` (générées) |
 | tensor | `custom_ops.c` | opérations avec les fonctions de l'appelant |
 | tensor | `compare.c` | moteur et fonctions de comparaison (générées) |
+| tensor | `sharing.c` | position, vue, partage et chevauchement du storage |
+| tensor | `swap.c` | échange de deux tenseurs |
+| tensor | `equal_exact.c` | égalité stricte |
+| tensor | `print.c` | affichage |
+| tensor | `permute.c` | `transpose`, `permute` |
+| tensor | `squeeze.c` | `unsqueeze`, `squeeze` |
+| tensor | `slice.c` | `narrow`, `slice` |
+| tensor | `reshape.c` | `reshape` |
 | tensor | `value.c` | lecture et écriture d'un élément selon son dtype |
 | tensor | `int_math.c` | division, modulo et puissance entiers sans comportement indéfini |
 | tensor | `clone.c` | copie indépendante, copie dans un tenseur existant |

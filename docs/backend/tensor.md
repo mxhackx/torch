@@ -74,9 +74,19 @@ Les opérations binaires (`add`, `sub`, `mul`, `div`, `mod`, `pow`), unaires
 listes X-macro et exécutées par deux moteurs, `tensor_elementwise` et
 `tensor_unary`. Voir [Opérations élément par élément](operations.md).
 
+## Changements de forme
+
+Les fonctions de forme calculent une nouvelle `shape`, de nouveaux `strides` et
+un `offset`, puis appellent `tensor_view`, qui vérifie que tout tient dans le
+storage. Deux exceptions :
+
+- `tensor_reshape` d'un tenseur non contigu copie d'abord les éléments
+  (PyTorch sait parfois créer une vue dans ce cas, pas libbackend) ;
+- un résultat vide a son propre storage, car `check_tensor_layout` refuse un
+  tenseur vide posé sur un storage non vide.
+
 ## Limites actuelles
 
-- Division par zéro dans `check_tensor_layout` quand une dimension vaut 1.
 - `tensor_new` accepte une dimension supérieure à `INT64_MAX` dans un tenseur
   vide, que `tensor_is_valid` refuse ensuite.
 - `strides` est non signé : les strides négatifs sont impossibles, alors que
@@ -84,4 +94,4 @@ listes X-macro et exécutées par deux moteurs, `tensor_elementwise` et
 - `tensor_new` n'initialise pas les données.
 - `tensor_data` ignore l'offset du tenseur, alors que `tensor_const_data` le prend en compte (n° 15).
 - `offset` de `tensor_view` est compté depuis le début du storage (n° 14).
-- La plupart des fonctions déclarées dans `proto.h` ne sont pas encore écrites : `reshape`, `matmul`, `sum`, `mean`, la diffusion…
+- La plupart des fonctions déclarées dans `proto.h` ne sont pas encore écrites : `matmul`, `sum`, `mean`, la diffusion…

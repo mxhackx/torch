@@ -39,24 +39,6 @@ tensor_t *tensor_clone(const tensor_t *tensor)
 }
 
 /**
- * @brief Donne la plage d'octets du storage touchée par un tenseur.
- *
- * @param tensor Tenseur valide et non vide.
- * @param first Premier octet touché.
- * @param last Dernier octet touché, inclus.
- */
-static void byte_range(const tensor_t *tensor, size_t *first, size_t *last)
-{
-    size_t itemsize = dtype_size(tensor->dtype);
-    size_t extent = 0;
-
-    for (uint8_t i = 0; i < tensor->ndim; i++)
-        extent += (tensor->shape[i] - 1) * tensor->strides[i];
-    *first = tensor->offset * itemsize;
-    *last = (tensor->offset + extent + 1) * itemsize - 1;
-}
-
-/**
  * @brief Vérifie que deux tenseurs peuvent échanger leurs éléments.
  *
  * @param dst Tenseur destination.
@@ -84,8 +66,8 @@ static bool check_copy_args(const tensor_t *dst, const tensor_t *src)
     }
     if (dst->storage != src->storage || tensor_numel(dst) == 0)
         return true;
-    byte_range(dst, &dst_first, &dst_last);
-    byte_range(src, &src_first, &src_last);
+    tensor_byte_range(dst, &dst_first, &dst_last);
+    tensor_byte_range(src, &src_first, &src_last);
     if (dst_first <= src_last && src_first <= dst_last){
         set_error("tensor_copy: source and destination overlap in the same "
             "storage");

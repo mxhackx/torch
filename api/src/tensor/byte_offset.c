@@ -35,3 +35,21 @@ void tensor_next_index(const tensor_t *tensor, uint64_t *indices)
         indices[d] = 0;
     }
 }
+
+/**
+ * @brief Donne la plage d'octets du storage touchée par un tenseur.
+ *
+ * @param tensor Tenseur valide et non vide.
+ * @param first Premier octet touché.
+ * @param last Dernier octet touché, inclus.
+ */
+void tensor_byte_range(const tensor_t *tensor, size_t *first, size_t *last)
+{
+    size_t itemsize = dtype_size(tensor->dtype);
+    size_t extent = 0;
+
+    for (uint8_t i = 0; i < tensor->ndim; i++)
+        extent += (tensor->shape[i] - 1) * tensor->strides[i];
+    *first = tensor->offset * itemsize;
+    *last = (tensor->offset + extent + 1) * itemsize - 1;
+}
