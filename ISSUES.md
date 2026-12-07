@@ -9,7 +9,6 @@ Dernière vérification : 2026-12-07.
 
 | N° | Gravité | Erreur | Lignes | Correctifs possibles | Tests |
 | --- | --- | --- | --- | --- | --- |
-| 2 | Crash | Division par zéro quand une dimension vaut 1 | [check_layout.c:32](api/src/tensor/check_layout.c#L32), [check_layout.c:40](api/src/tensor/check_layout.c#L40), [check_layout.c:54](api/src/tensor/check_layout.c#L54) | Ligne 32 : `if (tensor->strides[i] == 0 \|\| dim == 1)` | 8 échecs : `tensor_get::single_element_1d`, `tensor_get::size_one_first_dim`, `tensor_get::size_one_last_dim`, `tensor_get::all_dims_of_size_one`, `tensor_get::offset_on_last_element`, `tensor_get::huge_offset`, `tensor_is_valid::size_one_dimension`, `tensor_set::size_one_dimension` |
 | 3 | Bug | `tensor_new` accepte une dimension supérieure à `INT64_MAX` dans un tenseur vide, que `tensor_is_valid` refuse | [new.c:24](api/src/tensor/new.c#L24) | Dans la boucle : `if (shape[i] > INT64_MAX) return (-1);` | 1 échec : `tensor_new::result_is_always_valid` |
 | 4 | Conception | `strides` est non signé : strides négatifs impossibles, branche jamais exécutée | [struct.h:36](api/src/tensor/include/struct.h#L36), [check_layout.c:50](api/src/tensor/check_layout.c#L50) | Passer `strides` en `int64_t`, ou supprimer la branche | Aucun : cas impossible à écrire avec un type non signé |
 | 5 | Conception | Les données d'un nouveau tenseur ne sont pas initialisées | [new.c:70](api/src/tensor/new.c#L70) | Appeler `storage_zero` après `storage_new`, ou le documenter comme voulu | Aucun : comportement à décider |
@@ -32,6 +31,7 @@ Dernière vérification : 2026-12-07.
 | 1 | Prototype de `tensor_get` différent de sa définition | `size_t indices_len` ajouté dans `proto.h` |
 | 13 | `set_errot` au lieu de `set_error` dans `getters.c` : symbole manquant à l'édition de liens | Nom corrigé |
 | - | `dtype_promote` retournait 0 (aussi `DT_BOOL`) pour un dtype invalide | Retourne -1 |
+| 2 | Division par zéro quand une dimension vaut 1 | `check_tensor_layout` ignore les dimensions de taille 1 |
 | - | `storage_data` : header et définition différents | Prototypes alignés dans `storage/include/proto.h` |
 
 ## Tenir ce fichier à jour

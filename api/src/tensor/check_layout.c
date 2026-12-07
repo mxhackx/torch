@@ -29,7 +29,7 @@ bool check_tensor_layout(const tensor_t *tensor)
             empty = true;
             continue;
         }
-        if (tensor->strides[i] == 0)
+        if (tensor->strides[i] == 0 || dim == 1)
             continue;
         if (dim - 1 > INT64_MAX){
             set_error("tensor_is_valid: dim %u is too large", i);
