@@ -44,6 +44,7 @@ Le message affiché est `tensor_add: a or b is not valid`.
 | --- | --- | --- |
 | Binaires | `tensor_add`, `tensor_sub`, `tensor_mul`, `tensor_div`, `tensor_mod`, `tensor_pow` | `(a, b)` |
 | Unaires | `tensor_neg`, `tensor_abs`, `tensor_log`, `tensor_exp`, `tensor_sqrt` | `(tensor)` |
+| Comparaisons | `tensor_equal`, `tensor_not_equal`, `tensor_greater`, `tensor_less`, `tensor_greater_equal`, `tensor_less_equal` | `(a, b)` |
 | Personnalisées | `tensor_custom_binary_op`, `tensor_custom_unary_op` | `(a, b, fns)` et `(tensor, fns)` |
 
 Signatures et détails : [Référence de l'API](reference.md).
@@ -94,6 +95,21 @@ Signatures et détails : [Référence de l'API](reference.md).
 | `abs(INT64_MIN)` | `INT64_MIN` |
 | `tensor_neg` sur un `bool` | Aucun changement |
 
+## Comparaisons
+
+Les six comparaisons retournent un tenseur `DT_BOOL` de même shape que les
+opérandes : `1` si la comparaison est vraie, `0` sinon.
+
+```c
+tensor_t *mask = tensor_greater(x, y);  /* x > y, élément par élément */
+```
+
+- `a` et `b` doivent avoir la même shape ; leurs dtypes peuvent différer.
+- Chaque valeur est lue avec son dtype puis convertie vers le dtype promu.
+  Entre entiers la comparaison est exacte ; avec un flottant, un grand `int64`
+  est arrondi.
+- Avec un `NaN`, toutes les comparaisons sont fausses sauf `tensor_not_equal`.
+
 ## Opérations personnalisées
 
 Pour une opération qui n'existe pas, fournissez deux fonctions : une pour les
@@ -124,6 +140,7 @@ fonction appelée :
 | `tensor_sub: a or b is not valid` | Un opérande est `NULL` ou incohérent |
 | `tensor_mul: shape mismatch (ndim 1 and 2, or different sizes)` | Les shapes diffèrent |
 | `tensor_div: integer division by zero` | Diviseur entier nul |
+| `tensor_less: shape mismatch (ndim 1 and 1, or different sizes)` | Comparaison de shapes différentes |
 | `tensor_log: tensor is not valid` | Opérande unaire invalide |
 | `tensor_custom_binary_op: fns->i and fns->f must not be NULL` | Fonction manquante |
 | `tensor_new: cannot allocate N bytes` | Mémoire insuffisante pour le résultat |

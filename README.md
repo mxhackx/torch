@@ -5,7 +5,7 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 **Documentation : https://mxhackx.github.io/torch/**
 
 > Projet en cours de développement. On peut créer un tenseur, le décrire, lire
-> et écrire ses éléments, en créer des vues. Il n'y a pas encore d'opérations de calcul.
+> et écrire ses éléments, en créer des vues, calculer et comparer élément par élément.
 
 ## Fonctionnalités présentes
 
@@ -44,6 +44,7 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_clone` | Copie indépendante, même disposition que la source |
 | `tensor_add`, `tensor_sub`, `tensor_mul`, `tensor_div`, `tensor_mod`, `tensor_pow` | Opérations binaires élément par élément, dtype promu |
 | `tensor_neg`, `tensor_abs`, `tensor_log`, `tensor_exp`, `tensor_sqrt` | Opérations unaires élément par élément |
+| `tensor_equal`, `tensor_not_equal`, `tensor_greater`, `tensor_less`, `tensor_greater_equal`, `tensor_less_equal` | Comparaisons élément par élément, résultat `bool` |
 | `tensor_custom_binary_op`, `tensor_custom_unary_op` | Opération élément par élément avec vos propres fonctions |
 | `tensor_copy` | Copier les éléments d'un tenseur dans un autre |
 | `tensor_data`, `tensor_ndim`, `tensor_strides` | Données, dimensions et pas |
@@ -56,14 +57,14 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_is_valid` | Vérifier sa cohérence |
 | `last_error`, `clear_error` | Lire et effacer le dernier message d'erreur |
 
-`include/main.h` déclare aussi des fonctions **pas encore écrites** (écriture,
-vues, calculs). Seules celles du tableau sont utilisables.
+`include/main.h` déclare aussi des fonctions **pas encore écrites** (formes,
+réductions, diffusion). Seules celles du tableau sont utilisables.
 
 ### En interne
 
 - `storage` : mémoire partagée avec compteur de références, copie, clonage et
   redimensionnement.
-- `dtype` : tailles, noms, familles, promotion et conversion des types.
+- `dtype` : tailles, noms, familles, promotion, conversion et comparaison des types.
 
 ## Démarrage rapide
 

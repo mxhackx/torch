@@ -4,7 +4,7 @@ description: Signatures, paramètres et valeurs de retour des fonctions publique
 ---
 # Référence de l'API
 
-La bibliothèque exporte les 41 fonctions ci-dessous. Les messages d'échec sont
+La bibliothèque exporte les 47 fonctions ci-dessous. Les messages d'échec sont
 décrits dans [Gestion des erreurs](erreurs.md).
 
 ## Types
@@ -208,6 +208,27 @@ nouveau tenseur contigu. Les deux opérandes ne sont pas modifiés.
 Retourne `NULL`, avec un message du type `tensor_sub: a or b is not valid` ou
 `tensor_mul: shape mismatch ...`, si un tenseur est invalide ou si les `shape`
 diffèrent.
+
+## Comparaisons
+
+```c
+tensor_t *tensor_equal(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_not_equal(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_greater(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_less(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_greater_equal(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_less_equal(const tensor_t *a, const tensor_t *b);
+```
+
+Comparent `a` et `b` élément par élément et retournent un nouveau tenseur
+`DT_BOOL` contigu.
+
+- `a` et `b` doivent avoir la même `shape`. Leurs strides, offsets et `dtype`
+  peuvent différer ; la comparaison se fait dans le dtype promu.
+- Avec un `NaN`, seul `tensor_not_equal` vaut vrai.
+
+Retourne `NULL`, avec un message du type `tensor_less: shape mismatch ...`, si
+un tenseur est invalide ou si les `shape` diffèrent.
 
 ## Opérations unaires
 

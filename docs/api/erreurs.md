@@ -43,6 +43,8 @@ if (!t)
 | `tensor_is_valid: layout exceeds the storage (N bytes)` | Tenseur incohérent |
 | `tensor_add: a or b is not valid` | Un opérande est `NULL` ou invalide (même forme pour `sub`, `mul`, `div`, `mod`, `pow`) |
 | `tensor_add: shape mismatch (ndim 1 and 2, or different sizes)` | Les deux tenseurs n'ont pas la même shape |
+| `tensor_equal: a or b is not valid` | Comparaison avec un opérande invalide (même forme pour les cinq autres) |
+| `tensor_equal: shape mismatch (ndim 1 and 2, or different sizes)` | Comparaison de shapes différentes |
 | `tensor_div: integer division by zero` | Division ou modulo entier par zéro (`div`, `mod`) |
 | `tensor_neg: tensor is not valid` | Opérande unaire invalide (même forme pour `abs`, `log`, `exp`, `sqrt`) |
 | `tensor_custom_binary_op: fns->i and fns->f must not be NULL` | Fonction manquante dans `fns` (aussi pour `tensor_custom_unary_op`) |

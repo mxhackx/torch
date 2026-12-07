@@ -29,6 +29,14 @@ Le résultat est le plus grand des deux. Ainsi `int64` et `float32` donnent
 La table repose sur l'ordre de l'énumération. Un `_Static_assert` arrête la
 compilation si cet ordre change.
 
+## Comparaison
+
+`dtype_compare(va, vb, da, db)` compare deux éléments de dtypes éventuellement
+différents. Chaque élément est lu avec son propre dtype puis converti vers le
+dtype promu : en `int64_t` pour les entiers et les bools, en `float` ou `double`
+sinon. Elle retourne -1, 0 ou 1, et 2 pour un `NaN`, un pointeur `NULL` ou un
+dtype invalide.
+
 ## Conversion
 
 `dtype_can_cast(from, to)` est vrai quand la promotion des deux donne `to`.
@@ -36,5 +44,4 @@ compilation si cet ordre change.
 ## Dtype invalide
 
 `dtype_size` retourne 0, `dtype_name` retourne `NULL`, et un message est écrit.
-`dtype_promote` retourne 0, qui est aussi la valeur de `DT_BOOL` : vérifier
-avec `dtype_is_valid` avant.
+`dtype_promote` retourne -1, qui n'est la valeur d'aucun dtype.

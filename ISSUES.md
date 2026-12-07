@@ -3,7 +3,7 @@
 Afficher dans le terminal : `make issues` (à la racine).
 Les issues GitHub sont créées à partir de ce fichier à chaque push sur `main`
 (`make issues-preview` pour voir le résultat sans rien envoyer).
-Dernière vérification : 2026-12-02.
+Dernière vérification : 2026-12-07.
 
 ## Ouverts
 
@@ -31,6 +31,7 @@ Dernière vérification : 2026-12-02.
 | --- | --- | --- |
 | 1 | Prototype de `tensor_get` différent de sa définition | `size_t indices_len` ajouté dans `proto.h` |
 | 13 | `set_errot` au lieu de `set_error` dans `getters.c` : symbole manquant à l'édition de liens | Nom corrigé |
+| - | `dtype_promote` retournait 0 (aussi `DT_BOOL`) pour un dtype invalide | Retourne -1 |
 | - | `storage_data` : header et définition différents | Prototypes alignés dans `storage/include/proto.h` |
 
 ## Tenir ce fichier à jour

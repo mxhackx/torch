@@ -84,6 +84,23 @@ définir à vide la macro `*_CUSTOM` si l'inclusion ne la définit pas, et la
 retire à la fin : un fichier n'a besoin de définir que les macros qui
 l'intéressent.
 
+## Comparaisons
+
+Les comparaisons ont leur propre liste, `compare_list.def` (constante, nom,
+expression), et leur propre moteur, `tensor_compare` (`compare.c`), qui rend un
+tenseur `DT_BOOL`.
+
+Elles ne passent pas par `tensor_load_value`. Pour chaque élément :
+
+1. `dtype_compare` lit les deux valeurs avec leur dtype, les convertit vers le
+   dtype promu et retourne -1, 0, 1, ou 2 si elles ne sont pas ordonnées (NaN) ;
+2. `apply_compare` évalue l'expression de la liste avec `x` égal à ce code et
+   `y` égal à 0 (`x > y` signifie donc « a plus grand que b ») ;
+3. le code 2 est traité à part : seule `CMP_NE` est vraie.
+
+Une comparaison de plus s'ajoute par une ligne dans la liste et un prototype
+dans `proto.h`.
+
 ## Choix et limites
 
 - **Pas de diffusion** : les shapes doivent être égales.

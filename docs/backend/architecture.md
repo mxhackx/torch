@@ -53,14 +53,16 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `unary.c` | moteur des opérations unaires |
 | tensor | `unary_ops.c` | `tensor_neg`, `abs`, `log`, `exp`, `sqrt` (générées) |
 | tensor | `custom_ops.c` | opérations avec les fonctions de l'appelant |
+| tensor | `compare.c` | moteur et fonctions de comparaison (générées) |
 | tensor | `value.c` | lecture et écriture d'un élément selon son dtype |
 | tensor | `int_math.c` | division, modulo et puissance entiers sans comportement indéfini |
 | tensor | `clone.c` | copie indépendante, copie dans un tenseur existant |
-| tensor | `dtype.c` | tailles, noms, promotion |
+| tensor | `dtype.c` | tailles, noms, promotion, comparaison d'éléments |
 | tensor | `dtype_kind.c` | familles de types |
 
 Les listes X-macro sont dans `api/src/tensor/include/` : `dtype_list.def`
-(types), `binary_op_list.def` et `unary_op_list.def` (opérations).
+(types), `binary_op_list.def`, `unary_op_list.def` (opérations) et `compare_list.def`
+(comparaisons).
 
 ## Visibilité des symboles
 
