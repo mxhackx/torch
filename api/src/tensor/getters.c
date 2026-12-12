@@ -42,7 +42,7 @@ uint8_t tensor_ndim(const tensor_t *tensor)
  * @return Le tableau interne.
  * @note Un tenseur invalide est signalé par last_error, mais la valeur retournée ne permet pas de le distinguer d'un résultat normal.
  */
-const int64_t *tensor_strides(const tensor_t *tensor)
+const uint64_t *tensor_strides(const tensor_t *tensor)
 {
     if (!tensor_is_valid(tensor)){
         set_error("tensor_strides: tensor is not valid");

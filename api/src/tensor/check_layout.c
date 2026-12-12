@@ -31,13 +31,8 @@ bool check_tensor_layout(const tensor_t *tensor)
         }
         if (tensor->strides[i] == 0 || dim == 1)
             continue;
-        if (dim - 1 > INT64_MAX){
-            set_error("tensor_is_valid: dim %u is too large", i);
-            return false;
-        }
         if (tensor->strides[i] > 0){
-            if ((uint64_t)tensor->strides[i] >
-                UINT64_MAX / (dim - 1)){
+            if (tensor->strides[i] > UINT64_MAX / (dim - 1)){
                 set_error("tensor_is_valid: layout overflows at dim %u", i);
                 return false;
             }
@@ -48,8 +43,7 @@ bool check_tensor_layout(const tensor_t *tensor)
             }
             max_index += displacement;
         } else {
-            uint64_t abs_stride =
-                (uint64_t)(-(tensor->strides[i] + 1)) + 1;
+            uint64_t abs_stride = -(tensor->strides[i] + 1) + 1;
 
             if (abs_stride > UINT64_MAX / (dim - 1)){
                 set_error("tensor_is_valid: layout overflows at dim %u", i);

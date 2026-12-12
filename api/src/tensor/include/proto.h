@@ -90,7 +90,7 @@ API void *tensor_data(tensor_t *tensor);
 API uint8_t tensor_ndim(const tensor_t *tensor);
 
 /** @brief Pas en mémoire pour avancer dans chaque dimension (n° 10) */
-API const int64_t *tensor_strides(const tensor_t *tensor);
+API const uint64_t *tensor_strides(const tensor_t *tensor);
 
 /** @brief Taille totale des données en octets (n° 11) */
 API size_t tensor_nbytes(const tensor_t *tensor);
@@ -299,5 +299,26 @@ API tensor_t *tensor_cast(const tensor_t *tensor, dtype_t dtype);
 
 /** @brief Envoie le Tensor vers un autre device ou backend (n° 72) */
 //API tensor_t *tensor_to(const tensor_t *tensor, device_t device);
+/* Éléments par élément (sign et square passent par unary_op_list.def,
+   maximum et minimum par binary_op_list.def : prototypes générés) */
+API tensor_t *tensor_sign(const tensor_t *tensor);
+API tensor_t *tensor_square(const tensor_t *tensor);
+API tensor_t *tensor_maximum(const tensor_t *a, const tensor_t *b);
+API tensor_t *tensor_minimum(const tensor_t *a, const tensor_t *b);
+API tensor_t *tensor_clamp(const tensor_t *tensor, double min, double max);
+API tensor_t *tensor_where(const tensor_t *cond, const tensor_t *a,
+                           const tensor_t *b);
 
+/* Avec un scalaire */
+API tensor_t *tensor_add_scalar(const tensor_t *tensor, double value);
+API tensor_t *tensor_mul_scalar(const tensor_t *tensor, double value);
+
+/* Aléatoire */
+API tensor_t *tensor_randn(uint8_t ndim, const uint64_t *shape,
+                           size_t shape_len, dtype_t dtype, uint64_t seed);
+
+/* En place */
+API bool tensor_add_(tensor_t *dst, const tensor_t *src, double alpha);
+API bool tensor_addcmul_(tensor_t *dst, const tensor_t *a, const tensor_t *b,
+                         double value);
 #endif

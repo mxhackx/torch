@@ -5,7 +5,8 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 **Documentation : https://mxhackx.github.io/torch/**
 
 > Projet en cours de développement. On peut créer un tenseur, le décrire, lire
-> et écrire ses éléments, en créer des vues, calculer et comparer élément par élément.
+> et écrire ses éléments, en créer des vues, calculer et comparer élément par élément,
+> et construire des matrices identité et diagonales.
 
 ## Fonctionnalités présentes
 
@@ -16,6 +17,14 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 - Lecture et écriture d'un élément, avec indices négatifs comptés depuis la fin.
 - Propriétés : données, dimensions, strides, tailles, type, contiguïté.
 - Vérification de la validité d'un tenseur et des débordements de taille.
+
+### Algèbre linéaire
+
+- `linalg_eye` : matrice identité, carrée, rectangulaire ou en batch.
+- `linalg_diag` : vecteur vers matrice diagonale, ou matrice vers sa diagonale.
+
+Les autres fonctions de `linalg` (produits, normes, inverse, décompositions)
+sont prévues mais pas encore écrites.
 
 ### Types d'éléments
 
@@ -66,6 +75,7 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_numel` | Compter les éléments |
 | `tensor_is_empty` | Savoir si le tenseur est vide |
 | `tensor_is_valid` | Vérifier sa cohérence |
+| `linalg_eye`, `linalg_diag` | Matrice identité, vecteur vers matrice diagonale et inversement |
 | `last_error`, `clear_error` | Lire et effacer le dernier message d'erreur |
 
 `include/main.h` déclare aussi des fonctions internes : seules celles du tableau

@@ -11,6 +11,7 @@ description: Découpage de libbackend en modules error, storage et tensor, visib
 | [error](error.md) | Dernier message d'erreur | rien |
 | [storage](storage.md) | Zone mémoire partagée et compteur de références | error |
 | [tensor](tensor.md) | Interprétation de la mémoire : forme, strides, type | storage, error |
+| [linalg](linalg.md) | Algèbre linéaire : matrices et batch | tensor, storage, error |
 
 Les [types d'éléments](dtype.md) font partie du module tensor.
 
