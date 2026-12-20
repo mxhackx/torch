@@ -75,7 +75,7 @@ Test(tensor_strides, values)
 {
     const uint64_t shape[3] = {2, 3, 4};
     tensor_t *t = make(3, shape, DT_FLOAT32);
-    const int64_t *strides = tensor_strides(t);
+    const uint64_t *strides = tensor_strides(t);
 
     cr_assert_not_null(strides);
     cr_assert_eq(strides[0], 12);

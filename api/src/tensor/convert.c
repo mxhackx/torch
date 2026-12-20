@@ -58,7 +58,7 @@ bool tensor_make_contiguous(tensor_t *tensor)
  * @param f Valeur.
  * @return La valeur tronquée vers zéro, bornée aux limites ; 0 pour un NaN.
  */
-static int64_t to_int(double f)
+int64_t to_int(double f)
 {
     if (f != f)
         return 0;

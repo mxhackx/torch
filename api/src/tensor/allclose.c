@@ -21,8 +21,8 @@ bool tensor_allclose(const tensor_t *a, const tensor_t *b, double rtol, double a
     uint64_t indices[MAX_NDIM] = {0};
     double x;
     double y;
-    void *a_data;
-    void *b_data;
+    const void *a_data;
+    const void *b_data;
 
     if (!tensor_is_valid("tensor_allclose", a) || !tensor_is_valid("tensor_allclose", b))
         return false;

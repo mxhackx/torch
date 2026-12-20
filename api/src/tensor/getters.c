@@ -41,7 +41,7 @@ uint8_t tensor_ndim(const tensor_t *tensor)
 const uint64_t *tensor_strides(const tensor_t *tensor)
 {
     if (!tensor_is_valid("tensor_strides", tensor))
-        return (-1);
+        return NULL;
     return tensor->strides;
 }
 

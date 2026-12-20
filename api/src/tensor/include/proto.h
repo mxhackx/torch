@@ -34,7 +34,7 @@ tensor_t *tensor_compare(const char *caller, const tensor_t *a,
     const tensor_t *b, tensor_op_t op);
 tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
     bool keepdim, tensor_reduce_t op);
-
+int64_t to_int(double f);
 bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape,
     size_t shape_len, dtype_t dtype);
 bool tensor_position(const char *caller, const tensor_t *t, const int64_t *indices,
@@ -252,14 +252,14 @@ API tensor_t *tensor_matmul(const tensor_t *a, const tensor_t *b);
 API tensor_t *tensor_sum(const tensor_t *tensor, int axis, bool keepdim);
 
 /** @brief Étend virtuellement des dimensions, sans copie (strides à 0) (n° 42) */
-API tensor_t *tensor_expand(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
+API tensor_t *tensor_expand(const tensor_t *tensor, uint8_t ndim, const uint64_t *shape);
 
 /** @brief Aligne deux Tensors de shapes différentes (vues broadcastées) (n° 43) */
 API bool tensor_broadcast(const tensor_t *a, const tensor_t *b,
                           tensor_t **out_a, tensor_t **out_b);
 
 /** @brief Adapte un Tensor à une shape cible (n° 44) */
-API tensor_t *tensor_broadcast_to(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
+API tensor_t *tensor_broadcast_to(const tensor_t *tensor, uint8_t ndim, const uint64_t *shape);
 
 /** @brief Calcule la shape commune de deux shapes (false si incompatibles) (n° 45) */
 API bool tensor_broadcast_shape(uint8_t ndim_a, const uint64_t *shape_a,

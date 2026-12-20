@@ -19,11 +19,11 @@ static tensor_t *make(void)
 
 Test(tensor_broadcast, shape_rules)
 {
-    const int64_t a[2] = {2, 1};
-    const int64_t b[3] = {4, 1, 3};
-    const int64_t bad[1] = {3};
-    const int64_t two[1] = {2};
-    int64_t out[MAX_NDIM];
+    const uint64_t a[2] = {2, 1};
+    const uint64_t b[3] = {4, 1, 3};
+    const uint64_t bad[1] = {3};
+    const uint64_t two[1] = {2};
+    uint64_t out[MAX_NDIM];
     uint8_t ndim = 0;
 
     cr_assert(tensor_broadcast_shape(2, a, 3, b, &ndim, out), "%s",
@@ -39,7 +39,7 @@ Test(tensor_broadcast, shape_rules)
 
 Test(tensor_broadcast, expand_shares_and_repeats)
 {
-    const int64_t shape[2] = {-1, 3};
+    const uint64_t shape[2] = {(uint64_t)-1, 3};
     const int32_t expected[6] = {10, 10, 10, 20, 20, 20};
     tensor_t *t = make();
     tensor_t *e = tensor_expand(t, 2, shape);
@@ -78,8 +78,8 @@ Test(tensor_broadcast, two_operands)
 
 Test(tensor_broadcast, errors)
 {
-    const int64_t bad[2] = {3, 3};
-    const int64_t shorter[1] = {2};
+    const uint64_t bad[2] = {3, 3};
+    const uint64_t shorter[1] = {2};
     tensor_t *t = make();
     tensor_t *x = NULL;
 

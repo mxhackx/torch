@@ -20,14 +20,14 @@ Dernière vérification : 2026-12-20.
 | 19 | Mineur | `my_min` et `my_max` ne sont pas `static` (et `my_max` n'est jamais appelée) : noms génériques qui risquent d'entrer en conflit dans la bibliothèque | [diag.c:14](api/src/linalg/diag.c#L14), [diag.c:26](api/src/linalg/diag.c#L26) | Les passer en `static`, supprimer `my_max`, ou les mettre dans un fichier commun | Aucun |
 | 20 | Conception | Des prototypes sont déclarés sans être écrits (`tensor_sign`…, une grande partie de `linalg`, `stats`, `random`, `proba`) : un appel donne une erreur à l'édition de liens | [proto.h:302](api/src/tensor/include/proto.h#L302), [proto.h:11](api/src/linalg/include/proto.h#L11) | Écrire les fonctions, ou commenter les prototypes tant qu'elles n'existent pas (comme `tensor_to`) | Aucun : visible à l'édition de liens d'un appelant |
 | 21 | Conception | `include/main.h` ne déclare pas le module `linalg` : `linalg_eye` et `linalg_diag` sont exportées mais pas visibles avec `#include "main.h"` | [proto.h:5](api/include/proto.h#L5) | Ajouter l'inclusion de `linalg/include/proto.h` (demande l'accord de l'auteur, c'est un `.h`) | Aucun : les tests incluent directement le `proto.h` de `linalg` |
-| 23 | Bug | `apply_op` convertit un résultat flottant en `int64_t` avant `tensor_store_value` : `(int64_t)NaN` ou `(int64_t)inf` est un comportement indéfini (ex. `log(-1)`) | [dtype.c:118](api/src/tensor/dtype.c#L118), [dtype.c:125](api/src/tensor/dtype.c#L125) | Passer `0` quand `dtype_is_float(out_dtype)`, ou réutiliser `to_int` de `convert.c` | Aucun : le comportement indéfini n'est pas signalé par `-fsanitize=undefined` seul (`float-cast-overflow` n'est pas activé) |
-| 24 | Mineur | Avertissements : `tensor_broadcast_shape` reçoit des pointeurs de signe différent (`int64_t`/`uint64_t`) | [broadcast.c:140](api/src/tensor/broadcast.c#L140) | Aligner les types avec le prototype | Aucun : visible à la compilation (`make`) |
-| 25 | Mineur | Avertissements : une affectation retire le `const` d'un pointeur | [allclose.c:34](api/src/tensor/allclose.c#L34), [allclose.c:35](api/src/tensor/allclose.c#L35) | Déclarer les pointeurs `const` | Aucun : visible à la compilation (`make`) |
 
 ## Résolus
 
 | N° | Erreur | Correctif |
 | --- | --- | --- |
+| 23 | `apply_op` convertissait un résultat flottant avec `(int64_t)r` (comportement indéfini pour `NaN` ou `inf`) | `to_int` (`convert.c`, déclarée dans `proto.h`) : `NaN` donne 0, saturation hors plage |
+| 24 | Pointeurs de signe différent dans `tensor_broadcast_shape` | `shape` en `uint64_t` dans `broadcast.c`, `proto.h` et les tests |
+| 25 | Affectation qui retirait le `const` dans `allclose.c` | Pointeurs déclarés `const` |
 | 22 | `check_tensor_layout` refusait les tenseurs vides (`return false;`) et `tensor_new` acceptait `{0, UINT64_MAX}` que `tensor_is_valid` refusait | Le cas vide est réglé avant la boucle des strides : valide si le storage est vide ; 19 tests de tenseurs vides repassent |
 | 12 | `tensor_get` et `tensor_set` dupliquaient le calcul de la position | Fonction commune `tensor_position` (`position.c`) |
 | 7 | Avertissements signé / non signé dans `get.c` et `set.c` | Disparus avec le refactor de `tensor_position` |

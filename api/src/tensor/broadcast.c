@@ -51,7 +51,7 @@ bool tensor_broadcast_shape(uint8_t ndim_a, const uint64_t *shape_a,
  * @return La vue, ou NULL en cas d'échec.
  */
 static tensor_t *expand_as(const char *caller, const tensor_t *tensor,
-    uint8_t ndim, const int64_t *wanted)
+    uint8_t ndim, const uint64_t *wanted)
 {
     uint64_t shape[MAX_NDIM] = {0};
     uint64_t strides[MAX_NDIM] = {0};
@@ -92,7 +92,7 @@ static tensor_t *expand_as(const char *caller, const tensor_t *tensor,
  * @return Une vue (stride 0 sur les répétitions), ou NULL en cas d'échec.
  * @note Écrire dans une dimension étendue modifie toutes ses répétitions.
  */
-tensor_t *tensor_expand(const tensor_t *tensor, uint8_t ndim, const int64_t *shape)
+tensor_t *tensor_expand(const tensor_t *tensor, uint8_t ndim, const uint64_t *shape)
 {
     return expand_as("tensor_expand", tensor, ndim, shape);
 }
@@ -105,7 +105,7 @@ tensor_t *tensor_expand(const tensor_t *tensor, uint8_t ndim, const int64_t *sha
  * @param shape Shape cible.
  * @return Une vue, ou NULL en cas d'échec.
  */
-tensor_t *tensor_broadcast_to(const tensor_t *tensor, uint8_t ndim, const int64_t *shape)
+tensor_t *tensor_broadcast_to(const tensor_t *tensor, uint8_t ndim, const uint64_t *shape)
 {
     return expand_as("tensor_broadcast_to", tensor, ndim, shape);
 }
@@ -122,9 +122,9 @@ tensor_t *tensor_broadcast_to(const tensor_t *tensor, uint8_t ndim, const int64_
 bool tensor_broadcast(const tensor_t *a, const tensor_t *b,
     tensor_t **out_a, tensor_t **out_b)
 {
-    int64_t shape_a[MAX_NDIM];
-    int64_t shape_b[MAX_NDIM];
-    int64_t shape[MAX_NDIM];
+    uint64_t shape_a[MAX_NDIM];
+    uint64_t shape_b[MAX_NDIM];
+    uint64_t shape[MAX_NDIM];
     uint8_t ndim = 0;
 
     if (!out_a || !out_b || !tensor_is_valid("tensor_broadcast", a) || !tensor_is_valid("tensor_broadcast", b)){

@@ -115,14 +115,14 @@ int apply_op(const char *caller, const void *va, const void *vb, dtype_t da, dty
             float x = READ_AS(float, va, da);
             float y = READ_AS(float, vb, db);
             float r = APPLY_OP(float, op_type, op, x, y);
-            tensor_store_value(out, out_dtype, (int64_t)r, r);
+            tensor_store_value(out, out_dtype, to_int(r), r);
             return (0);
         }
         case DT_FLOAT64: {
             double x = READ_AS(double, va, da);
             double y = READ_AS(double, vb, db);
             double r = APPLY_OP(double, op_type, op, x, y);
-            tensor_store_value(out, out_dtype, (int64_t)r, r);
+            tensor_store_value(out, out_dtype, to_int(r), r);
             return (0);
         }
         default:
