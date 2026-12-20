@@ -58,8 +58,6 @@ const uint64_t *tensor_shape(const tensor_t *tensor)
  */
 bool tensor_is_empty(const tensor_t * tensor)
 {
-    void *data;
-
     if (!tensor){
         set_error("tensor_is_empty: tensor is NULL");
         return false;

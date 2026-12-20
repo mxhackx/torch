@@ -1,35 +1,44 @@
 ---
-title: Opérations élément par élément de libbackend : X-macros et moteurs
-description: Conception des opérations binaires, unaires et personnalisées de libbackend en C : listes X-macro, moteurs tensor_elementwise et tensor_unary, calculs entiers sans comportement indéfini.
+title: Opérations élément par élément de libtorch : X-macros et moteurs
+description: Conception des opérations binaires, unaires et personnalisées de libtorch en C : listes X-macro, moteurs tensor_elementwise et tensor_unary, calculs entiers sans comportement indéfini.
 ---
 # Opérations élément par élément
 
-## Deux listes, une ligne par opération
+## Trois listes, une seule énumération
 
 Les opérations sont décrites comme les dtypes, par des listes X-macro dans
 `api/src/tensor/include/` :
 
 ```c
+/* compare_list.def : enum, nom, expression sur le code de comparaison */
+COMPARE_OP(CMP_LT, less, x < y)
+
+/* unary_op_list.def : enum, nom, calcul entier, calcul flottant */
+UNARY_OP(UOP_LOG, log, 0, log(x))
+
 /* binary_op_list.def : enum, nom, calcul entier, calcul flottant */
 BINARY_OP(OP_ADD, add, (int64_t)((uint64_t)x + (uint64_t)y), x + y)
-
-/* unary_op_list.def : enum, nom, calcul entier, calcul flottant, dtype */
-UNARY_OP(UOP_LOG, log, 0, log(x), FLOAT)
 ```
 
+Les trois listes alimentent **une seule énumération**, `tensor_op_t`
+(`struct.h`), dans l'ordre comparaisons, unaires, binaires. Deux marqueurs,
+`OP_UNARY_FIRST` et `OP_BINARY_FIRST`, séparent les genres : `op_kind(op)`
+(`macros.h`) répond `OPK_CMP`, `OPK_UNARY` ou `OPK_BINARY` par deux
+comparaisons, et chaque moteur refuse une opération d'un autre genre.
+
 Dans les calculs, `x` et `y` valent des `int64_t` pour la partie entière et des
-`double` pour la partie flottante. Le dernier champ d'une opération unaire donne
-le dtype du résultat : `SAME` (celui de l'entrée) ou `FLOAT` (un `float32` pour
-un entier ou un bool, sinon celui de l'entrée).
+`double` pour la partie flottante. Les opérations `log`, `exp` et `sqrt` n'ont
+pas de calcul entier utile (`0`) : leur résultat est calculé en flottant, car
+`unary_out_dtype` (`unary.c`) donne un `float32` pour un entier ou un bool.
 
 Une même ligne produit, à des endroits différents :
 
 | Fichier | Ce qui est généré |
 | --- | --- |
-| `struct.h` | la constante de `tensor_op_t` ou `tensor_unary_op_t` |
+| `struct.h` | la constante de `tensor_op_t` |
 | `proto.h` | le prototype `tensor_<nom>` |
 | `operations.c`, `unary_ops.c` | la fonction `tensor_<nom>`, qui passe son nom au moteur |
-| `elementwise.c`, `unary.c` | le calcul, dans le `switch` de `apply_binary` ou d'`apply_unary` |
+| `macros.h` | le calcul, dans le `switch` de `binary_i/f`, `unary_i/f` ou `cmp_i/f` |
 
 **Ajouter une opération** revient à ajouter une ligne dans la liste, puis des
 tests et une ligne dans la doc : les messages d'erreur citent automatiquement le
@@ -37,20 +46,35 @@ bon nom de fonction.
 
 ## Les moteurs
 
-`tensor_elementwise` (binaire) et `tensor_unary` (unaire) font le même travail :
+`tensor_elementwise` (binaire), `tensor_unary` (unaire) et `tensor_compare`
+(comparaison) font le même travail :
 
-1. vérifier les arguments (tenseurs valides, shapes égales, opération valide) ;
-2. créer le résultat contigu, au dtype promu ou au dtype choisi par la liste ;
-3. pour chaque élément, avancer avec `tensor_next_index`, calculer la position
-   avec `tensor_byte_offset` (strides et offset pris en compte), puis lire avec
-   `tensor_load_value` ;
-4. appliquer le calcul, entier et flottant ;
-5. écrire avec `tensor_store_value`, qui convertit dans le dtype du résultat.
+1. vérifier les arguments (tenseurs valides, shapes égales, opération du bon
+   genre) ;
+2. créer le résultat contigu, au dtype choisi : dtype promu (binaire),
+   `unary_out_dtype` (unaire) ou `DT_BOOL` (comparaison) ;
+3. pour chaque élément, calculer la position avec `tensor_byte_offset` (strides
+   et offset pris en compte) puis avancer avec `tensor_next_index` ;
+4. appeler `apply_op` (`dtype.c`) ;
+5. pour une opération personnalisée, lire avec `READ_AS`, appeler `fns->i` et
+   `fns->f`, puis écrire avec `tensor_store_value`.
 
-Les deux calculs sont faits à chaque élément et un seul est utilisé : l'entier
-si le dtype du résultat est entier ou bool, le flottant sinon. Cela évite une
-table de décision par dtype. Le coût est négligeable, et les calculs entiers
-doivent donc être sûrs même quand leur résultat n'est pas utilisé.
+`apply_op` lit chaque opérande avec son dtype (`READ_AS`), le convertit dans le
+dtype promu, calcule avec `APPLY_OP`, puis écrit le résultat dans le dtype de
+sortie avec `tensor_store_value`. Le calcul se fait donc dans le vrai type de
+l'opération : `int32_t`, `float`, etc., et non toujours en `int64_t` ou `double`.
+
+### Les macros et fonctions inline (`macros.h`)
+
+| Nom | Rôle |
+| --- | --- |
+| `READ_AS(T, p, d)` | lit `*p` selon le dtype `d` et convertit en `T` (0 si `p` est `NULL`) |
+| `PICK_OP_FUNC(k, op, x, y)` | choisit, avec `_Generic`, la variante flottante ou entière selon le type de `x` |
+| `APPLY_OP(T, kind, op, x, y)` | choisit la famille (binaire, unaire, comparaison) et convertit le résultat en `T` |
+| `binary_i/f`, `unary_i/f`, `cmp_i/f` | les six calculs : un `switch` sur la constante, généré par les listes |
+| `op_kind(op)` | genre d'une opération |
+
+Ces définitions sont dans un header à part pour ne pas alourdir `main.h`.
 
 ## Calculs entiers sans comportement indéfini
 
@@ -73,7 +97,8 @@ pas des erreurs.
 `BINARY_OP_CUSTOM(enum, nom)` et `UNARY_OP_CUSTOM(enum, nom)` déclarent une
 opération dont les calculs viennent de l'appelant. Seule la constante est
 générée : `tensor_custom_binary_op` et `tensor_custom_unary_op`
-(`custom_ops.c`) sont écrites à la main, avec un paramètre `fns` de plus.
+(`custom_ops.c`) sont écrites à la main, avec un paramètre `fns` de plus. Leurs calculs sont
+appelés par le moteur, hors de `apply_op`.
 
 Les moteurs prennent `fns` : `NULL` pour une opération de la liste, non nul pour
 une opération personnalisée. Toute autre combinaison est refusée avec un
@@ -88,15 +113,15 @@ l'intéressent.
 
 Les comparaisons ont leur propre liste, `compare_list.def` (constante, nom,
 expression), et leur propre moteur, `tensor_compare` (`compare.c`), qui rend un
-tenseur `DT_BOOL`.
+tenseur `DT_BOOL`. Pour chaque élément :
 
-Elles ne passent pas par `tensor_load_value`. Pour chaque élément :
-
-1. `dtype_compare` lit les deux valeurs avec leur dtype, les convertit vers le
-   dtype promu et retourne -1, 0, 1, ou 2 si elles ne sont pas ordonnées (NaN) ;
-2. `apply_compare` évalue l'expression de la liste avec `x` égal à ce code et
-   `y` égal à 0 (`x > y` signifie donc « a plus grand que b ») ;
-3. le code 2 est traité à part : seule `CMP_NE` est vraie.
+1. `apply_op` lit les deux valeurs, les convertit vers le dtype promu ;
+2. `cmp_i` ou `cmp_f` calcule un code -1, 0 ou 1 (plus petit, égal, plus
+   grand) ;
+3. l'expression de la liste est évaluée avec `x` égal à ce code et `y` égal à 0
+   (`x > y` signifie donc « a plus grand que b ») ;
+4. si un opérande est `NaN`, `cmp_f` répond directement : seule `CMP_NE` est
+   vraie.
 
 Une comparaison de plus s'ajoute par une ligne dans la liste et un prototype
 dans `proto.h`.

@@ -1,6 +1,6 @@
 ---
-title: Algèbre linéaire avec libbackend : matrice identité et diagonale
-description: Créer une matrice identité (carrée, rectangulaire ou en batch) et passer d'un vecteur à une matrice diagonale avec linalg_eye et linalg_diag, en C avec libbackend.
+title: Algèbre linéaire avec libtorch : matrice identité et diagonale
+description: Créer une matrice identité (carrée, rectangulaire ou en batch) et passer d'un vecteur à une matrice diagonale avec linalg_eye et linalg_diag, en C avec libtorch.
 ---
 # Algèbre linéaire
 
@@ -47,7 +47,8 @@ int main(void)
 | Fonction | Rôle |
 | --- | --- |
 | `linalg_eye(ndim, shape, dtype)` | Matrice identité : 1 sur la diagonale, 0 ailleurs |
-| `linalg_diag(tensor, k)` | Vecteur vers matrice diagonale, ou matrice vers sa diagonale |
+| `linalg_diag(tensor, k)` | Vecteur vers matrice diagonale, ou matrice vers sa diagonale `k` |
+| `linalg_diagonal(tensor, k)` | Diagonale `k` de chaque matrice d'un tenseur (batch) |
 
 ### linalg_eye
 
@@ -68,13 +69,28 @@ tensor_t *linalg_diag(const tensor_t *tensor, int64_t k);
 
 | Entrée | Résultat |
 | --- | --- |
-| vecteur de n éléments | matrice n x n avec le vecteur sur la diagonale |
-| matrice y x x | vecteur de `min(y, x)` éléments : sa diagonale |
+| vecteur de n éléments | matrice carrée de côté n + \|k\| avec le vecteur sur la diagonale `k` |
+| matrice y x x | vecteur de sa diagonale `k` |
 
 - Le dtype est conservé.
-- Une entrée de 3 dimensions ou plus échoue.
-- Le paramètre `k` est **réservé** : il n'est pas encore utilisé, seule la
-  diagonale principale compte. Passez 0.
+- Une entrée de 3 dimensions ou plus échoue (utilisez `linalg_diagonal`).
+- `k` décale la diagonale : 0 pour la principale, positif au-dessus, négatif en
+  dessous. Pour une matrice y x x, la diagonale a `min(y, x - k)` éléments si
+  `k >= 0`, `min(y + k, x)` si `k < 0`, et **0 si `k` sort de la matrice**
+  (vecteur vide, pas une erreur).
+
+### linalg_diagonal
+
+```c
+tensor_t *linalg_diagonal(const tensor_t *tensor, int64_t k);
+```
+
+- `ndim` vaut au moins 2. Les deux dernières dimensions forment la matrice,
+  les dimensions de tête sont conservées (batch).
+- Le résultat a une dimension de moins : la dernière vaut la longueur de la
+  diagonale `k`.
+- Exemple, matrice 3x4 `0..11` : `k = 0` donne `[0, 5, 10]`, `k = 1` donne
+  `[1, 6, 11]`, `k = -1` donne `[4, 9]`.
 
 ## Erreurs
 
@@ -83,12 +99,14 @@ tensor_t *linalg_diag(const tensor_t *tensor, int64_t k);
 | `linalg_eye: ndim must be greater or equal to 2` | moins de 2 dimensions |
 | `linalg_diag: invalid tensor` | tenseur `NULL` ou incohérent |
 | `linalg_diag: ndim must be 1 or 2` | 3 dimensions ou plus |
+| `linalg_diag: k is too large` | `n + \|k\|` dépasse la capacité d'un `uint64_t` |
+| `linalg_diagonal: ndim must be greater or equal to 2` | moins de 2 dimensions |
 
 Les échecs d'allocation viennent de `tensor_zeros` et gardent son message.
 
 ## À savoir
 
-- Ces fonctions sont exportées par `libbackend.so`, mais `include/main.h` ne
+- Ces fonctions sont exportées par `libtorch.so`, mais `include/main.h` ne
   déclare pas encore le module `linalg` : incluez son `proto.h`
   (`api/src/linalg/include/proto.h`) après `main.h`.
 - Les autres fonctions de `linalg` (produits, normes, inverse, décompositions)

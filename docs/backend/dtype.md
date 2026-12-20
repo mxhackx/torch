@@ -1,6 +1,6 @@
 ---
-title: Dtypes de libbackend : X-macros et promotion
-description: Les six types d'éléments de libbackend, leur définition unique par X-macro, les règles de promotion et de conversion entre types.
+title: Dtypes de libtorch : X-macros et promotion
+description: Les six types d'éléments de libtorch, leur définition unique par X-macro, les règles de promotion et de conversion entre types.
 ---
 # Types d'éléments
 
@@ -31,11 +31,11 @@ compilation si cet ordre change.
 
 ## Comparaison
 
-`dtype_compare(va, vb, da, db)` compare deux éléments de dtypes éventuellement
-différents. Chaque élément est lu avec son propre dtype puis converti vers le
-dtype promu : en `int64_t` pour les entiers et les bools, en `float` ou `double`
-sinon. Elle retourne -1, 0 ou 1, et 2 pour un `NaN`, un pointeur `NULL` ou un
-dtype invalide.
+La comparaison de deux éléments de dtypes différents passe par `apply_op` avec
+une opération `CMP_*` (voir `operations.md`). Chaque élément est lu avec son
+propre dtype puis converti vers le dtype promu : un résultat bool dit si la
+comparaison est vraie. Un `NaN` n'est égal à rien, pas même à lui-même : seule
+`CMP_NE` est vraie.
 
 ## Conversion
 

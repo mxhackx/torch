@@ -14,11 +14,11 @@
     #define UNARY_OP_CUSTOM_IS_EMPTY
 #endif
 /** @cond */
-UNARY_OP(UOP_NEG, neg, (int64_t)(0 - (uint64_t)x), -x, SAME)
-UNARY_OP(UOP_ABS, abs, x < 0 ? (int64_t)(0 - (uint64_t)x) : x, fabs(x), SAME)
-UNARY_OP(UOP_LOG, log, 0, log(x), FLOAT)
-UNARY_OP(UOP_EXP, exp, 0, exp(x), FLOAT)
-UNARY_OP(UOP_SQRT, sqrt, 0, sqrt(x), FLOAT)
+UNARY_OP(UOP_NEG, neg, (int64_t)(0 - (uint64_t)x), -x)
+UNARY_OP(UOP_ABS, abs, x < 0 ? (int64_t)(0 - (uint64_t)x) : x, fabs(x))
+UNARY_OP(UOP_LOG, log, 0, log(x))
+UNARY_OP(UOP_EXP, exp, 0, exp(x))
+UNARY_OP(UOP_SQRT, sqrt, 0, sqrt(x))
 UNARY_OP_CUSTOM(UOP_CUSTOM_UNARY, custom_unary_op)
 /** @endcond */
 #ifdef UNARY_OP_CUSTOM_IS_EMPTY

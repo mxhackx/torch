@@ -57,7 +57,7 @@ Test(tensor_reduce, keepdim)
     cr_assert_eq(r->ndim, 2);
     cr_assert_eq(r->shape[0], 2);
     cr_assert_eq(r->shape[1], 1);
-    cr_assert(tensor_is_valid(r), "%s", last_error());
+    cr_assert(tensor_is_valid("test", r), "%s", last_error());
     tensor_release(r);
     tensor_release(t);
 }
@@ -135,6 +135,6 @@ Test(tensor_reduce, errors)
     cr_assert_null(tensor_mean(t, 0, false));
     cr_assert_not_null(strstr(last_error(), "tensor_mean: dtype int32"));
     cr_assert_null(tensor_argmax(NULL, 0, false));
-    cr_assert_str_eq(last_error(), "tensor_argmax: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_argmax: tensor is NULL");
     tensor_release(t);
 }

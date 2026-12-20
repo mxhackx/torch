@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "build" / "site"
 SITE_URL = os.environ.get("SITE_URL", "https://example.com").rstrip("/")
-SITE_NAME = "libbackend"
+SITE_NAME = "libtorch"
 
 # Order of the navigation menu.
 PAGES = [
@@ -26,6 +26,7 @@ PAGES = [
     ("backend/tensor.md", "tensor"),
     ("backend/operations.md", "Opérations (backend)"),
     ("backend/linalg.md", "linalg"),
+    ("backend/stats.md", "stats"),
     ("backend/storage.md", "storage"),
     ("backend/dtype.md", "dtype"),
     ("backend/error.md", "error"),

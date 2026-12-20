@@ -1,6 +1,6 @@
 ---
-title: Module error de libbackend : erreurs par thread
-description: Conception du module error de libbackend : tampon local à chaque thread, format des messages et règles d'écriture avec set_error.
+title: Module error de libtorch : erreurs par thread
+description: Conception du module error de libtorch : tampon local à chaque thread, format des messages et règles d'écriture avec set_error.
 ---
 # Module error
 

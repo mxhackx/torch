@@ -119,7 +119,7 @@ Test(tensor_new, result_is_always_valid)
     tensor_t *t = tensor_new(2, shape, 2, DT_BOOL);
 
     if (t)
-        cr_assert(tensor_is_valid(t), "%s", last_error());
+        cr_assert(tensor_is_valid("tensor_is_valid", t), "%s", last_error());
     tensor_release(t);
 }
 
@@ -154,12 +154,12 @@ Test(tensor_is_valid, new_tensors)
     for (uint8_t ndim = 0; ndim <= 3; ndim++) {
         tensor_t *t = new_i32(ndim, shape);
 
-        cr_assert(tensor_is_valid(t), "ndim %u", ndim);
+        cr_assert(tensor_is_valid("tensor_is_valid", t), "ndim %u", ndim);
         tensor_release(t);
     }
     tensor_t *t = new_i32(2, empty);
 
-    cr_assert(tensor_is_valid(t));
+    cr_assert(tensor_is_valid("tensor_is_valid", t));
     tensor_release(t);
 }
 
@@ -168,7 +168,7 @@ Test(tensor_is_valid, size_one_dimension)
     const uint64_t shape[2] = {1, 3};
     tensor_t *t = new_i32(2, shape);
 
-    cr_assert(tensor_is_valid(t));
+    cr_assert(tensor_is_valid("tensor_is_valid", t));
     tensor_release(t);
 }
 
@@ -178,28 +178,28 @@ Test(tensor_is_valid, error_messages)
     tensor_t *t = new_i32(1, shape);
     storage_t *storage = t->storage;
 
-    CHECK_ERROR(tensor_is_valid(NULL), false,
+    CHECK_ERROR(tensor_is_valid("tensor_is_valid", NULL), false,
         "tensor_is_valid: tensor is NULL");
     t->ndim = MAX_NDIM + 1;
-    CHECK_ERROR(tensor_is_valid(t), false,
+    CHECK_ERROR(tensor_is_valid("tensor_is_valid", t), false,
         "tensor_is_valid: ndim 9 is greater than 8");
     t->ndim = 1;
     t->dtype = (dtype_t)DT_COUNT;
-    CHECK_ERROR(tensor_is_valid(t), false, "tensor_is_valid: invalid dtype 6");
+    CHECK_ERROR(tensor_is_valid("tensor_is_valid", t), false, "tensor_is_valid: 6 dtype is invalid");
     t->dtype = DT_INT32;
     t->storage = NULL;
-    CHECK_ERROR(tensor_is_valid(t), false,
+    CHECK_ERROR(tensor_is_valid("tensor_is_valid", t), false,
         "tensor_is_valid: storage is missing or released");
     t->storage = storage;
     t->shape[0] = 5;
-    CHECK_ERROR(tensor_is_valid(t), false,
+    CHECK_ERROR(tensor_is_valid("tensor_is_valid", t), false,
         "tensor_is_valid: layout exceeds the storage (16 bytes)");
     t->shape[0] = 0;
-    CHECK_ERROR(tensor_is_valid(t), false,
+    CHECK_ERROR(tensor_is_valid("tensor_is_valid", t), false,
         "tensor_is_valid: empty tensor with 16 bytes");
     t->shape[0] = 4;
     t->strides[0] = UINT64_MAX;
-    CHECK_ERROR(tensor_is_valid(t), false,
+    CHECK_ERROR(tensor_is_valid("tensor_is_valid", t), false,
         "tensor_is_valid: layout overflows at dim 0");
     t->strides[0] = 1;
     tensor_release(t);

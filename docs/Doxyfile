@@ -1,4 +1,4 @@
-PROJECT_NAME           = libbackend
+PROJECT_NAME           = libtorch
 PROJECT_BRIEF          = "Tenseurs en C11"
 OUTPUT_LANGUAGE        = French
 OUTPUT_DIRECTORY       = build/doxygen

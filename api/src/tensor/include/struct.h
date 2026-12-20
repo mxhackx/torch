@@ -39,33 +39,32 @@ typedef struct tensor {
     dtype_t dtype; /**< Type des éléments. */
 } tensor_t;
 
-/** @brief Opération binaire élément par élément. */
+/** @brief Opération élément par élément. */
 typedef enum tensor_op {
+    #define COMPARE_OP(enu, name, op) enu,
+    #define UNARY_OP(enu, name, op_i, op_f) enu,
+    #define UNARY_OP_CUSTOM(enu, name) enu,
     #define BINARY_OP(enu, name, op_i, op_f) enu,
     #define BINARY_OP_CUSTOM(enu, name) enu,
+    #include "compare_list.def"
+    OP_UNARY_FIRST,
+    #include "unary_op_list.def"
+    OP_BINARY_FIRST,
     #include "binary_op_list.def"
+    #undef COMPARE_OP
+    #undef UNARY_OP
+    #undef UNARY_OP_CUSTOM
     #undef BINARY_OP
     #undef BINARY_OP_CUSTOM
     OP_COUNT
 } tensor_op_t;
 
-/** @brief Opération unaire élément par élément. */
-typedef enum tensor_unary_op {
-    #define UNARY_OP(enu, name, op_i, op_f, out) enu,
-    #define UNARY_OP_CUSTOM(enu, name) enu,
-    #include "unary_op_list.def"
-    #undef UNARY_OP
-    #undef UNARY_OP_CUSTOM
-    UOP_COUNT
-} tensor_unary_op_t;
-
-/** @brief Comparaison élément par élément. */
-typedef enum tensor_comp {
-    #define COMPARE_OP(enu, name, op) enu,
-    #include "compare_list.def"
-    #undef COMPARE_OP
-    CMP_COUNT,
-} tensor_comp_t;
+typedef enum op_kind {
+    OPK_CMP,
+    OPK_UNARY,
+    OPK_BINARY,
+    OPK_COUNT
+} op_kind_t;
 
 /** @brief Réduction le long d'un axe. */
 typedef enum tensor_reduce {
@@ -74,7 +73,9 @@ typedef enum tensor_reduce {
     REDUCE_MAX,
     REDUCE_MIN,
     REDUCE_ARGMAX,
-    REDUCE_ARGMIN
+    REDUCE_ARGMIN,
+    REDUCE_PROD,
+    REDUCE_COUNT
 } tensor_reduce_t;
 
 /** @brief Calculs fournis par l'appelant pour une opération binaire. */

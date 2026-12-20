@@ -409,7 +409,7 @@ Test(tensor_get, random_views)
 
     for (int round = 0; round < 500; round++) {
         random_view(t, &seed, capacity);
-        cr_assert(tensor_is_valid(t), "round %d", round);
+        cr_assert(tensor_is_valid("test", t), "round %d", round);
         check_all_elements(t);
         check_all_bounds(t);
     }
@@ -622,10 +622,10 @@ Test(tensor_get, error_messages)
     clear_error();
     cr_assert_not(tensor_get(t, zeros, 2, NULL));
     cr_assert_str_eq(last_error(), "tensor_get: out is NULL");
-    check_message(NULL, zeros, 2, "tensor_is_valid: tensor is NULL");
+    check_message(NULL, zeros, 2, "tensor_get: tensor is NULL");
     check_message(empty, zeros, 1, "tensor_get: tensor is empty");
-    check_message(t, NULL, 2, "tensor_get: indices is NULL");
-    check_message(t, zeros, 1, "tensor_get: 1 indices given, tensor has 2 dims");
+    check_message(t, NULL, 2, "tensor_get: 2 indices given, tensor has 2 dims (or indices is NULL)");
+    check_message(t, zeros, 1, "tensor_get: 1 indices given, tensor has 2 dims (or indices is NULL)");
     check_message(t, (int64_t[]){0, 3}, 2,
         "tensor_get: index 3 out of range for dim 1 of size 3");
     check_message(t, (int64_t[]){-3, 0}, 2,
@@ -641,5 +641,26 @@ Test(tensor_get, success_sets_no_error)
     clear_error();
     check_get(t, (int64_t[]){-1}, 3);
     cr_assert_str_empty(last_error());
+    tensor_release(t);
+}
+
+/* -------------------------------------------------------- tensor_position */
+
+Test(tensor_position, negative_indices_and_errors)
+{
+    tensor_t *t = arange_1d(4);
+    size_t offset = 99;
+
+    cr_assert(tensor_position("test", t, (int64_t[]){-1}, 1, &offset));
+    cr_assert_eq(offset, 3 * dtype_size(t->dtype));
+    cr_assert(tensor_position("test", t, (int64_t[]){0}, 1, &offset));
+    cr_assert_eq(offset, 0);
+    offset = 99;
+    clear_error();
+    cr_assert_not(tensor_position("test", t, (int64_t[]){4}, 1, &offset));
+    cr_assert_eq(offset, 99, "offset must not change on error");
+    cr_assert_str_eq(last_error(), "test: index 4 out of range for dim 0 of size 4");
+    cr_assert_not(tensor_position("test", NULL, (int64_t[]){0}, 1, &offset));
+    cr_assert_str_eq(last_error(), "test: tensor is NULL");
     tensor_release(t);
 }

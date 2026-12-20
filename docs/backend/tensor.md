@@ -1,6 +1,6 @@
 ---
 title: Module tensor : forme, strides et offset en C
-description: Représentation d'un tenseur dans libbackend : shape, strides, offset, calcul de la position d'un élément et contrôles de débordement.
+description: Représentation d'un tenseur dans libtorch : shape, strides, offset, calcul de la position d'un élément et contrôles de débordement.
 ---
 # Module tensor
 
@@ -44,10 +44,25 @@ dimension, x, varie le plus vite : son stride vaut 1. Pour une forme
 
 ## Validité
 
-`tensor_is_valid` calcule le plus grand index accessible et vérifie qu'il tient
-dans le storage. Les multiplications et additions sont contrôlées contre le
-débordement. `tensor_get` appelle cette vérification à chaque lecture : c'est
-sûr, mais cela a un coût dans une boucle.
+`tensor_is_valid(caller, tensor)` (`is_valid.c`, `check_layout.c`) calcule le
+plus grand index accessible et vérifie qu'il tient dans le storage. Les
+multiplications et additions sont contrôlées contre le débordement. Un tenseur
+vide (une dimension à 0) est valide si son storage ne contient aucun octet ; il
+n'a alors pas d'index maximal et les contrôles de strides sont sautés. `caller`
+est le nom de la fonction appelante : il préfixe le message d'erreur.
+
+Les fonctions qui reçoivent un tenseur de l'extérieur l'appellent, mais pas les
+boucles internes : un tenseur validé une fois n'est pas revalidé à chaque
+élément.
+
+## Accès à un élément
+
+`tensor_position` (`position.c`) transforme des indices en position en octets :
+elle valide le tenseur, refuse un tenseur vide, vérifie le nombre d'indices,
+accepte les indices négatifs (comptés depuis la fin) puis appelle
+`tensor_byte_offset`. `tensor_get` et `tensor_set` ne font que valider leur
+pointeur de valeur, appeler `tensor_position` puis copier (`memcpy` pour `get`,
+`memmove` pour `set`, car la valeur peut se trouver dans le tenseur lui-même).
 
 ## Vues
 
@@ -81,7 +96,7 @@ un `offset`, puis appellent `tensor_view`, qui vérifie que tout tient dans le
 storage. Deux exceptions :
 
 - `tensor_reshape` d'un tenseur non contigu copie d'abord les éléments
-  (PyTorch sait parfois créer une vue dans ce cas, pas libbackend) ;
+  (PyTorch sait parfois créer une vue dans ce cas, pas libtorch) ;
 - un résultat vide a son propre storage, car `check_tensor_layout` refuse un
   tenseur vide posé sur un storage non vide.
 

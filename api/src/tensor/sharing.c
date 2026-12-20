@@ -12,10 +12,8 @@
  */
 int64_t tensor_storage_offset(const tensor_t *tensor)
 {
-    if (!tensor_is_valid(tensor)){
-        set_error("tensor_storage_offset: tensor is not valid");
+    if (!tensor_is_valid("tensor_storage_offset", tensor))
         return -1;
-    }
     return (int64_t)tensor->offset;
 }
 
@@ -30,10 +28,8 @@ int64_t tensor_storage_offset(const tensor_t *tensor)
  */
 bool tensor_is_view(const tensor_t *tensor)
 {
-    if (!tensor_is_valid(tensor)){
-        set_error("tensor_is_view: tensor is not valid");
+    if (!tensor_is_valid("tensor_is_view", tensor))
         return false;
-    }
     if (tensor->offset != 0 || !tensor_is_contiguous(tensor))
         return true;
     return tensor_numel(tensor) * dtype_size(tensor->dtype)
@@ -49,10 +45,8 @@ bool tensor_is_view(const tensor_t *tensor)
  */
 bool tensor_same_storage(const tensor_t *a, const tensor_t *b)
 {
-    if (!tensor_is_valid(a) || !tensor_is_valid(b)){
-        set_error("tensor_same_storage: a or b is not valid");
+    if (!tensor_is_valid("tensor_same_storage", a) || !tensor_is_valid("tensor_same_storage", b))
         return false;
-    }
     return a->storage == b->storage;
 }
 
@@ -73,10 +67,8 @@ bool tensor_aliases(const tensor_t *a, const tensor_t *b)
     size_t b_first;
     size_t b_last;
 
-    if (!tensor_is_valid(a) || !tensor_is_valid(b)){
-        set_error("tensor_aliases: a or b is not valid");
+    if (!tensor_is_valid("tensor_aliases", a) || !tensor_is_valid("tensor_aliases", b))
         return false;
-    }
     if (a->storage != b->storage || !tensor_numel(a) || !tensor_numel(b))
         return false;
     tensor_byte_range(a, &a_first, &a_last);

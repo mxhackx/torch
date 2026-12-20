@@ -1,6 +1,6 @@
 ---
-title: Module linalg de libbackend : conception de l'algèbre linéaire
-description: Conception du module linalg de libbackend en C : convention des matrices et du batch, construction de eye et diag, règles de découpage et état d'avancement.
+title: Module linalg de libtorch : conception de l'algèbre linéaire
+description: Conception du module linalg de libtorch en C : convention des matrices et du batch, construction de eye et diag, règles de découpage et état d'avancement.
 ---
 # Module linalg
 
@@ -26,18 +26,19 @@ fonctionne aussi pour une entrée non contiguë.
 `tensor_store_value`, qui choisit le bon type : un 1 en `float64` n'a pas les
 mêmes octets qu'un 1 en `int64`.
 
-**Diagonale principale seulement.** `linalg_diag` reçoit un paramètre `k` pour
-rester compatible avec une future diagonale décalée, mais il est ignoré.
+**Diagonale décalée.** `k` devient une ligne et une colonne de départ
+(`r0 = max(-k, 0)`, `c0 = max(k, 0)`), calculées en non signé pour que
+`INT64_MIN` ne déborde pas. L'élément `i` est lu en `(i + r0, i + c0)`.
 
-**Longueur d'une diagonale.** Pour une matrice y x x, c'est `min(y, x)`. Une
-matrice rectangulaire n'a donc pas de diagonale plus longue que son petit côté.
+**Longueur d'une diagonale.** Pour une matrice y x x, c'est `min(y - r0, x - c0)`, ou 0 si
+la diagonale sort de la matrice.
 
 ## Fichiers
 
 | Fichier | Contenu |
 | --- | --- |
 | `eye.c` | `linalg_eye` |
-| `diag.c` | `linalg_diag`, et deux petites fonctions de calcul (`my_min`, `my_max`) |
+| `diag.c` | `linalg_diag`, `linalg_diagonal`, deux petites fonctions de calcul (`my_min`, `my_max`) et des fonctions `static` pour `k` |
 | `gauss_jordan.c` | vide pour l'instant |
 | `include/proto.h` | prototypes de toutes les fonctions prévues, écrites ou non |
 | `include/struct.h` | structures du module, vide pour l'instant |
@@ -53,5 +54,5 @@ quel.
 
 ## Tests
 
-`test_linalg_eye.c` et `test_linalg_diag.c` couvrent les dtypes, les matrices
+`test_linalg_eye.c`, `test_linalg_diag.c`, `test_linalg_diagonal.c` et `test_linalg_diag_k.c` couvrent les dtypes, les matrices
 carrées et rectangulaires, le batch, une entrée non contiguë et les erreurs.

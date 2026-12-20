@@ -15,10 +15,8 @@ tensor_t *tensor_contiguous(const tensor_t *tensor)
 {
     tensor_t *out;
 
-    if (!tensor_is_valid(tensor)){
-        set_error("tensor_contiguous: tensor is not valid");
+    if (!tensor_is_valid("tensor_contiguous", tensor))
         return NULL;
-    }
     if (tensor_is_contiguous(tensor))
         return tensor_view(tensor, tensor->ndim, tensor->shape, tensor->ndim,
             tensor->strides, tensor->offset);
@@ -42,10 +40,8 @@ bool tensor_make_contiguous(tensor_t *tensor)
 {
     tensor_t *copy;
 
-    if (!tensor_is_valid(tensor)){
-        set_error("tensor_make_contiguous: tensor is not valid");
+    if (!tensor_is_valid("tensor_make_contiguous", tensor))
         return false;
-    }
     if (tensor_is_contiguous(tensor))
         return true;
     copy = tensor_contiguous(tensor);
@@ -90,23 +86,31 @@ tensor_t *tensor_cast(const tensor_t *tensor, dtype_t dtype)
     char *dst;
     int64_t i;
     double f;
+    dtype_kind_t kind;
+    bool src_kind;
 
-    if (!tensor_is_valid(tensor) || !dtype_is_valid(dtype)){
-        set_error("tensor_cast: invalid tensor or dtype %d", (int)dtype);
+    if (!tensor_is_valid("tensor_cast", tensor) || !dtype_is_valid("tensor_cast", dtype))
         return NULL;
-    }
     out = tensor_new(tensor->ndim, tensor->shape, tensor->ndim, dtype);
     if (!out)
         return NULL;
     data = storage_const_data(tensor->storage);
     dst = storage_data(out->storage);
+    kind = dtype_kind(dtype);
+    src_kind = dtype_is_float(tensor->dtype);
     for (size_t n = 0; n < tensor_numel(out); n++){
-        tensor_load_value(data + tensor_byte_offset(tensor, indices),
-            tensor->dtype, &i, &f);
-        if (dtype == DT_BOOL)
-            i = dtype_is_float(tensor->dtype) ? f != 0 : i != 0;
-        else if (dtype_is_float(tensor->dtype))
-            i = to_int(f);
+        const char *p = data + tensor_byte_offset(tensor, indices);
+
+        if (src_kind){
+            f = READ_AS(double, p, tensor->dtype);
+            if (kind == KIND_BOOL)
+                i = f != 0;                                  /* NaN donne vrai, comme NumPy */
+            else
+                i = to_int(f);
+        } else {
+            i = READ_AS(int64_t, p, tensor->dtype);          /* exact */
+            f = (double)i;
+        }
         tensor_store_value(dst + n * dtype_size(dtype), dtype, i, f);
         tensor_next_index(tensor, indices);
     }

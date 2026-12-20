@@ -15,7 +15,7 @@ bool tensor_is_contiguous(const tensor_t *tensor)
 {
     uint64_t expected_stride = 1;
 
-    if (!tensor_is_valid(tensor)){
+    if (!tensor_is_valid("tensor_is_contiguous", tensor)){
         set_error("tensor_is_contiguous: tensor is not valid");
         return false;
     }

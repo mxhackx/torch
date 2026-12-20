@@ -16,10 +16,8 @@ void tensor_swap(tensor_t *a, tensor_t *b)
 {
     tensor_t tmp;
 
-    if (!tensor_is_valid(a) || !tensor_is_valid(b)){
-        set_error("tensor_swap: a or b is not valid");
+    if (!tensor_is_valid("tensor_swap", a) || !tensor_is_valid("tensor_swap", b))
         return;
-    }
     tmp = *a;
     *a = *b;
     *b = tmp;

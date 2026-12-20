@@ -30,7 +30,7 @@ Test(tensor_view, shares_the_storage)
     cr_assert_not_null(v, "%s", last_error());
     cr_assert_eq(v->storage, t->storage);
     cr_assert_eq(storage_refcount(t->storage), 2);
-    cr_assert(tensor_is_valid(v));
+    cr_assert(tensor_is_valid("test", v));
     tensor_release(v);
     cr_assert_eq(storage_refcount(t->storage), 1);
     tensor_release(t);

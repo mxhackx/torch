@@ -4,7 +4,7 @@ Ce fichier décrit le rôle de Claude sur ce projet.
 
 ## Projet
 
-Bibliothèque de tenseurs en C (C11), construite en `libbackend.so` par `api/Makefile`.
+Bibliothèque de tenseurs en C (C11), construite en `libtorch.so` par `api/Makefile`.
 
 ```
 torch/
@@ -98,6 +98,8 @@ Après chaque changement du code, vérifier :
 ## Règles de travail
 
 - Les structures d'un module vont dans son `include/struct.h`.
+- Les macros-fonctions et les fonctions `static inline` du module tensor vont dans
+  `api/src/tensor/include/macros.h`, pas dans `main.h`.
 - **Headers : sans permission explicite**, ne créer aucun fichier `.h` ni dossier
   `include/`, et n'ajouter aucun `#include` dans un `.h`. Demander d'abord, même
   quand un découpage de fichiers semble l'exiger.

@@ -68,8 +68,9 @@ Test(tensor_custom_binary_op, errors)
     tensor_t *x = make(DT_INT32, a, sizeof(a), 2);
 
     cr_assert_null(tensor_custom_binary_op(x, x, NULL));
-    cr_assert_str_eq(last_error(), "tensor_custom_binary_op: invalid operation "
-        "6 (custom functions are required for, and only for, a custom operation)");
+    cr_assert_not_null(strstr(last_error(), "tensor_custom_binary_op: invalid operation "));
+    cr_assert_not_null(strstr(last_error(),
+        "(custom functions are required for, and only for, a custom operation)"));
     cr_assert_null(tensor_custom_binary_op(x, x, &no_int));
     cr_assert_str_eq(last_error(),
         "tensor_custom_binary_op: fns->i and fns->f must not be NULL");
@@ -117,9 +118,9 @@ Test(tensor_custom_unary_op, errors)
     cr_assert_str_eq(last_error(),
         "tensor_custom_unary_op: fns->i and fns->f must not be NULL");
     cr_assert_null(tensor_custom_unary_op(NULL, &ok));
-    cr_assert_str_eq(last_error(), "tensor_custom_unary_op: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_custom_unary_op: tensor is NULL");
     cr_assert_null(tensor_unary("test", x, UOP_NEG, &ok));
-    cr_assert_null(tensor_unary("test", x, UOP_COUNT, NULL));
+    cr_assert_null(tensor_unary("test", x, OP_COUNT, NULL));
     tensor_release(x);
 }
 

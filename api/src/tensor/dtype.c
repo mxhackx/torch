@@ -36,10 +36,8 @@ const dtype_t dt_promo[DT_COUNT][DT_COUNT] = {
  */
 size_t dtype_size(int d)
 {
-    if (!dtype_is_valid(d)) {
-        set_error("dtype_size: invalid dtype %d", d);
+    if (!dtype_is_valid("dtype_size", d))
         return 0;
-    }
     return dt_sizes[d];
 }
 
@@ -51,10 +49,8 @@ size_t dtype_size(int d)
  */
 const char *dtype_name(int d)
 {
-    if (!dtype_is_valid(d)) {
-        set_error("dtype_name: invalid dtype %d", d);
+    if (!dtype_is_valid("dtype_name", d))
         return NULL;
-    }
     return dt_names[d];
 }
 
@@ -67,68 +63,71 @@ const char *dtype_name(int d)
  */
 int dtype_promote(int a, int b)
 {
-    if (!dtype_is_valid(a) || !dtype_is_valid(b)) {
-        set_error("dtype_promote: invalid dtype (%d, %d)", a, b);
+    if (!dtype_is_valid("dtype_promote", a) || !dtype_is_valid("dtype_promote", b))
         return -1;
-    }
     return dt_promo[a][b];
 }
 
-/** @brief Lit *p avec son dtype d, puis convertit la valeur en type T. */
-#define READ_AS(T, p, d) \
-    ((d) == DT_INT32 ? (T)*(const int32_t *)(p) : \
-     (d) == DT_INT64 ? (T)*(const int64_t *)(p) : \
-     (d) == DT_FLOAT32 ? (T)*(const float *)(p) : \
-     (d) == DT_FLOAT64 ? (T)*(const double *)(p) : \
-     (T)*(const uint8_t *)(p))
-
-/** @brief -1, 0 ou 1 selon l'ordre de x et y. */
-#define ORDER(x, y) ((x) < (y) ? -1 : (x) == (y) ? 0 : 1)
-
 /**
- * @brief Compare deux éléments de dtypes éventuellement différents.
+ * @brief Applique une opération à deux éléments et écrit le résultat.
  *
- * Chaque élément est lu avec son propre dtype puis converti vers le dtype
- * promu (dtype_promote) avant la comparaison.
+ * Chaque élément est lu avec son propre dtype et converti vers le dtype promu ;
+ * le calcul se fait dans ce type (APPLY_OP), puis le résultat est écrit dans out.
  *
+ * @param caller Nom de la fonction appelante, pour le message d'erreur.
  * @param va Adresse du premier élément.
- * @param vb Adresse du second élément.
+ * @param vb Adresse du second élément, ou NULL pour une opération unaire.
  * @param da Dtype du premier élément.
  * @param db Dtype du second élément.
- * @return -1 si va < vb, 0 si égaux, 1 si va > vb, 2 si non comparables
- *         (pointeur NULL, dtype invalide ou NaN).
+ * @param promoted Dtype dans lequel se fait le calcul.
+ * @param op Opération (constante de tensor_op_t).
+ * @param out Adresse où écrire le résultat.
+ * @param out_dtype Dtype du résultat (bool pour une comparaison).
+ * @param op_type Genre de l'opération : comparaison, unaire ou binaire.
+ * @return 0 en cas de succès, -1 si le dtype promu est invalide.
  */
-int dtype_compare(const void *va, const void *vb, dtype_t da, dtype_t db)
+int apply_op(const char *caller, const void *va, const void *vb, dtype_t da, dtype_t db, dtype_t promoted, tensor_op_t op, void *out, dtype_t out_dtype, op_kind_t op_type)
 {
-    int dtype = dtype_promote(da, db);
-
-    if (dtype == -1)
-        return 2;
-    if (!va || !vb) {
-        set_error("dtype_compare: NULL element pointer");
-        return 2;
-    }
-    switch (dtype){
+    switch (promoted){
         case DT_BOOL:
-        case DT_UINT8:
-        case DT_INT32:
+        case DT_UINT8: {
+            uint8_t x = READ_AS(uint8_t, va, da);
+            uint8_t y = READ_AS(uint8_t, vb, db);
+            uint8_t r = APPLY_OP(uint8_t, op_type, op, x, y);
+            tensor_store_value(out, out_dtype, r, r);
+            return (0);
+        }
+        case DT_INT32: {
+            int32_t x = READ_AS(int32_t, va, da);
+            int32_t y = READ_AS(int32_t, vb, db);
+            int32_t r = APPLY_OP(int32_t, op_type, op, x, y);
+            tensor_store_value(out, out_dtype, r, r);
+            return (0);
+        }
         case DT_INT64: {
             int64_t x = READ_AS(int64_t, va, da);
             int64_t y = READ_AS(int64_t, vb, db);
-            return ORDER(x, y);
+            int64_t r = APPLY_OP(int64_t, op_type, op, x, y);
+            tensor_store_value(out, out_dtype, r, r);
+            return (0);
         }
         case DT_FLOAT32: {
             float x = READ_AS(float, va, da);
             float y = READ_AS(float, vb, db);
-            return x != x || y != y ? 2 : ORDER(x, y);
+            float r = APPLY_OP(float, op_type, op, x, y);
+            tensor_store_value(out, out_dtype, (int64_t)r, r);
+            return (0);
         }
         case DT_FLOAT64: {
             double x = READ_AS(double, va, da);
             double y = READ_AS(double, vb, db);
-            return x != x || y != y ? 2 : ORDER(x, y);
+            double r = APPLY_OP(double, op_type, op, x, y);
+            tensor_store_value(out, out_dtype, (int64_t)r, r);
+            return (0);
         }
         default:
-            return 2;
+            set_error("%s: invalid promoted dtype %d", caller, (int)promoted);
+            return (-1);
     }
 }
 
@@ -140,9 +139,7 @@ int dtype_compare(const void *va, const void *vb, dtype_t da, dtype_t db)
  * @return Non nul si la conversion est permise.
  */
 int dtype_can_cast(int from, int to){
-    if (!dtype_is_valid(from) || !dtype_is_valid(to)) {
-        set_error("dtype_can_cast: invalid dtype (%d, %d)", from, to);
-        return 0;
-    }
+    if (!dtype_is_valid("dtype_can_cast", from) || !dtype_is_valid("dtype_can_cast", to))
+        return (0);
     return dtype_promote(from, to) == to;
 }

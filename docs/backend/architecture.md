@@ -1,6 +1,6 @@
 ---
-title: Architecture de libbackend : modules et choix C
-description: Découpage de libbackend en modules error, storage et tensor, visibilité des symboles, organisation des headers et système de build.
+title: Architecture de libtorch : modules et choix C
+description: Découpage de libtorch en modules error, storage et tensor, visibilité des symboles, organisation des headers et système de build.
 ---
 # Architecture
 
@@ -40,6 +40,7 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `check_layout.c` | vérification du layout |
 | tensor | `is_valid.c` | validité d'un tenseur |
 | tensor | `shape_info.c` | nombre d'éléments, forme, vide |
+| tensor | `position.c` | indices vérifiés, position en octets |
 | tensor | `get.c` | lecture d'un élément |
 | tensor | `set.c` | écriture d'un élément |
 | tensor | `getters.c` | données, dimensions, strides, tailles |
@@ -72,7 +73,7 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `value.c` | lecture et écriture d'un élément selon son dtype |
 | tensor | `int_math.c` | division, modulo et puissance entiers sans comportement indéfini |
 | tensor | `clone.c` | copie indépendante, copie dans un tenseur existant |
-| tensor | `dtype.c` | tailles, noms, promotion, comparaison d'éléments |
+| tensor | `dtype.c` | tailles, noms, promotion, `apply_op` |
 | tensor | `dtype_kind.c` | familles de types |
 
 Les listes X-macro sont dans `api/src/tensor/include/` : `dtype_list.def`
@@ -88,13 +89,15 @@ marquées `API` sont exportées. Les fonctions `storage_*`, `dtype_*` et
 ## Headers
 
 Chaque module a son dossier `include/` avec `main.h`, `proto.h` et au besoin
-`struct.h`. Le Makefile place le dossier du module en premier dans le chemin de
+`struct.h`. Le module tensor a aussi `macros.h`, qui regroupe les macros-fonctions
+et les fonctions `static inline` des opérations élément par élément, pour ne pas
+alourdir `main.h`. Le Makefile place le dossier du module en premier dans le chemin de
 recherche. `api/include/` regroupe l'ensemble pour les tests et les
 utilisateurs.
 
 ## Build et tests
 
-- `make` : `libbackend.so`, optimisée (`-O2`).
+- `make` : `libtorch.so`, optimisée (`-O2`).
 - `make tests_run` : tests Criterion avec AddressSanitizer et UBSan.
 - `make coverage` : couverture avec gcovr.
 

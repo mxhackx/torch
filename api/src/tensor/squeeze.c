@@ -17,10 +17,8 @@ tensor_t *tensor_unsqueeze(const tensor_t *tensor, uint8_t dim)
     uint64_t strides[MAX_NDIM];
     uint8_t from = 0;
 
-    if (!tensor_is_valid(tensor)){
-        set_error("tensor_unsqueeze: tensor is not valid");
+    if (!tensor_is_valid("tensor_unsqueeze", tensor))
         return NULL;
-    }
     if (dim > tensor->ndim || tensor->ndim == MAX_NDIM){
         set_error("tensor_unsqueeze: cannot insert dim %u into %u dims (max %d)",
             dim, tensor->ndim, MAX_NDIM);
@@ -53,10 +51,8 @@ tensor_t *tensor_squeeze(const tensor_t *tensor)
     uint64_t strides[MAX_NDIM] = {0};
     uint8_t ndim = 0;
 
-    if (!tensor_is_valid(tensor)){
-        set_error("tensor_squeeze: tensor is not valid");
+    if (!tensor_is_valid("tensor_squeeze", tensor))
         return NULL;
-    }
     for (uint8_t i = 0; i < tensor->ndim; i++){
         if (tensor->shape[i] == 1)
             continue;

@@ -17,7 +17,7 @@ tensor_t *tensor_transpose(const tensor_t *tensor, uint8_t dim0, uint8_t dim1)
     uint64_t shape[MAX_NDIM];
     uint64_t strides[MAX_NDIM];
 
-    if (!tensor_is_valid(tensor)){
+    if (!tensor_is_valid("tensor_transpose", tensor)){
         set_error("tensor_transpose: tensor is not valid");
         return NULL;
     }
@@ -51,10 +51,8 @@ tensor_t *tensor_permute(const tensor_t *tensor, const uint8_t *dims)
     uint64_t strides[MAX_NDIM] = {0};
     bool used[MAX_NDIM] = {false};
 
-    if (!tensor_is_valid(tensor)){
-        set_error("tensor_permute: tensor is not valid");
+    if (!tensor_is_valid("tensor_permute", tensor))
         return NULL;
-    }
     if (tensor->ndim && !dims){
         set_error("tensor_permute: dims is NULL");
         return NULL;

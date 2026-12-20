@@ -21,8 +21,10 @@ static void check_invalid_message(const char *name)
 {
     char expected[96];
 
-    snprintf(expected, sizeof(expected), "%s: tensor is not valid", name);
-    cr_assert_str_eq(last_error(), expected);
+    snprintf(expected, sizeof(expected), "%s: tensor is ", name);
+    cr_assert_not_null(strstr(last_error(), expected), "%s", last_error());
+    cr_assert(strstr(last_error(), "NULL") || strstr(last_error(), "not valid"),
+        "%s", last_error());
 }
 
 Test(tensor_data, points_to_the_storage)

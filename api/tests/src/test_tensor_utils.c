@@ -78,7 +78,7 @@ Test(tensor_utils, swap_exchanges_contents)
     cr_assert_eq(b->dtype, DT_INT32);
     cr_assert_arr_eq(tensor_const_data(b), values, sizeof(values));
     tensor_swap(a, NULL);
-    cr_assert_str_eq(last_error(), "tensor_swap: a or b is not valid");
+    cr_assert_str_eq(last_error(), "tensor_swap: tensor is NULL");
     cr_assert_eq(a->dtype, DT_FLOAT32);
     tensor_release(b);
     tensor_release(a);
@@ -142,14 +142,14 @@ Test(tensor_utils, invalid_arguments)
     tensor_t *a = make();
 
     cr_assert_not(tensor_zero(NULL));
-    cr_assert_str_eq(last_error(), "tensor_zero: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_zero: tensor is NULL");
     cr_assert_eq(tensor_storage_offset(NULL), -1);
     cr_assert_not(tensor_is_view(NULL));
     cr_assert_not(tensor_same_storage(a, NULL));
     cr_assert_not(tensor_aliases(NULL, a));
-    cr_assert_str_eq(last_error(), "tensor_aliases: a or b is not valid");
+    cr_assert_str_eq(last_error(), "tensor_aliases: tensor is NULL");
     cr_assert_not(tensor_equal_exact(a, NULL));
     tensor_print(NULL);
-    cr_assert_str_eq(last_error(), "tensor_print: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_print: tensor is NULL");
     tensor_release(a);
 }

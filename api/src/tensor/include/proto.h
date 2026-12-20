@@ -5,7 +5,7 @@
 #ifndef TENSOR_PROTO_H
     #define TENSOR_PROTO_H
     #include "struct.h"
-int dtype_is_valid(int d);
+int dtype_is_valid(const char *caller, int d);
 int dtype_is_float(int d);
 int dtype_is_int(int d);
 int dtype_is_bool(int d);
@@ -15,10 +15,9 @@ const char *dtype_name(int d);
 void *free_and_return_null(void *data);
 int dtype_promote(int a, int b);
 int dtype_can_cast(int from, int to);
-int dtype_compare(const void *va, const void *vb, dtype_t da, dtype_t db);
-
+int dtype_kind(int d);
 bool check_tensor_layout(const tensor_t *tensor);
-
+int apply_op(const char *caller, const void *va, const void *vb, dtype_t da, dtype_t db, dtype_t promoted, tensor_op_t op, void *out, dtype_t out_dtype, op_kind_t op_type);
 size_t tensor_byte_offset(const tensor_t *tensor, const uint64_t *indices);
 void tensor_next_index(const tensor_t *tensor, uint64_t *indices);
 void tensor_byte_range(const tensor_t *tensor, size_t *first, size_t *last);
@@ -30,15 +29,16 @@ int64_t op_int_pow(int64_t base, int64_t exponent);
 tensor_t *tensor_elementwise(const char *caller, const tensor_t *a,
     const tensor_t *b, tensor_op_t op, const binary_fns_t *fns);
 tensor_t *tensor_unary(const char *caller, const tensor_t *tensor,
-    tensor_unary_op_t op, const unary_fns_t *fns);
+    tensor_op_t op, const unary_fns_t *fns);
 tensor_t *tensor_compare(const char *caller, const tensor_t *a,
-    const tensor_t *b, tensor_comp_t op);
+    const tensor_t *b, tensor_op_t op);
 tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
     bool keepdim, tensor_reduce_t op);
 
 bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape,
     size_t shape_len, dtype_t dtype);
-
+bool tensor_position(const char *caller, const tensor_t *t, const int64_t *indices,
+    size_t len, size_t *byte_offset);
 /* device_t : à adapter (ici supposé défini dans le module storage) */
 
 /*
@@ -69,7 +69,7 @@ API tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape, size_t shape_len, 
 API void tensor_release(tensor_t *tensor);
 
 /** @brief Vérifie que les invariants du Tensor sont respectés (n° 3) */
-API bool tensor_is_valid(const tensor_t *tensor);
+bool tensor_is_valid(const char *caller, const tensor_t *tensor);
 
 /** @brief Nombre total d'éléments (n° 4) */
 API size_t tensor_numel(const tensor_t *tensor);
@@ -167,7 +167,7 @@ API tensor_t *tensor_custom_binary_op(const tensor_t *a, const tensor_t *b,
  * tensor_exp et tensor_sqrt, toutes de la forme (tensor).
  * @{
  */
-    #define UNARY_OP(enu, name, op_i, op_f, out) \
+    #define UNARY_OP(enu, name, op_i, op_f) \
 API tensor_t *tensor_##name(const tensor_t *tensor);
     #include "unary_op_list.def"
     #undef UNARY_OP
@@ -262,9 +262,8 @@ API bool tensor_broadcast(const tensor_t *a, const tensor_t *b,
 API tensor_t *tensor_broadcast_to(const tensor_t *tensor, uint8_t ndim, const int64_t *shape);
 
 /** @brief Calcule la shape commune de deux shapes (false si incompatibles) (n° 45) */
-API bool tensor_broadcast_shape(uint8_t ndim_a, const int64_t *shape_a,
-                                uint8_t ndim_b, const int64_t *shape_b,
-                            uint8_t *out_ndim, int64_t *out_shape);
+API bool tensor_broadcast_shape(uint8_t ndim_a, const uint64_t *shape_a,
+    uint8_t ndim_b, const uint64_t *shape_b, uint8_t *out_ndim, uint64_t *out_shape);
 
 /** @brief Produit scalaire de deux vecteurs (n° 52) */
 API tensor_t *tensor_dot(const tensor_t *a, const tensor_t *b);

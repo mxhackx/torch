@@ -19,26 +19,24 @@
 bool tensor_allclose(const tensor_t *a, const tensor_t *b, double rtol, double atol)
 {
     uint64_t indices[MAX_NDIM] = {0};
-    int64_t i;
     double x;
     double y;
+    void *a_data;
+    void *b_data;
 
-    if (!tensor_is_valid(a) || !tensor_is_valid(b)){
-        set_error("tensor_allclose: a or b is not valid");
+    if (!tensor_is_valid("tensor_allclose", a) || !tensor_is_valid("tensor_allclose", b))
         return false;
-    }
     if (a->ndim != b->ndim || memcmp(a->shape, b->shape, a->ndim * sizeof(*a->shape))
         || !(rtol >= 0) || !(atol >= 0)){
         set_error("tensor_allclose: shape mismatch or negative tolerance");
         return false;
     }
+    a_data = storage_const_data(a->storage);
+    b_data = storage_const_data(b->storage);
     for (size_t n = 0; n < tensor_numel(a); n++){
-        tensor_load_value((const char *)storage_const_data(a->storage)
-            + tensor_byte_offset(a, indices), a->dtype, &i, &x);
-        tensor_load_value((const char *)storage_const_data(b->storage)
-            + tensor_byte_offset(b, indices), b->dtype, &i, &y);
-        if (x != y && !(isfinite(x) && isfinite(y)
-            && fabs(x - y) <= atol + rtol * fabs(y)))
+        x = READ_AS(double, a_data + tensor_byte_offset(a, indices), a->dtype);
+        y = READ_AS(double, b_data + tensor_byte_offset(b, indices), b->dtype);
+        if (x != y && !(isfinite(x) && isfinite(y) && fabs(x - y) <= atol + rtol * fabs(y)))
             return false;
         tensor_next_index(a, indices);
     }

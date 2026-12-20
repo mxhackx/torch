@@ -8,7 +8,7 @@ OBJ     := $(SRC:./%.c=build/lib/%.o)
 T_OBJ   := $(SRC:./%.c=build/test/%.o) $(T_SRC:./%.c=build/test/%.o)
 DEPS    := $(OBJ:.o=.d) $(T_OBJ:.o=.d)
 
-LIB     := libbackend.so
+LIB     := libtorch.so
 TESTS   := unit_tests
 
 .PHONY: all clean fclean tests_run coverage re

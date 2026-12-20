@@ -7,27 +7,33 @@
 /**
  * @brief Vérifie les invariants d'un tenseur.
  *
+ * @param caller Nom de la fonction appelante pour le message d'erreur, ou NULL.
  * @param tensor Tenseur.
  * @return true si le tenseur est cohérent.
  */
-bool tensor_is_valid(const tensor_t *tensor)
+bool tensor_is_valid(const char *caller, const tensor_t *tensor)
 {
     void *data;
     size_t nbytes;
 
     if (!tensor){
+        if (caller){
+            set_error("%s: tensor is NULL", caller);
+            return false;
+        }
         set_error("tensor_is_valid: tensor is NULL");
         return false;
     }
     if (tensor->ndim > MAX_NDIM){
-        set_error("tensor_is_valid: ndim %u is greater than %d",
-            tensor->ndim, MAX_NDIM);
+        if (caller){
+            set_error("%s: ndim %u is greater than %d", caller, tensor->ndim, MAX_NDIM);
+            return false;
+        }
+        set_error("tensor_is_valid: ndim %u is greater than %d", tensor->ndim, MAX_NDIM);
         return false;
     }
-    if (!dtype_is_valid(tensor->dtype)){
-        set_error("tensor_is_valid: invalid dtype %d", (int)tensor->dtype);
+    if (!dtype_is_valid(caller, tensor->dtype))
         return false;
-    }
     if (!tensor->storage || storage_refcount(tensor->storage) == 0){
         set_error("tensor_is_valid: storage is missing or released");
         return false;

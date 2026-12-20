@@ -27,7 +27,7 @@ static void expect(tensor_t *t, uint8_t ndim, const uint64_t *shape,
     tensor_t *wanted;
 
     cr_assert_not_null(t, "%s", last_error());
-    cr_assert(tensor_is_valid(t), "%s", last_error());
+    cr_assert(tensor_is_valid("test", t), "%s", last_error());
     wanted = tensor_from_data(data, tensor_numel(t) * sizeof(*data), ndim,
         shape, ndim, DT_INT32);
     cr_assert(tensor_equal_exact(t, wanted));
@@ -101,7 +101,7 @@ Test(tensor_shape_ops, empty_slices)
 
     cr_assert_not_null(a, "%s", last_error());
     cr_assert_not_null(b, "%s", last_error());
-    cr_assert(tensor_is_valid(a), "%s", last_error());
+    cr_assert(tensor_is_valid("test", a), "%s", last_error());
     cr_assert_eq(tensor_numel(a), 0);
     cr_assert_eq(tensor_numel(b), 0);
     tensor_release(b);

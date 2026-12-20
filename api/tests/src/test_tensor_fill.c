@@ -85,7 +85,7 @@ Test(tensor_offset, returns_the_view_offset)
     cr_assert_eq(tensor_offset(v), 2);
     clear_error();
     cr_assert_eq(tensor_offset(NULL), UINT64_MAX);
-    cr_assert_str_eq(last_error(), "tensor_offset: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_offset: tensor is NULL");
     tensor_release(v);
     tensor_release(t);
 }

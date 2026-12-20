@@ -1,6 +1,6 @@
 ---
-title: Démarrage rapide avec libbackend (tenseurs en C)
-description: Compiler libbackend, créer un tenseur en C, lire sa forme et ses éléments, et gérer les erreurs : un premier programme complet.
+title: Démarrage rapide avec libtorch (tenseurs en C)
+description: Compiler libtorch, créer un tenseur en C, lire sa forme et ses éléments, et gérer les erreurs : un premier programme complet.
 ---
 # Démarrage rapide
 
@@ -11,7 +11,7 @@ cd api
 make
 ```
 
-La commande produit `api/libbackend.so`.
+La commande produit `api/libtorch.so`.
 
 ## Premier programme
 
@@ -45,7 +45,7 @@ int main(void)
 Depuis la racine du projet, avec le programme dans `demo.c` :
 
 ```sh
-gcc -std=c11 demo.c -Iapi/include -Lapi -lbackend -o demo
+gcc -std=c11 demo.c -Iapi/include -Lapi -ltorch -o demo
 LD_LIBRARY_PATH=api ./demo
 ```
 

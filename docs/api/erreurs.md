@@ -1,6 +1,6 @@
 ---
-title: Gérer les erreurs de libbackend en C
-description: Utiliser last_error et clear_error, comprendre les valeurs de retour et la liste des messages d'erreur des fonctions de libbackend.
+title: Gérer les erreurs de libtorch en C
+description: Utiliser last_error et clear_error, comprendre les valeurs de retour et la liste des messages d'erreur des fonctions de libtorch.
 ---
 # Gestion des erreurs
 
@@ -34,19 +34,18 @@ if (!t)
 | `tensor_new: cannot allocate N bytes` | Mémoire insuffisante |
 | `tensor_get: out is NULL` | Pas de zone de sortie |
 | `tensor_get: tensor is empty` | Une dimension vaut 0 |
-| `tensor_get: N indices given, tensor has M dims` | Mauvais nombre d'indices |
+| `tensor_get: N indices given, tensor has M dims (or indices is NULL)` | Mauvais nombre d'indices, ou `indices` à `NULL` (même forme pour `tensor_set`) |
 | `tensor_get: index I out of range for dim D of size S` | Indice hors limites |
 | `tensor_set: value is NULL` | Pas de valeur à écrire |
 | `tensor_set: tensor is empty` | Une dimension vaut 0 |
-| `tensor_X: tensor is not valid` | Une propriété (`ndim`, `dtype`…) appelée sur un tenseur invalide |
-| `tensor_is_valid: tensor is NULL` | Pointeur `NULL`, y compris via `tensor_get` |
-| `tensor_is_valid: layout exceeds the storage (N bytes)` | Tenseur incohérent |
+| `tensor_X: tensor is NULL` | Pointeur `NULL` passé à une fonction qui prend un tenseur (`tensor_get`, `ndim`, `dtype`, `unary`…) |
+| `tensor_X: N dtype is invalid` | Dtype inconnu dans le tenseur ou en argument (`dtype_size`, `tensor_cast`…) |
+| `tensor_is_valid: layout exceeds the storage (N bytes)` | Tenseur incohérent (storage, strides ou taille) |
 | `tensor_add: a or b is not valid` | Un opérande est `NULL` ou invalide (même forme pour `sub`, `mul`, `div`, `mod`, `pow`) |
 | `tensor_add: shape mismatch (ndim 1 and 2, or different sizes)` | Les deux tenseurs n'ont pas la même shape |
 | `tensor_equal: a or b is not valid` | Comparaison avec un opérande invalide (même forme pour les cinq autres) |
 | `tensor_equal: shape mismatch (ndim 1 and 2, or different sizes)` | Comparaison de shapes différentes |
-| `tensor_zero: tensor is not valid` | Utilitaire appelé sur un tenseur invalide (aussi `storage_offset`, `is_view`, `print`) |
-| `tensor_swap: a or b is not valid` | Idem à deux tenseurs (aussi `same_storage`, `aliases`, `equal_exact`) |
+| `tensor_zero: tensor is NULL` | Utilitaire appelé sur un tenseur `NULL` (aussi `storage_offset`, `is_view`, `print`, `swap`, `aliases`) |
 | `tensor_reshape: shape incompatible with N elements` | La shape demandée ne contient pas le même nombre d'éléments |
 | `tensor_transpose: dims A and B, tensor has N dims` | Dimension inexistante |
 | `tensor_permute: invalid or repeated dim D at position P` | `dims` n'est pas une permutation |
@@ -63,6 +62,6 @@ if (!t)
 | `tensor_matmul: inner sizes differ (A and B)` | Tailles incompatibles (aussi `tensor_dot`) |
 | `tensor_dot: expects 1 dim, got A and B` | `dot` réservé aux vecteurs |
 | `tensor_div: integer division by zero` | Division ou modulo entier par zéro (`div`, `mod`) |
-| `tensor_neg: tensor is not valid` | Opérande unaire invalide (même forme pour `abs`, `log`, `exp`, `sqrt`) |
+| `tensor_neg: tensor is NULL` | Opérande unaire `NULL` (même forme pour `abs`, `log`, `exp`, `sqrt`) |
 | `tensor_custom_binary_op: fns->i and fns->f must not be NULL` | Fonction manquante dans `fns` (aussi pour `tensor_custom_unary_op`) |
 | `tensor_custom_binary_op: invalid operation N (...)` | `fns` à `NULL` pour une opération personnalisée |

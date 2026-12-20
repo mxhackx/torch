@@ -19,11 +19,10 @@ bool tensor_equal_exact(const tensor_t *a, const tensor_t *b)
     const char *a_data;
     const char *b_data;
     size_t numel;
+    uint8_t po;
 
-    if (!tensor_is_valid(a) || !tensor_is_valid(b)){
-        set_error("tensor_equal_exact: a or b is not valid");
+    if (!tensor_is_valid("tensor_equal_exact", a) || !tensor_is_valid("tensor_equal_exact", b))
         return false;
-    }
     if (a->dtype != b->dtype || a->ndim != b->ndim ||
         memcmp(a->shape, b->shape, a->ndim * sizeof(*a->shape)))
         return false;
@@ -31,8 +30,11 @@ bool tensor_equal_exact(const tensor_t *a, const tensor_t *b)
     a_data = storage_const_data(a->storage);
     b_data = storage_const_data(b->storage);
     for (size_t n = 0; n < numel; n++){
-        if (dtype_compare(a_data + tensor_byte_offset(a, indices),
-            b_data + tensor_byte_offset(b, indices), a->dtype, b->dtype) != 0)
+        const char *pa = a_data + tensor_byte_offset(a, indices);
+        const char *pb = b_data + tensor_byte_offset(b, indices);
+        if (apply_op("tensor_equal_exact", pa, pb, a->dtype, b->dtype, a->dtype, CMP_EQ, &po, DT_BOOL, OPK_CMP))
+            return false;
+        if (!po)
             return false;
         tensor_next_index(a, indices);
     }

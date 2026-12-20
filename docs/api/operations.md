@@ -1,6 +1,6 @@
 ---
-title: Opérations sur les tenseurs avec libbackend : calcul, dtypes et fonctions personnalisées
-description: Additionner, soustraire, multiplier, diviser, élever à une puissance, calculer log, exp et sqrt élément par élément en C avec libbackend, comprendre le dtype du résultat et définir ses propres opérations.
+title: Opérations sur les tenseurs avec libtorch : calcul, dtypes et fonctions personnalisées
+description: Additionner, soustraire, multiplier, diviser, élever à une puissance, calculer log, exp et sqrt élément par élément en C avec libtorch, comprendre le dtype du résultat et définir ses propres opérations.
 ---
 # Opérations sur les tenseurs
 
@@ -142,7 +142,7 @@ fonction appelée :
 | `tensor_mul: shape mismatch (ndim 1 and 2, or different sizes)` | Les shapes diffèrent |
 | `tensor_div: integer division by zero` | Diviseur entier nul |
 | `tensor_less: shape mismatch (ndim 1 and 1, or different sizes)` | Comparaison de shapes différentes |
-| `tensor_log: tensor is not valid` | Opérande unaire invalide |
+| `tensor_log: tensor is NULL` | Opérande unaire invalide |
 | `tensor_custom_binary_op: fns->i and fns->f must not be NULL` | Fonction manquante |
 | `tensor_new: cannot allocate N bytes` | Mémoire insuffisante pour le résultat |
 

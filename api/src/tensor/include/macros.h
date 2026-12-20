@@ -1,0 +1,187 @@
+/**
+ * @file
+ * @brief Macros-fonctions et fonctions inline des opérations élément par élément.
+ *
+ * Les six fonctions inline (binary, unary, cmp ; entier et flottant) calculent
+ * une opération à partir de sa constante ; PICK_OP_FUNC choisit la bonne selon
+ * le type de l'opérande et APPLY_OP selon le genre d'opération.
+ */
+#ifndef TENSOR_MACROS_H
+    #define TENSOR_MACROS_H
+
+    /**
+     * @brief Choisit la variante flottante ou entière d'un calcul selon le type de x.
+     *
+     * @param k Famille : binary, unary ou cmp.
+     * @param op Constante de tensor_op_t.
+     * @param x Premier opérande (son type décide : float et double donnent la variante flottante).
+     * @param y Second opérande (ignoré par les opérations unaires).
+     */
+    #define PICK_OP_FUNC(k, op, x, y) \
+        _Generic((x), float: k##_f, double: k##_f, default: k##_i)(op, x, y)
+
+    /**
+     * @brief Calcule une opération et convertit le résultat en T.
+     *
+     * @param T Type du résultat.
+     * @param kind Genre de l'opération (op_kind_t).
+     * @param op Constante de tensor_op_t.
+     * @param x Premier opérande.
+     * @param y Second opérande (ignoré par les opérations unaires).
+     */
+    #define APPLY_OP(T, kind, op, x, y) \
+        ((T)((kind) == OPK_BINARY ? PICK_OP_FUNC(binary, op, x, y) : \
+            (kind) == OPK_CMP ? PICK_OP_FUNC(cmp, op, x, y) : \
+            PICK_OP_FUNC(unary, op, x, x)))
+
+    /**
+     * @brief Lit *p avec son dtype d, puis convertit la valeur en type T.
+     *
+     * @param T Type voulu.
+     * @param p Adresse de l'élément, ou NULL (le résultat vaut alors 0).
+     * @param d Dtype de l'élément.
+     */
+    #define READ_AS(T, p, d) \
+        ((p) == NULL ? 0 : \
+         (d) == DT_INT32 ? (T)*(const int32_t *)(p) : \
+         (d) == DT_INT64 ? (T)*(const int64_t *)(p) : \
+         (d) == DT_FLOAT32 ? (T)*(const float *)(p) : \
+         (d) == DT_FLOAT64 ? (T)*(const double *)(p) : \
+         (T)*(const uint8_t *)(p))
+
+    /**
+     * @brief Donne le genre d'une opération (comparaison, unaire ou binaire).
+     *
+     * @param op Constante de tensor_op_t.
+     * @return OPK_CMP, OPK_UNARY ou OPK_BINARY.
+     */
+    static inline op_kind_t op_kind(tensor_op_t op)
+    {
+        return op < OP_UNARY_FIRST ? OPK_CMP : op < OP_BINARY_FIRST ? OPK_UNARY : OPK_BINARY;
+    }
+
+    /**
+     * @brief Calcule x op y sur des entiers.
+     *
+     * @param op Opération binaire.
+     * @param x Premier opérande.
+     * @param y Second opérande.
+     * @return Le résultat, ou 0 si op n'est pas une opération binaire.
+     */
+    static inline int64_t binary_i(tensor_op_t op, int64_t x, int64_t y)
+    {
+        switch (op){
+        #define BINARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_i; }
+        #include "binary_op_list.def"
+        #undef BINARY_OP
+        default:
+            return 0;
+        }
+    }
+
+    /**
+     * @brief Calcule x op y sur des flottants.
+     *
+     * @param op Opération binaire.
+     * @param x Premier opérande.
+     * @param y Second opérande.
+     * @return Le résultat, ou 0 si op n'est pas une opération binaire.
+     */
+    static inline double binary_f(tensor_op_t op, double x, double y)
+    {
+        switch (op){
+        #define BINARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_f; }
+        #include "binary_op_list.def"
+        #undef BINARY_OP
+        default:
+            return 0;
+        }
+    }
+
+    /**
+     * @brief Calcule op(x) sur des entiers.
+     *
+     * @param op Opération unaire.
+     * @param x Opérande.
+     * @param y Ignoré (garde la même signature que binary_i).
+     * @return Le résultat, ou 0 si op n'est pas une opération unaire.
+     */
+    static inline int64_t unary_i(tensor_op_t op, int64_t x, int64_t y)
+    {
+        (void)y;
+        switch (op){
+        #define UNARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_i; }
+        #include "unary_op_list.def"
+        #undef UNARY_OP
+        default:
+            return 0;
+        }
+    }
+
+    /**
+     * @brief Calcule op(x) sur des flottants.
+     *
+     * @param op Opération unaire.
+     * @param x Opérande.
+     * @param y Ignoré (garde la même signature que binary_f).
+     * @return Le résultat, ou 0 si op n'est pas une opération unaire.
+     */
+    static inline double unary_f(tensor_op_t op, double x, double y)
+    {
+        (void)y;
+        switch (op){
+        #define UNARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_f; }
+        #include "unary_op_list.def"
+        #undef UNARY_OP
+        default:
+            return 0;
+        }
+    }
+
+    /**
+     * @brief Compare deux entiers.
+     *
+     * @param op Comparaison (CMP_EQ, CMP_NE, CMP_GT, CMP_LT, CMP_GE, CMP_LE).
+     * @param x Premier opérande.
+     * @param y Second opérande.
+     * @return 1 si la comparaison est vraie, 0 sinon.
+     */
+    static inline int64_t cmp_i(tensor_op_t op, int64_t x, int64_t y)
+    {
+        int c = x < y ? -1 : x == y ? 0 : 1;
+
+        switch (op){
+        #define COMPARE_OP(enu, name, expr) case enu: { int x = c, y = 0; return expr; }
+        #include "compare_list.def"
+        #undef COMPARE_OP
+        default:
+            return 0;
+        }
+    }
+
+    /**
+     * @brief Compare deux flottants.
+     *
+     * @param op Comparaison (CMP_EQ, CMP_NE, CMP_GT, CMP_LT, CMP_GE, CMP_LE).
+     * @param x Premier opérande.
+     * @param y Second opérande.
+     * @return 1 si la comparaison est vraie, 0 sinon.
+     * @note Si un opérande est NaN, seule CMP_NE est vraie.
+     */
+    static inline double cmp_f(tensor_op_t op, double x, double y)
+    {
+        int c;
+
+        if (x != x || y != y)
+            return op == CMP_NE;
+        c = x < y ? -1 : x == y ? 0 : 1;
+        switch (op){
+        #define COMPARE_OP(enu, name, expr) case enu: { int x = c, y = 0; return expr; }
+        #include "compare_list.def"
+        #undef COMPARE_OP
+        default:
+            return 0;
+        }
+    }
+
+#endif

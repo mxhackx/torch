@@ -172,16 +172,16 @@ Test(tensor_set, bad_arguments)
     int32_t value = 1;
     tensor_t *t = new_i32(2, shape);
 
-    check_refused(t, zeros, 1, "tensor_set: 1 indices given, tensor has 2 dims");
-    check_refused(t, zeros, 3, "tensor_set: 3 indices given, tensor has 2 dims");
+    check_refused(t, zeros, 1, "tensor_set: 1 indices given, tensor has 2 dims (or indices is NULL)");
+    check_refused(t, zeros, 3, "tensor_set: 3 indices given, tensor has 2 dims (or indices is NULL)");
     check_refused(t, zeros, SIZE_MAX, NULL);
-    check_refused(t, NULL, 2, "tensor_set: indices is NULL");
+    check_refused(t, NULL, 2, "tensor_set: 2 indices given, tensor has 2 dims (or indices is NULL)");
     clear_error();
     cr_assert_not(tensor_set(t, zeros, 2, NULL));
     cr_assert_str_eq(last_error(), "tensor_set: value is NULL");
     clear_error();
     cr_assert_not(tensor_set(NULL, zeros, 2, &value));
-    cr_assert_str_eq(last_error(), "tensor_is_valid: tensor is NULL");
+    cr_assert_str_eq(last_error(), "tensor_set: tensor is NULL");
     tensor_release(t);
 }
 

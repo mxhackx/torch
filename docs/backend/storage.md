@@ -1,6 +1,6 @@
 ---
 title: Module storage : mémoire et compteur de références
-description: Conception du module storage de libbackend : structure opaque, comptage de références, redimensionnement, copies et cas limites.
+description: Conception du module storage de libtorch : structure opaque, comptage de références, redimensionnement, copies et cas limites.
 ---
 # Module storage
 

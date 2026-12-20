@@ -16,8 +16,8 @@
  * @return false si les shapes sont incompatibles ou les arguments invalides.
  * @note Les dimensions sont alignées à droite ; une taille 1 s'étend.
  */
-bool tensor_broadcast_shape(uint8_t ndim_a, const int64_t *shape_a,
-    uint8_t ndim_b, const int64_t *shape_b, uint8_t *out_ndim, int64_t *out_shape)
+bool tensor_broadcast_shape(uint8_t ndim_a, const uint64_t *shape_a,
+    uint8_t ndim_b, const uint64_t *shape_b, uint8_t *out_ndim, uint64_t *out_shape)
 {
     uint8_t ndim = ndim_a > ndim_b ? ndim_a : ndim_b;
 
@@ -57,7 +57,7 @@ static tensor_t *expand_as(const char *caller, const tensor_t *tensor,
     uint64_t strides[MAX_NDIM] = {0};
     bool empty = false;
 
-    if (!tensor_is_valid(tensor) || ndim > MAX_NDIM || (ndim && !wanted)
+    if (!tensor_is_valid(NULL, tensor) || ndim > MAX_NDIM || (ndim && !wanted)
         || ndim < tensor->ndim){
         set_error("%s: invalid tensor, ndim or shape", caller);
         return NULL;
@@ -127,7 +127,7 @@ bool tensor_broadcast(const tensor_t *a, const tensor_t *b,
     int64_t shape[MAX_NDIM];
     uint8_t ndim = 0;
 
-    if (!out_a || !out_b || !tensor_is_valid(a) || !tensor_is_valid(b)){
+    if (!out_a || !out_b || !tensor_is_valid("tensor_broadcast", a) || !tensor_is_valid("tensor_broadcast", b)){
         set_error("tensor_broadcast: invalid tensor or NULL output");
         return false;
     }

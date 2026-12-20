@@ -52,10 +52,8 @@ tensor_t *tensor_narrow(const tensor_t *tensor, uint8_t dim, int64_t start,
     int64_t size;
     int64_t first;
 
-    if (!tensor_is_valid(tensor)){
-        set_error("tensor_narrow: tensor is not valid");
+    if (!tensor_is_valid("tensor_narrow", tensor))
         return NULL;
-    }
     if (dim >= tensor->ndim){
         set_error("tensor_narrow: dim %u, tensor has %u dims", dim,
             tensor->ndim);
@@ -103,10 +101,8 @@ tensor_t *tensor_slice(const tensor_t *tensor, uint8_t dim, int64_t start,
     int64_t size;
     int64_t length = 0;
 
-    if (!tensor_is_valid(tensor)){
-        set_error("tensor_slice: tensor is not valid");
+    if (!tensor_is_valid("tensor_slice", tensor))
         return NULL;
-    }
     if (dim >= tensor->ndim || step < 1){
         set_error("tensor_slice: invalid dim %u (tensor has %u) or step %"
             PRId64 " (must be positive)", dim, tensor->ndim, step);

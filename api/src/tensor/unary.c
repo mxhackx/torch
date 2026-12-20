@@ -3,10 +3,7 @@
  * @brief Opération unaire élément par élément sur un tenseur.
  */
 #include "main.h"
-#include <math.h>
 
-/** @brief Le résultat garde le dtype de l'entrée. */
-#define OUT_SAME(d) (d)
 /** @brief Un entier ou un bool donne un float32, un flottant est conservé. */
 #define OUT_FLOAT(d) (dtype_is_float(d) ? (d) : DT_FLOAT32)
 
@@ -17,45 +14,13 @@
  * @param dtype Dtype de l'entrée.
  * @return Le dtype du résultat (celui de l'entrée pour une opération personnalisée).
  */
-static dtype_t unary_out_dtype(tensor_unary_op_t op, dtype_t dtype)
+static dtype_t unary_out_dtype(tensor_op_t op, dtype_t dtype)
 {
     switch (op){
-    #define UNARY_OP(enu, name, op_i, op_f, out) case enu: return OUT_##out(dtype);
-    #include "unary_op_list.def"
-    #undef UNARY_OP
+    case UOP_LOG: case UOP_EXP: case UOP_SQRT:
+        return OUT_FLOAT(dtype);
     default:
         return dtype;
-    }
-}
-
-/**
- * @brief Applique une opération unaire, en entier et en flottant.
- *
- * @param op Opération.
- * @param fns Calculs fournis par l'appelant, ou NULL pour une opération de la liste.
- * @param xi Opérande entier.
- * @param xf Opérande flottant.
- * @param oi Reçoit le résultat entier.
- * @param of Reçoit le résultat flottant.
- */
-static void apply_unary(tensor_unary_op_t op, const unary_fns_t *fns,
-    int64_t xi, double xf, int64_t *oi, double *of)
-{
-    if (fns){
-        *oi = fns->i(xi);
-        *of = fns->f(xf);
-        return;
-    }
-    switch (op){
-    #define UNARY_OP(enu, name, op_i, op_f, out)                  \
-    case enu:                                                     \
-        { int64_t x = xi; (void)x; *oi = op_i; }                  \
-        { double x = xf; (void)x; *of = op_f; }                   \
-        break;
-    #include "unary_op_list.def"
-    #undef UNARY_OP
-    default:
-        break;
     }
 }
 
@@ -69,13 +34,11 @@ static void apply_unary(tensor_unary_op_t op, const unary_fns_t *fns,
  * @return true si tout est valide, false sinon.
  */
 static bool check_unary_args(const char *caller, const tensor_t *tensor,
-    tensor_unary_op_t op, const unary_fns_t *fns)
+    tensor_op_t op, const unary_fns_t *fns)
 {
-    if (!tensor_is_valid(tensor)){
-        set_error("%s: tensor is not valid", caller);
+    if (!tensor_is_valid(caller, tensor))
         return false;
-    }
-    if ((int)op < 0 || op >= UOP_COUNT || (op == UOP_CUSTOM_UNARY) != (fns != NULL)){
+    if ((int)op < 0 || op_kind(op) != OPK_UNARY || (op == UOP_CUSTOM_UNARY) != (fns != NULL)){
         set_error("%s: invalid operation %d (custom functions are required "
             "for, and only for, a custom operation)", caller, (int)op);
         return false;
@@ -100,25 +63,32 @@ static bool check_unary_args(const char *caller, const tensor_t *tensor,
  * @note log(0) vaut -inf, log et sqrt d'un négatif valent NaN, comme PyTorch.
  */
 tensor_t *tensor_unary(const char *caller, const tensor_t *tensor,
-    tensor_unary_op_t op, const unary_fns_t *fns)
+    tensor_op_t op, const unary_fns_t *fns)
 {
     uint64_t indices[MAX_NDIM] = {0};
     tensor_t *out = NULL;
     const char *data = NULL;
-    int64_t i[2] = {0};
-    double f[2] = {0};
+    char *out_data;
+    dtype_t promoted;
 
     if (!check_unary_args(caller, tensor, op, fns))
         return NULL;
-    out = tensor_new(tensor->ndim, tensor->shape, tensor->ndim,
-        unary_out_dtype(op, tensor->dtype));
+    promoted = unary_out_dtype(op, tensor->dtype);
+    out = tensor_new(tensor->ndim, tensor->shape, tensor->ndim, promoted);
     if (!out || tensor_numel(out) == 0)
         return out;
     data = storage_const_data(tensor->storage);
+    out_data = storage_data(out->storage);
     for (uint64_t n = 0; n < tensor_numel(out); n++){
-        tensor_load_value(data + tensor_byte_offset(tensor, indices), tensor->dtype, &i[0], &f[0]);
-        apply_unary(op, fns, i[0], f[0], &i[1], &f[1]);
-        tensor_store_value((char *)storage_data(out->storage) + n * dtype_size(out->dtype), out->dtype, i[1], f[1]);
+        const char *pa = data + tensor_byte_offset(tensor, indices);
+        char *po = out_data + tensor_byte_offset(out, indices);
+
+        if (fns){
+            int64_t xi = READ_AS(int64_t, pa, tensor->dtype);
+            double xf = READ_AS(double, pa, tensor->dtype);
+            tensor_store_value(po, promoted, fns->i(xi), fns->f(xf));
+        } else
+            apply_op(caller, pa, NULL, tensor->dtype, tensor->dtype, promoted, op, po, promoted, OPK_UNARY);
         tensor_next_index(out, indices);
     }
     return out;

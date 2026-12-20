@@ -1,4 +1,4 @@
-# libbackend
+# libtorch
 
 Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 
@@ -21,7 +21,8 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 ### Algèbre linéaire
 
 - `linalg_eye` : matrice identité, carrée, rectangulaire ou en batch.
-- `linalg_diag` : vecteur vers matrice diagonale, ou matrice vers sa diagonale.
+- `linalg_diag` : vecteur vers matrice diagonale, ou matrice vers sa diagonale (avec décalage `k`).
+- `linalg_diagonal` : diagonale `k` de chaque matrice d'un batch.
 
 Les autres fonctions de `linalg` (produits, normes, inverse, décompositions)
 sont prévues mais pas encore écrites.
@@ -75,7 +76,7 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_numel` | Compter les éléments |
 | `tensor_is_empty` | Savoir si le tenseur est vide |
 | `tensor_is_valid` | Vérifier sa cohérence |
-| `linalg_eye`, `linalg_diag` | Matrice identité, vecteur vers matrice diagonale et inversement |
+| `linalg_eye`, `linalg_diag`, `linalg_diagonal` | Matrice identité, vecteur vers matrice diagonale et inversement |
 | `last_error`, `clear_error` | Lire et effacer le dernier message d'erreur |
 
 `include/main.h` déclare aussi des fonctions internes : seules celles du tableau
@@ -120,7 +121,7 @@ int main(void)
 ```
 
 ```sh
-gcc -std=c11 demo.c -Iapi/include -Lapi -lbackend -o demo
+gcc -std=c11 demo.c -Iapi/include -Lapi -ltorch -o demo
 LD_LIBRARY_PATH=api ./demo
 ```
 
@@ -140,7 +141,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Certains tests échouent actuellement à cause de problèmes connus.
+Les 306 tests passent.
 
 ## Problèmes connus
 

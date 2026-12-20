@@ -75,7 +75,7 @@ tensor_t *tensor_reshape(const tensor_t *tensor, uint8_t ndim,
     tensor_t *copy;
     tensor_t *result = NULL;
 
-    if (!tensor_is_valid(tensor)){
+    if (!tensor_is_valid("tensor_reshape", tensor)){
         set_error("tensor_reshape: tensor is not valid");
         return NULL;
     }

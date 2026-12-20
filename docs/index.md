@@ -1,10 +1,10 @@
 ---
-title: libbackend, une bibliothèque de tenseurs en C
-description: Documentation de libbackend, bibliothèque de tenseurs écrite en C11 : guide de l'API pour les développeurs et conception interne.
+title: libtorch, une bibliothèque de tenseurs en C
+description: Documentation de libtorch, bibliothèque de tenseurs écrite en C11 : guide de l'API pour les développeurs et conception interne.
 ---
-# libbackend : des tenseurs en C
+# libtorch : des tenseurs en C
 
-libbackend est une bibliothèque de tenseurs multidimensionnels écrite en C11.
+libtorch est une bibliothèque de tenseurs multidimensionnels écrite en C11.
 Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 
 ## Utiliser la bibliothèque

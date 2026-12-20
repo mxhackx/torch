@@ -12,6 +12,7 @@
     #include <stdbool.h>
     #include <string.h>
     #include <inttypes.h>
+    #include <math.h>
 /** @brief Exporte un symbole de la bibliothèque. */
     #define API __attribute__((visibility("default")))
 /** @brief Fait vérifier un format printf par le compilateur. */

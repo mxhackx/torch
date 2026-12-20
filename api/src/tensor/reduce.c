@@ -76,10 +76,8 @@ static dtype_t reduce_dtype(dtype_t dtype, tensor_reduce_t op)
 static bool check_reduce(const char *caller, const tensor_t *tensor, int *axis,
     tensor_reduce_t op)
 {
-    if (!tensor_is_valid(tensor)){
-        set_error("%s: tensor is not valid", caller);
+    if (!tensor_is_valid(caller, tensor))
         return false;
-    }
     if (*axis < -tensor->ndim || *axis >= tensor->ndim){
         set_error("%s: axis %d out of range for %u dims", caller, *axis, tensor->ndim);
         return false;

@@ -1,6 +1,6 @@
 ---
-title: Référence de l'API C de libbackend
-description: Signatures, paramètres et valeurs de retour des fonctions publiques de libbackend : tensor_new, tensor_get, tensor_numel et les erreurs.
+title: Référence de l'API C de libtorch
+description: Signatures, paramètres et valeurs de retour des fonctions publiques de libtorch : tensor_new, tensor_get, tensor_numel et les erreurs.
 ---
 # Référence de l'API
 
@@ -247,7 +247,7 @@ contigu.
 - `log(0)` vaut `-inf`, `log` et `sqrt` d'un nombre négatif valent `NaN`
   (comme PyTorch).
 
-Retourne `NULL`, avec un message `tensor_log: tensor is not valid`, si le
+Retourne `NULL`, avec un message `tensor_log: tensor is NULL`, si le
 tenseur est invalide.
 
 ## Opérations personnalisées
@@ -422,7 +422,7 @@ void tensor_print(const tensor_t *tensor);
 **Limites :** `tensor_is_view` ne reconnaît pas une vue qui couvre tout le
 storage dans l'ordre. `tensor_print` affiche tous les éléments, sans abréviation.
 
-Un argument invalide écrit un message du type `tensor_zero: tensor is not valid` ;
+Un argument invalide écrit un message du type `tensor_zero: tensor is NULL` ;
 les fonctions à deux résultats possibles retournent alors `false`.
 
 ## Propriétés d'un tenseur

@@ -14,9 +14,9 @@ static const int invalid[] = {-1, DT_COUNT, DT_COUNT + 10};
 Test(dtype, validity)
 {
     for (int d = 0; d < DT_COUNT; d++)
-        cr_assert(dtype_is_valid(d), "dtype %d", d);
+        cr_assert(dtype_is_valid("test", d), "dtype %d", d);
     for (size_t i = 0; i < 3; i++)
-        cr_assert_not(dtype_is_valid(invalid[i]));
+        cr_assert_not(dtype_is_valid("test", invalid[i]));
 }
 
 Test(dtype, kinds)
@@ -90,13 +90,25 @@ Test(dtype, error_messages)
 {
     clear_error();
     dtype_size(42);
-    cr_assert_str_eq(last_error(), "dtype_size: invalid dtype 42");
+    cr_assert_str_eq(last_error(), "dtype_size: 42 dtype is invalid");
     dtype_name(-1);
-    cr_assert_str_eq(last_error(), "dtype_name: invalid dtype -1");
+    cr_assert_str_eq(last_error(), "dtype_name: -1 dtype is invalid");
     dtype_promote(1, 42);
-    cr_assert_str_eq(last_error(), "dtype_promote: invalid dtype (1, 42)");
+    cr_assert_str_eq(last_error(), "dtype_promote: 42 dtype is invalid");
     dtype_can_cast(42, 1);
-    cr_assert_str_eq(last_error(), "dtype_can_cast: invalid dtype (42, 1)");
+    cr_assert_str_eq(last_error(), "dtype_can_cast: 42 dtype is invalid");
+}
+
+
+/* Compare two elements through apply_op; -1 if apply_op fails. */
+static int cmp(tensor_op_t op, const void *va, const void *vb, dtype_t da, dtype_t db)
+{
+    uint8_t out = 2;
+    int promoted = dtype_promote(da, db);
+
+    if (apply_op("test", va, vb, da, db, (dtype_t)promoted, op, &out, DT_BOOL, OPK_CMP) < 0)
+        return -1;
+    return out;
 }
 
 /* 1 has the same meaning in every dtype, so all 36 pairs must be equal. */
@@ -110,9 +122,10 @@ Test(dtype, compare_every_pair)
     const void *one[DT_COUNT] = {&u, &u, &i, &l, &f, &d};
 
     for (int a = 0; a < DT_COUNT; a++)
-        for (int b = 0; b < DT_COUNT; b++)
-            cr_assert_eq(dtype_compare(one[a], one[b], a, b), 0,
-                "compare(%d, %d)", a, b);
+        for (int b = 0; b < DT_COUNT; b++){
+            cr_assert_eq(cmp(CMP_EQ, one[a], one[b], a, b), 1, "equal(%d, %d)", a, b);
+            cr_assert_eq(cmp(CMP_LT, one[a], one[b], a, b), 0, "less(%d, %d)", a, b);
+        }
 }
 
 Test(dtype, compare_order_and_nan)
@@ -122,19 +135,51 @@ Test(dtype, compare_order_and_nan)
     const double d = -4.5;
     const double nan_value = NAN;
 
-    cr_assert_eq(dtype_compare(&u, &i, DT_UINT8, DT_INT32), 1);
-    cr_assert_eq(dtype_compare(&i, &d, DT_INT32, DT_FLOAT64), -1);
-    cr_assert_eq(dtype_compare(&nan_value, &d, DT_FLOAT64, DT_FLOAT64), 2);
-    cr_assert_eq(dtype_compare(&d, &nan_value, DT_FLOAT64, DT_FLOAT64), 2);
+    cr_assert_eq(cmp(CMP_GT, &u, &i, DT_UINT8, DT_INT32), 1);
+    cr_assert_eq(cmp(CMP_LT, &i, &d, DT_INT32, DT_FLOAT64), 1);
+    cr_assert_eq(cmp(CMP_EQ, &nan_value, &d, DT_FLOAT64, DT_FLOAT64), 0);
+    cr_assert_eq(cmp(CMP_LT, &d, &nan_value, DT_FLOAT64, DT_FLOAT64), 0);
+    cr_assert_eq(cmp(CMP_NE, &nan_value, &nan_value, DT_FLOAT64, DT_FLOAT64), 1);
 }
 
-Test(dtype, compare_errors)
+Test(dtype, compare_invalid_dtype)
 {
     const int32_t i = 1;
 
+    cr_assert_eq(apply_op("test", &i, &i, DT_INT32, DT_INT32, (dtype_t)DT_COUNT,
+        CMP_EQ, &(uint8_t){0}, DT_BOOL, OPK_CMP), -1);
+}
+
+Test(dtype, apply_op_binary_unary_and_mixed_dtypes)
+{
+    const int32_t a = 5;
+    const int32_t b = 3;
+    const float half = 0.5f;
+    const double four = 4.0;
+    int32_t out_i = 0;
+    double out_d = 0;
+
+    cr_assert_eq(apply_op("test", &a, &b, DT_INT32, DT_INT32, DT_INT32,
+        OP_SUB, &out_i, DT_INT32, OPK_BINARY), 0);
+    cr_assert_eq(out_i, 2);
+    cr_assert_eq(apply_op("test", &a, NULL, DT_INT32, DT_INT32, DT_INT32,
+        UOP_NEG, &out_i, DT_INT32, OPK_UNARY), 0);
+    cr_assert_eq(out_i, -5);
+    cr_assert_eq(apply_op("test", &a, &half, DT_INT32, DT_FLOAT32, DT_FLOAT64,
+        OP_ADD, &out_d, DT_FLOAT64, OPK_BINARY), 0);
+    cr_assert_float_eq(out_d, 5.5, 1e-12);
+    cr_assert_eq(apply_op("test", &four, NULL, DT_FLOAT64, DT_FLOAT64, DT_FLOAT64,
+        UOP_SQRT, &out_d, DT_FLOAT64, OPK_UNARY), 0);
+    cr_assert_float_eq(out_d, 2.0, 1e-12);
+}
+
+Test(dtype, apply_op_invalid_promoted_dtype_names_the_caller)
+{
+    const int32_t a = 1;
+    int32_t out = 0;
+
     clear_error();
-    cr_assert_eq(dtype_compare(NULL, &i, DT_INT32, DT_INT32), 2);
-    cr_assert_str_eq(last_error(), "dtype_compare: NULL element pointer");
-    cr_assert_eq(dtype_compare(&i, &i, DT_INT32, DT_COUNT), 2);
-    cr_assert_not_null(strstr(last_error(), "dtype_promote: invalid dtype"));
+    cr_assert_eq(apply_op("test", &a, &a, DT_INT32, DT_INT32, (dtype_t)DT_COUNT,
+        OP_ADD, &out, DT_INT32, OPK_BINARY), -1);
+    cr_assert_str_eq(last_error(), "test: invalid promoted dtype 6");
 }

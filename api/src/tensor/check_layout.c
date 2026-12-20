@@ -24,20 +24,24 @@ bool check_tensor_layout(const tensor_t *tensor)
 
     for (uint8_t i = 0; i < tensor->ndim; i++){
         dim = tensor->shape[i];
-
-        if (dim == 0){
+        if (dim == 0)
             empty = true;
-            continue;
+        if (empty){
+            if (nbytes != 0){
+                set_error("tensor_is_valid: empty tensor with %zu bytes", nbytes);
+                return false;
+            }
+            return true;
         }
         if (tensor->strides[i] == 0 || dim == 1)
             continue;
         if (tensor->strides[i] > 0){
-            if (tensor->strides[i] > UINT64_MAX / (dim - 1)){
+            if (tensor->strides[i] > INT64_MAX / (dim - 1)){
                 set_error("tensor_is_valid: layout overflows at dim %u", i);
                 return false;
             }
             displacement = (dim - 1) * tensor->strides[i];
-            if (max_index > UINT64_MAX - displacement){
+            if (max_index > INT64_MAX - displacement){
                 set_error("tensor_is_valid: layout overflows at dim %u", i);
                 return false;
             }
@@ -45,7 +49,7 @@ bool check_tensor_layout(const tensor_t *tensor)
         } else {
             uint64_t abs_stride = -(tensor->strides[i] + 1) + 1;
 
-            if (abs_stride > UINT64_MAX / (dim - 1)){
+            if (abs_stride > INT64_MAX / (dim - 1)){
                 set_error("tensor_is_valid: layout overflows at dim %u", i);
                 return false;
             }
@@ -58,13 +62,7 @@ bool check_tensor_layout(const tensor_t *tensor)
             min_index -= displacement;
         }
     }
-    if (empty){
-        if (nbytes != 0)
-            set_error("tensor_is_valid: empty tensor with %zu bytes",
-                nbytes);
-        return nbytes == 0;
-    }
-    if (itemsize == 0 || max_index == UINT64_MAX){
+    if (itemsize == 0 || max_index >= INT64_MAX){
         set_error("tensor_is_valid: last element index overflows");
         return false;
     }

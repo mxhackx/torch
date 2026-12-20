@@ -182,15 +182,15 @@ Test(tensor_unary, scalar_and_empty)
 Test(tensor_unary, errors_name_the_calling_function)
 {
     cr_assert_null(tensor_log(NULL));
-    cr_assert_str_eq(last_error(), "tensor_log: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_log: tensor is NULL");
     cr_assert_null(tensor_neg(NULL));
-    cr_assert_str_eq(last_error(), "tensor_neg: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_neg: tensor is NULL");
     cr_assert_null(tensor_abs(NULL));
-    cr_assert_str_eq(last_error(), "tensor_abs: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_abs: tensor is NULL");
     cr_assert_null(tensor_exp(NULL));
-    cr_assert_str_eq(last_error(), "tensor_exp: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_exp: tensor is NULL");
     cr_assert_null(tensor_sqrt(NULL));
-    cr_assert_str_eq(last_error(), "tensor_sqrt: tensor is not valid");
+    cr_assert_str_eq(last_error(), "tensor_sqrt: tensor is NULL");
 }
 
 Test(tensor_unary, operand_is_not_modified_and_result_is_independent)
@@ -252,7 +252,7 @@ Test(tensor_unary, invalid_operation_is_rejected)
     const double a[2] = {1.0, 2.0};
     tensor_t *x = make(DT_FLOAT64, a, sizeof(a), 2);
 
-    cr_assert_null(tensor_unary("test", x, (tensor_unary_op_t)-1, NULL));
+    cr_assert_null(tensor_unary("test", x, (tensor_op_t)-1, NULL));
     cr_assert_str_eq(last_error(), "test: invalid operation -1 (custom "
         "functions are required for, and only for, a custom operation)");
     cr_assert_null(tensor_unary("test", x, UOP_CUSTOM_UNARY, NULL));
