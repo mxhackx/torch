@@ -31,10 +31,15 @@ static void product(const tensor_t *a, const tensor_t *b, uint64_t row,
         size_t pb = b->offset + k * b->strides[0]
             + (b->ndim == 2 ? col * b->strides[1] : 0);
 
-        tensor_load_value((const char *)storage_const_data(a->storage)
-            + pa * dtype_size(a->dtype), a->dtype, &i, &x);
-        tensor_load_value((const char *)storage_const_data(b->storage)
-            + pb * dtype_size(b->dtype), b->dtype, &j, &y);
+        const char *ea = (const char *)storage_const_data(a->storage)
+            + pa * dtype_size(a->dtype);
+        const char *eb = (const char *)storage_const_data(b->storage)
+            + pb * dtype_size(b->dtype);
+
+        i = READ_INT(ea, a->dtype);
+        j = READ_INT(eb, b->dtype);
+        x = READ_AS(double, ea, a->dtype);
+        y = READ_AS(double, eb, b->dtype);
         sum_i += (uint64_t)i * (uint64_t)j;
         sum_f += x * y;
     }

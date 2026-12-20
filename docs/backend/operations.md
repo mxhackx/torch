@@ -69,6 +69,7 @@ l'opération : `int32_t`, `float`, etc., et non toujours en `int64_t` ou `double
 | Nom | Rôle |
 | --- | --- |
 | `READ_AS(T, p, d)` | lit `*p` selon le dtype `d` et convertit en `T` (0 si `p` est `NULL`) |
+| `READ_INT(p, d)` | comme `READ_AS(int64_t, …)`, mais 0 pour un flottant (évite la conversion indéfinie d'un `NaN`) |
 | `PICK_OP_FUNC(k, op, x, y)` | choisit, avec `_Generic`, la variante flottante ou entière selon le type de `x` |
 | `APPLY_OP(T, kind, op, x, y)` | choisit la famille (binaire, unaire, comparaison) et convertit le résultat en `T` |
 | `binary_i/f`, `unary_i/f`, `cmp_i/f` | les six calculs : un `switch` sur la constante, généré par les listes |

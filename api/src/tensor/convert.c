@@ -19,7 +19,7 @@ tensor_t *tensor_contiguous(const tensor_t *tensor)
         return NULL;
     if (tensor_is_contiguous(tensor))
         return tensor_view(tensor, tensor->ndim, tensor->shape, tensor->ndim,
-            tensor->strides, tensor->offset);
+            tensor->strides, 0);
     out = tensor_new(tensor->ndim, tensor->shape, tensor->ndim, tensor->dtype);
     if (out && !tensor_copy(out, tensor)){
         tensor_release(out);

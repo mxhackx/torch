@@ -54,7 +54,7 @@ static tensor_t *contiguous_view(const tensor_t *tensor, uint8_t ndim,
         strides[i] = stride;
         stride *= shape[i];
     }
-    return tensor_view(tensor, ndim, shape, ndim, strides, tensor->offset);
+    return tensor_view(tensor, ndim, shape, ndim, strides, 0);
 }
 
 /**

@@ -80,7 +80,7 @@ static tensor_t *expand_as(const char *caller, const tensor_t *tensor,
     }
     if (empty)
         return tensor_new(ndim, shape, ndim, tensor->dtype);
-    return tensor_view(tensor, ndim, shape, ndim, strides, tensor->offset);
+    return tensor_view(tensor, ndim, shape, ndim, strides, 0);
 }
 
 /**

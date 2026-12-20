@@ -21,7 +21,7 @@ static tensor_t *cut(const tensor_t *tensor, uint8_t dim, uint64_t start,
 {
     uint64_t shape[MAX_NDIM];
     uint64_t strides[MAX_NDIM];
-    size_t offset = tensor->offset;
+    size_t offset = 0;
 
     memcpy(shape, tensor->shape, sizeof(shape));
     memcpy(strides, tensor->strides, sizeof(strides));

@@ -27,7 +27,8 @@ static void reduce_line(const char *first, size_t step, uint64_t count,
     double f;
 
     for (uint64_t k = 0; k < count; k++){
-        tensor_load_value(first + k * step, tensor->dtype, &i, &f);
+        i = READ_INT(first + k * step, tensor->dtype);
+        f = READ_AS(double, first + k * step, tensor->dtype);
         if (!pick){
             best_i = (int64_t)((uint64_t)best_i + (uint64_t)i);
             best_f += f;

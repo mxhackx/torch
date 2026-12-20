@@ -66,10 +66,12 @@ pointeur de valeur, appeler `tensor_position` puis copier (`memcpy` pour `get`,
 
 ## Vues
 
-`tensor_view` (`view.c`) crée un tenseur qui partage le storage de la source :
-le compteur de références monte de 1, et `tensor_release` le rend. La vue doit
+`tensor_view` (`view.c`) crée un tenseur qui partage le storage de la source.
+Son `offset` est **relatif** à celui de la source : la vue commence à
+`source->offset + offset`, ce qui permet de créer une vue d'une vue. Le
+compteur de références monte de 1, et `tensor_release` le rend. La vue doit
 tenir dans le storage : l'étendue (dernier index accessible + 1), multipliée
-par la taille d'un élément puis ajoutée à l'offset, est comparée à la taille du
+par la taille d'un élément puis ajoutée à l'offset total, est comparée à la taille du
 storage, avec contrôle des débordements. `shape_args.c` partage la validation de
 `ndim`, `shape` et `dtype` avec `tensor_new`.
 

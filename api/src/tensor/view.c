@@ -51,10 +51,11 @@ static bool compute_view_extent(tensor_t *view, const uint64_t *shape,
  * @param shape Taille de chaque dimension, ordre (z, y, x).
  * @param shape_len Longueur de shape, égale à ndim.
  * @param strides Pas de chaque dimension, en éléments (NULL si ndim vaut 0).
- * @param offset Premier élément de la vue, en éléments.
+ * @param offset Premier élément de la vue, en éléments, compté depuis le premier
+ * élément de tensor (0 pour commencer au même endroit).
  * @return La vue, ou NULL en cas d'échec.
  * @note Le storage est partagé, pas copié : libérer la vue avec tensor_release.
- * @note La vue doit tenir dans le storage, à partir de offset.
+ * @note La vue doit tenir dans le storage, à partir de tensor->offset + offset.
  */
 tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
     const uint64_t *shape, size_t shape_len, const uint64_t *strides,
@@ -64,6 +65,7 @@ tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
     size_t itemsize;
     size_t nbytes;
     size_t offset_bytes;
+    size_t first;
 
     if (!tensor_is_valid("tensor_view", tensor) || !check_shape_args("tensor_view", ndim, shape,
         shape_len, tensor->dtype))
@@ -78,8 +80,9 @@ tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
         return NULL;
     }
     itemsize = dtype_size(tensor->dtype);
-    if (!compute_view_extent(view, shape, strides, ndim, &nbytes)
-        || __builtin_mul_overflow(offset, itemsize, &offset_bytes)
+    if (__builtin_add_overflow(offset, tensor->offset, &first)
+        || !compute_view_extent(view, shape, strides, ndim, &nbytes)
+        || __builtin_mul_overflow(first, itemsize, &offset_bytes)
         || __builtin_mul_overflow(nbytes, itemsize, &nbytes)
         || __builtin_add_overflow(nbytes, offset_bytes, &nbytes)){
         set_error("tensor_view: view size or offset overflows");
@@ -92,7 +95,7 @@ tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
     }
     view->ndim = ndim;
     view->dtype = tensor->dtype;
-    view->offset = offset;
+    view->offset = first;
     view->storage = tensor->storage;
     storage_retain(tensor->storage);
     return view;

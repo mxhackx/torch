@@ -1,34 +1,8 @@
 /**
  * @file
- * @brief Lecture et écriture d'un élément selon son dtype.
+ * @brief Écriture d'un élément selon son dtype.
  */
 #include "main.h"
-
-/**
- * @brief Lit un élément sous forme d'entier et de flottant.
- *
- * @param p Adresse de l'élément.
- * @param dtype Type de l'élément.
- * @param i Reçoit la valeur entière (0 pour un flottant).
- * @param f Reçoit la valeur flottante (la valeur convertie pour un entier).
- */
-void tensor_load_value(const void *p, dtype_t dtype, int64_t *i, double *f)
-{
-    *i = 0;
-    if (dtype == DT_FLOAT32)
-        *f = *(const float *)p;
-    else if (dtype == DT_FLOAT64)
-        *f = *(const double *)p;
-    else {
-        if (dtype == DT_INT32)
-            *i = *(const int32_t *)p;
-        else if (dtype == DT_INT64)
-            *i = *(const int64_t *)p;
-        else
-            *i = *(const uint8_t *)p;
-        *f = (double)*i;
-    }
-}
 
 /**
  * @brief Écrit un résultat au format d'un dtype.

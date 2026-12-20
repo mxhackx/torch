@@ -2,12 +2,13 @@
 ** EPITECH PROJECT, 2026
 ** tensor_backend
 ** File description:
-** tensor_load_value, tensor_store_value, tensor_next_index and op_int_* tests
+** READ_AS, tensor_store_value, tensor_next_index and op_int_* tests
 */
 #include "main.h"
 #include <criterion/criterion.h>
+#include <math.h>
 
-Test(tensor_load_value, reads_every_dtype)
+Test(read_as, reads_every_dtype)
 {
     const uint8_t b = 1;
     const uint8_t u = 200;
@@ -15,26 +16,26 @@ Test(tensor_load_value, reads_every_dtype)
     const int64_t i64 = INT64_MIN;
     const float f32 = 1.5f;
     const double f64 = -2.25;
-    int64_t i = 99;
-    double f = 99;
+    const double nan_value = NAN;
 
-    tensor_load_value(&b, DT_BOOL, &i, &f);
-    cr_assert_eq(i, 1);
-    cr_assert_eq(f, 1.0);
-    tensor_load_value(&u, DT_UINT8, &i, &f);
-    cr_assert_eq(i, 200);
-    cr_assert_eq(f, 200.0);
-    tensor_load_value(&i32, DT_INT32, &i, &f);
-    cr_assert_eq(i, -7);
-    cr_assert_eq(f, -7.0);
-    tensor_load_value(&i64, DT_INT64, &i, &f);
-    cr_assert_eq(i, INT64_MIN);
-    tensor_load_value(&f32, DT_FLOAT32, &i, &f);
-    cr_assert_eq(i, 0, "a float reads as integer 0");
-    cr_assert_eq(f, 1.5);
-    tensor_load_value(&f64, DT_FLOAT64, &i, &f);
-    cr_assert_eq(i, 0);
-    cr_assert_eq(f, -2.25);
+    cr_assert_eq(READ_INT(&b, DT_BOOL), 1);
+    cr_assert_eq(READ_AS(double, &b, DT_BOOL), 1.0);
+    cr_assert_eq(READ_INT(&u, DT_UINT8), 200);
+    cr_assert_eq(READ_AS(double, &u, DT_UINT8), 200.0);
+    cr_assert_eq(READ_INT(&i32, DT_INT32), -7);
+    cr_assert_eq(READ_AS(double, &i32, DT_INT32), -7.0);
+    cr_assert_eq(READ_INT(&i64, DT_INT64), INT64_MIN);
+    cr_assert_eq(READ_INT(&f32, DT_FLOAT32), 0, "a float reads as integer 0");
+    cr_assert_eq(READ_AS(double, &f32, DT_FLOAT32), 1.5);
+    cr_assert_eq(READ_INT(&f64, DT_FLOAT64), 0);
+    cr_assert_eq(READ_AS(double, &f64, DT_FLOAT64), -2.25);
+    cr_assert_eq(READ_INT(&nan_value, DT_FLOAT64), 0, "NaN never reaches an int cast");
+}
+
+Test(read_as, null_pointer_reads_zero)
+{
+    cr_assert_eq(READ_AS(int64_t, NULL, DT_INT32), 0);
+    cr_assert_eq(READ_AS(double, NULL, DT_FLOAT64), 0.0);
 }
 
 Test(tensor_store_value, writes_every_dtype)

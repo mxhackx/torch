@@ -15,7 +15,8 @@ static void print_value(const void *p, dtype_t dtype)
     int64_t i;
     double f;
 
-    tensor_load_value(p, dtype, &i, &f);
+    i = READ_INT(p, dtype);
+    f = READ_AS(double, p, dtype);
     if (dtype == DT_BOOL)
         printf("%s", i ? "true" : "false");
     else if (dtype_is_float(dtype))

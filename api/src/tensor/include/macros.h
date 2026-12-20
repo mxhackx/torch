@@ -50,6 +50,15 @@
          (T)*(const uint8_t *)(p))
 
     /**
+     * @brief Lit un élément en int64_t, ou 0 si son dtype est flottant.
+     *
+     * @param p Adresse de l'élément.
+     * @param d Dtype de l'élément.
+     * @note Évite la conversion d'un NaN ou d'un inf en entier, qui est indéfinie.
+     */
+    #define READ_INT(p, d) (dtype_is_float(d) ? 0 : READ_AS(int64_t, p, d))
+
+    /**
      * @brief Donne le genre d'une opération (comparaison, unaire ou binaire).
      *
      * @param op Constante de tensor_op_t.

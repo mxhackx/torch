@@ -21,7 +21,6 @@ int apply_op(const char *caller, const void *va, const void *vb, dtype_t da, dty
 size_t tensor_byte_offset(const tensor_t *tensor, const uint64_t *indices);
 void tensor_next_index(const tensor_t *tensor, uint64_t *indices);
 void tensor_byte_range(const tensor_t *tensor, size_t *first, size_t *last);
-void tensor_load_value(const void *p, dtype_t dtype, int64_t *i, double *f);
 void tensor_store_value(void *p, dtype_t dtype, int64_t i, double f);
 int64_t op_int_div(int64_t x, int64_t y);
 int64_t op_int_mod(int64_t x, int64_t y);

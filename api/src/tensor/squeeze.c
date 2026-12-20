@@ -35,7 +35,7 @@ tensor_t *tensor_unsqueeze(const tensor_t *tensor, uint8_t dim)
         strides[i] = tensor->strides[from++];
     }
     return tensor_view(tensor, tensor->ndim + 1, shape, tensor->ndim + 1,
-        strides, tensor->offset);
+        strides, 0);
 }
 
 /**
@@ -59,5 +59,5 @@ tensor_t *tensor_squeeze(const tensor_t *tensor)
         shape[ndim] = tensor->shape[i];
         strides[ndim++] = tensor->strides[i];
     }
-    return tensor_view(tensor, ndim, shape, ndim, strides, tensor->offset);
+    return tensor_view(tensor, ndim, shape, ndim, strides, 0);
 }

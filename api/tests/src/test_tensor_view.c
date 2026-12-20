@@ -122,3 +122,31 @@ Test(tensor_view, rejects_overflows)
     cr_assert_null(tensor_view(t, 1, shape, 1, strides, SIZE_MAX));
     tensor_release(t);
 }
+
+/* A view of a view must start where the first view starts (issue 14). */
+Test(tensor_view, view_of_a_view_keeps_the_offset)
+{
+    tensor_t *t = new_i32(1, 6);
+    tensor_t *a = tensor_narrow(t, 1, 2, 4);
+    tensor_t *b = NULL;
+    tensor_t *r = NULL;
+    const int32_t *data = NULL;
+
+    cr_assert_not_null(a, "%s", last_error());
+    cr_assert_eq(a->offset, 2);
+    b = tensor_narrow(a, 1, 1, 2);
+    cr_assert_not_null(b, "%s", last_error());
+    cr_assert_eq(b->offset, 3, "second narrow: offset %zu", b->offset);
+    r = tensor_reshape(a, 1, (int64_t[]){4});
+    cr_assert_not_null(r, "%s", last_error());
+    data = tensor_const_data(r);
+    for (int32_t i = 0; i < 4; i++)
+        cr_assert_eq(data[i], 2 + i, "reshape of a view, element %d", i);
+    data = tensor_const_data(b);
+    cr_assert_eq(data[0], 3);
+    cr_assert_eq(data[1], 4);
+    tensor_release(r);
+    tensor_release(b);
+    tensor_release(a);
+    tensor_release(t);
+}

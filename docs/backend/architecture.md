@@ -70,7 +70,7 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `reduce.c` | moteur des réductions |
 | tensor | `reductions.c`, `arg_reductions.c` | les six réductions |
 | tensor | `matmul.c` | `dot`, `matmul` |
-| tensor | `value.c` | lecture et écriture d'un élément selon son dtype |
+| tensor | `value.c` | écriture d'un élément selon son dtype |
 | tensor | `int_math.c` | division, modulo et puissance entiers sans comportement indéfini |
 | tensor | `clone.c` | copie indépendante, copie dans un tenseur existant |
 | tensor | `dtype.c` | tailles, noms, promotion, `apply_op` |

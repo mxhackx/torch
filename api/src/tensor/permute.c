@@ -33,7 +33,7 @@ tensor_t *tensor_transpose(const tensor_t *tensor, uint8_t dim0, uint8_t dim1)
     strides[dim0] = tensor->strides[dim1];
     strides[dim1] = tensor->strides[dim0];
     return tensor_view(tensor, tensor->ndim, shape, tensor->ndim, strides,
-        tensor->offset);
+        0);
 }
 
 /**
@@ -68,5 +68,5 @@ tensor_t *tensor_permute(const tensor_t *tensor, const uint8_t *dims)
         strides[i] = tensor->strides[dims[i]];
     }
     return tensor_view(tensor, tensor->ndim, shape, tensor->ndim, strides,
-        tensor->offset);
+        0);
 }
