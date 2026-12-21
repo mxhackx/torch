@@ -53,6 +53,8 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_fill` | Remplir tous les éléments avec une valeur |
 | `tensor_clone` | Copie indépendante, même disposition que la source |
 | `tensor_add`, `tensor_sub`, `tensor_mul`, `tensor_div`, `tensor_mod`, `tensor_pow` | Opérations binaires élément par élément, dtype promu |
+| `tensor_add_scalar`, `tensor_sub_scalar`, `tensor_mul_scalar`, `tensor_div_scalar`, `tensor_mod_scalar`, `tensor_pow_scalar` | Un tenseur et un nombre (valeur et dtype), dtype promu |
+| `tensor_add_broadcast`, `tensor_sub_broadcast`, `tensor_mul_broadcast`, `tensor_div_broadcast`, `tensor_mod_broadcast`, `tensor_pow_broadcast` | Opérations binaires avec diffusion : `(2, 3)` avec `(3)` |
 | `tensor_neg`, `tensor_abs`, `tensor_log`, `tensor_exp`, `tensor_sqrt` | Opérations unaires élément par élément |
 | `tensor_equal`, `tensor_not_equal`, `tensor_greater`, `tensor_less`, `tensor_greater_equal`, `tensor_less_equal` | Comparaisons élément par élément, résultat `bool` |
 | `tensor_custom_binary_op`, `tensor_custom_unary_op` | Opération élément par élément avec vos propres fonctions |
@@ -60,6 +62,7 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_unsqueeze`, `tensor_squeeze` | Ajouter ou retirer des dimensions de taille 1 |
 | `tensor_slice`, `tensor_narrow` | Extraire une partie d'une dimension |
 | `tensor_sum`, `tensor_mean`, `tensor_max`, `tensor_min`, `tensor_argmax`, `tensor_argmin` | Réductions le long d'un axe |
+| `stats_prod`, `stats_mean`, `stats_average` | Produit, moyenne et moyenne pondérée le long d'un axe |
 | `tensor_dot`, `tensor_matmul` | Produit scalaire, produit de matrices |
 | `tensor_expand`, `tensor_broadcast`, `tensor_broadcast_to`, `tensor_broadcast_shape` | Diffusion |
 | `tensor_contiguous`, `tensor_make_contiguous`, `tensor_cast`, `tensor_allclose` | Copie contiguë, conversion, égalité approchée |
