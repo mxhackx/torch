@@ -348,7 +348,11 @@ Les dimensions sont alignées à droite et une dimension de taille 1 s'étend.
 Les vues obtenues ne copient rien (stride 0) : écrire dans une dimension étendue
 modifie toutes ses répétitions. `out_shape` doit contenir `MAX_NDIM` cases.
 
-Les opérations (`tensor_add`, comparaisons…) **ne diffusent pas toutes seules** :
+Les opérations de base (`tensor_add`, comparaisons…) **ne diffusent pas toutes
+seules**. Pour les six opérations arithmétiques, les variantes
+`tensor_<op>_broadcast(a, b)` le font : `(2, 3)` avec `(3)`, `(n, 3)` avec
+`(n, 1)`. Un poids par ligne d'une matrice `(n, 3)` doit avoir la shape `(n, 1)`.
+Pour les autres, ou à la main :
 
 ```c
 tensor_t *x = NULL;
@@ -360,6 +364,22 @@ if (tensor_broadcast(a, b, &x, &y))
 tensor_release(x);
 tensor_release(y);
 ```
+
+## Opérations avec un nombre
+
+```c
+tensor_t *tensor_add_scalar(const tensor_t *tensor, const void *value, dtype_t dtype);
+
+int32_t two = 2;
+tensor_t *doubled = tensor_mul_scalar(t, &two, DT_INT32);   /* t int32 : reste int32 */
+```
+
+`tensor_add_scalar`, `tensor_sub_scalar`, `tensor_mul_scalar`,
+`tensor_div_scalar`, `tensor_mod_scalar` et `tensor_pow_scalar` calculent
+« tenseur op nombre » et rendent un nouveau tenseur. `value` pointe sur un
+nombre du dtype donné, comme pour `tensor_fill`. Le résultat prend le dtype
+promu : un `int32` avec un `int32` reste `int32`, avec un `float64` il devient
+`float64`. Une division ou un modulo entier par zéro est une erreur.
 
 ## Réductions
 

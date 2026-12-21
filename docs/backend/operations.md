@@ -122,6 +122,12 @@ combiner des shapes différentes (des poids de 2 dimensions avec un tenseur de
    sur les dimensions répétées) ;
 3. appelle `tensor_elementwise` sur ces vues, puis libère les vues.
 
+Les fonctions publiques `tensor_<op>_broadcast` (`operations_broadcast.c`) et
+`tensor_<op>_scalar` (`operations_scalar.c`) sont générées depuis
+`binary_op_list.def`, comme `tensor_<op>`. Les premières appellent cette
+fonction ; les secondes appellent `tensor_scalar` avec la valeur et le dtype de
+l'appelant. Les prototypes sont générés de la même façon, dans `proto.h`.
+
 Les dimensions sont alignées à droite : elles doivent être égales, ou l'une des
 deux vaut 1. Un poids par ligne d'une matrice `(n, 3)` doit donc avoir la shape
 `(n, 1)`, pas `(n)`. La fonction est interne (pas de `API`) : `stats` l'appelle

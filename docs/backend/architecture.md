@@ -68,6 +68,7 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `allclose.c` | égalité approchée |
 | tensor | `broadcast.c` | diffusion : shape commune et vues étendues |
 | tensor | `broadcast_op.c` | opération binaire avec diffusion |
+| tensor | `operations_scalar.c`, `operations_broadcast.c` | `tensor_<op>_scalar` et `tensor_<op>_broadcast`, générées |
 | tensor | `scalar.c`, `check_scalar.c` | opération entre un tenseur et un scalaire, et ses vérifications |
 | tensor | `reduce.c` | moteur des réductions |
 | tensor | `reductions.c`, `arg_reductions.c` | les six réductions |

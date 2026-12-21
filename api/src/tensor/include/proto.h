@@ -315,9 +315,19 @@ API tensor_t *tensor_clamp(const tensor_t *tensor, double min, double max);
 API tensor_t *tensor_where(const tensor_t *cond, const tensor_t *a,
                            const tensor_t *b);
 
-/* Avec un scalaire */
-API tensor_t *tensor_add_scalar(const tensor_t *tensor, double value);
-API tensor_t *tensor_mul_scalar(const tensor_t *tensor, double value);
+/**
+ * @name Opérations avec un scalaire et avec diffusion (n° 30-33, 58)
+ * Générées depuis binary_op_list.def : tensor_<nom>_scalar (tenseur, valeur,
+ * dtype) et tensor_<nom>_broadcast (a, b), pour add, sub, mul, div, mod et pow.
+ * @{
+ */
+    #define BINARY_OP(enu, name, op_i, op_f) \
+API tensor_t *tensor_##name##_scalar(const tensor_t *tensor, const void *value, \
+    dtype_t dtype); \
+API tensor_t *tensor_##name##_broadcast(const tensor_t *a, const tensor_t *b);
+    #include "binary_op_list.def"
+    #undef BINARY_OP
+/** @} */
 
 /* Aléatoire */
 API tensor_t *tensor_randn(uint8_t ndim, const uint64_t *shape,

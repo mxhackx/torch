@@ -18,6 +18,8 @@
 /* Réductions */
 /** @brief Produit x_1 · x_2 · … · x_n. */
 API tensor_t *stats_prod(const tensor_t *t, int axis, bool keepdim);
+/** @brief Moyenne arithmétique Σ x_i / n (flottants seulement). */
+API tensor_t *stats_mean(const tensor_t *t, int axis, bool keepdim);
 /** @brief Moyenne pondérée Σ w_i x_i / Σ w_i. */
 API tensor_t *stats_average(const tensor_t *t, const tensor_t *weights,
                             int axis, bool keepdim);

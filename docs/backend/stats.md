@@ -39,6 +39,7 @@ En cas d'erreur : `set_error` avec le nom de la fonction et la cause, puis
 | Fonction | Formule ou résultat |
 | --- | --- |
 | `stats_prod` | Produit x_1 · x_2 · … · x_n. |
+| `stats_mean` | Moyenne Σ x_i / n, flottants seulement. |
 | `stats_average` | Moyenne pondérée Σ w_i x_i / Σ w_i. |
 | `stats_median` | Valeur centrale après tri, ou moyenne des deux centrales. |
 | `stats_mode` | Valeur la plus fréquente, la plus petite si égalité. |
@@ -47,6 +48,20 @@ En cas d'erreur : `set_error` avec le nom de la fonction et la cause, puis
 | `stats_any` | Vrai si au moins un x_i ≠ 0. |
 | `stats_all` | Vrai si tous les x_i ≠ 0. |
 | `stats_logsumexp` | m + ln Σ exp(x_i − m), avec m = max (évite le débordement). |
+
+### Moyenne pondérée
+
+`stats_average` calcule `sum(t * w) / sum(w)` le long de l'axe, en quatre
+étapes (`reduce.c`) :
+
+1. `tensor_mul_broadcast(t, w)` : les poids peuvent avoir une shape plus
+   petite, alignée à droite (`(3)` pour `(n, 3)`) ; un poids par ligne doit
+   avoir la shape `(n, 1)` ;
+2. les poids sont diffusés vers la shape du produit (`tensor_broadcast_to`), pour
+   que leur somme se fasse sur les mêmes éléments ;
+3. les deux sommes sont réduites avec `tensor_reduce` ;
+4. un résultat entier est converti en `float64`, une somme de poids égale à 0
+   est une erreur (`weights sum to zero`), puis `tensor_div_broadcast` divise.
 
 ## Moyennes et moments
 

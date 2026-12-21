@@ -43,6 +43,10 @@ if (!t)
 | `tensor_is_valid: layout exceeds the storage (N bytes)` | Tenseur incohérent (storage, strides ou taille) |
 | `tensor_add: a or b is not valid` | Un opérande est `NULL` ou invalide (même forme pour `sub`, `mul`, `div`, `mod`, `pow`) |
 | `tensor_add: shape mismatch (ndim 1 and 2, or different sizes)` | Les deux tenseurs n'ont pas la même shape |
+| `tensor_add_scalar: value is NULL` | Pointeur de valeur `NULL` (même forme pour les autres) |
+| `tensor_div_scalar: integer division by zero` | Division ou modulo entier par un scalaire nul |
+| `tensor_add_broadcast: tensor is NULL` | Opérande `NULL` ou invalide d'une variante `_broadcast` (même forme pour les autres) |
+| `tensor_broadcast_shape: sizes 3 and 4 are incompatible` | Les shapes ne sont pas compatibles pour la diffusion |
 | `tensor_equal: a or b is not valid` | Comparaison avec un opérande invalide (même forme pour les cinq autres) |
 | `tensor_equal: shape mismatch (ndim 1 and 2, or different sizes)` | Comparaison de shapes différentes |
 | `tensor_zero: tensor is NULL` | Utilitaire appelé sur un tenseur `NULL` (aussi `storage_offset`, `is_view`, `print`, `swap`, `aliases`) |
