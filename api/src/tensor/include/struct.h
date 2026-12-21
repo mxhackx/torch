@@ -75,6 +75,8 @@ typedef enum tensor_reduce {
     REDUCE_ARGMAX,
     REDUCE_ARGMIN,
     REDUCE_PROD,
+    REDUCE_ANY,
+    REDUCE_ALL,
     REDUCE_COUNT
 } tensor_reduce_t;
 

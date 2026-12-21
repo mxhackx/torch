@@ -62,7 +62,7 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_unsqueeze`, `tensor_squeeze` | Ajouter ou retirer des dimensions de taille 1 |
 | `tensor_slice`, `tensor_narrow` | Extraire une partie d'une dimension |
 | `tensor_sum`, `tensor_mean`, `tensor_max`, `tensor_min`, `tensor_argmax`, `tensor_argmin` | Réductions le long d'un axe |
-| `stats_prod`, `stats_mean`, `stats_average` | Produit, moyenne et moyenne pondérée le long d'un axe |
+| `stats_prod`, `stats_mean`, `stats_average`, `stats_mode`, `stats_any`, `stats_all` | Produit, moyenne, moyenne pondérée, valeur la plus fréquente, au moins un / tous non nuls, le long d'un axe |
 | `tensor_dot`, `tensor_matmul` | Produit scalaire, produit de matrices |
 | `tensor_expand`, `tensor_broadcast`, `tensor_broadcast_to`, `tensor_broadcast_shape` | Diffusion |
 | `tensor_contiguous`, `tensor_make_contiguous`, `tensor_cast`, `tensor_allclose` | Copie contiguë, conversion, égalité approchée |
@@ -144,7 +144,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 336 tests passent.
+Les 342 tests passent.
 
 ## Problèmes connus
 

@@ -110,16 +110,20 @@ storage. Deux exceptions :
   chaque ligne, avec retenue et en sautant l'axe réduit, comme
   `tensor_next_index`. Il est
   piloté par `tensor_reduce_t`, un enum ordinaire, et délègue chaque ligne à
-  l'une de deux fonctions :
+  l'une de trois fonctions :
   - `fold_line` (somme, produit, moyenne) combine les éléments avec
     `apply_op` et une opération binaire (`OP_ADD`, `OP_MUL`) ;
   - `pick_line` (max, min, argmax, argmin) garde un élément, choisi avec
-    `apply_op` et une comparaison (`CMP_GT`, `CMP_LT`).
+    `apply_op` et une comparaison (`CMP_GT`, `CMP_LT`) ;
+  - `truth_line` (any, all) teste `!= 0` sur chaque élément et s'arrête dès que
+    le résultat est connu. Une ligne vide donne faux pour `any` et vrai pour
+    `all`, et le résultat est un `bool`.
 
   Le calcul se fait dans un accumulateur `int64` ou `float64`, puis le résultat
   est converti. Une somme ou un produit d'entiers donne un `int64`. Pour ajouter
   une réduction, il suffit de l'ajouter à `tensor_reduce_t` et de la ranger dans
-  l'une des deux familles.
+  l'une des trois familles. Le dtype du résultat (`reduce_dtype`) et les
+  contrôles (`check_reduce`) sont dans `reduce_check.c`.
 
   Sur un axe de taille 0, le résultat n'est pas toujours vide (`(0, 3)` réduit
   sur l'axe 0 donne 3 cases). La somme rend alors 0, le produit 1 et la moyenne

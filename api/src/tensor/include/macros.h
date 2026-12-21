@@ -58,6 +58,13 @@
      */
     #define READ_INT(p, d) (dtype_is_float(d) ? 0 : READ_AS(int64_t, p, d))
 
+    /** @brief Vrai pour les réductions qui gardent un élément de la ligne. */
+    #define IS_PICK(op) ((op) == REDUCE_MAX || (op) == REDUCE_MIN \
+        || (op) == REDUCE_ARGMAX || (op) == REDUCE_ARGMIN)
+
+    /** @brief Vrai pour les réductions qui testent les éléments (any, all). */
+    #define IS_TRUTH(op) ((op) == REDUCE_ANY || (op) == REDUCE_ALL)
+
     /**
      * @brief Donne le genre d'une opération (comparaison, unaire ou binaire).
      *

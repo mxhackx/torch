@@ -167,7 +167,7 @@ Test(tensor_reduce, prod_float_and_invalid_reduction)
     cr_assert_float_eq(*(const double *)tensor_const_data(p), -12.0, 1e-12);
     clear_error();
     cr_assert_null(tensor_reduce("test", t, 0, false, REDUCE_COUNT));
-    cr_assert_str_eq(last_error(), "test: invalid reduction 7");
+    cr_assert_str_eq(last_error(), "test: invalid reduction 9");
     tensor_release(p);
     tensor_release(t);
 }

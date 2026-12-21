@@ -37,6 +37,9 @@ tensor_t *tensor_unary(const char *caller, const tensor_t *tensor,
     tensor_op_t op, const unary_fns_t *fns);
 tensor_t *tensor_compare(const char *caller, const tensor_t *a,
     const tensor_t *b, tensor_op_t op);
+dtype_t reduce_dtype(dtype_t dtype, tensor_reduce_t op);
+bool check_reduce(const char *caller, const tensor_t *tensor, int *axis,
+    tensor_reduce_t op);
 tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
     bool keepdim, tensor_reduce_t op);
 int64_t to_int(double f);

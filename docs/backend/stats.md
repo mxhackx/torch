@@ -63,6 +63,20 @@ En cas d'erreur : `set_error` avec le nom de la fonction et la cause, puis
 4. un résultat entier est converti en `float64`, une somme de poids égale à 0
    est une erreur (`weights sum to zero`), puis `tensor_div_broadcast` divise.
 
+### Mode, any et all
+
+`stats_any` et `stats_all` passent par `tensor_reduce` (`REDUCE_ANY`,
+`REDUCE_ALL`) et rendent un `bool`. Un axe vide donne faux pour `any` et vrai
+pour `all`. Un `NaN` compte comme non nul.
+
+`stats_mode` (`mode.c`) ne passe pas par `tensor_reduce` : il faut trier. Il
+déplace l'axe en dernier avec `tensor_permute`, copie en contigu, puis pour
+chaque ligne trie une copie (en `int64` pour les entiers, en `double` pour les
+flottants) et cherche la plus longue série de valeurs égales. À égalité, la
+plus petite valeur gagne. Les `NaN` sont rangés à la fin et comptés comme égaux
+entre eux. Un axe de taille 0 est refusé par `check_reduce`
+(`stats_mode: axis A is empty`).
+
 ## Moyennes et moments
 
 `weights` reçoit les effectifs (`NULL` pour des données brutes). Pour des données en classes, `t` contient les centres des classes.

@@ -2,11 +2,12 @@
  * @file
  * @brief Moteur des réductions le long d'un axe.
  *
- * Deux familles de réductions :
+ * Trois familles de réductions :
  * - les réductions « fold » (somme, produit, moyenne) combinent tous les
  *   éléments d'une ligne avec une opération binaire (OP_ADD, OP_MUL) ;
  * - les réductions « pick » (max, min, argmax, argmin) gardent un élément
- *   de la ligne, choisi par une comparaison (CMP_GT, CMP_LT).
+ *   de la ligne, choisi par une comparaison (CMP_GT, CMP_LT) ;
+ * - les réductions « truth » (any, all) testent si les éléments sont non nuls.
  *
  * Le calcul se fait dans un accumulateur int64 (entiers et bool) ou float64
  * (flottants), puis le résultat est converti dans le dtype de sortie.
@@ -15,9 +16,6 @@
 
 /** @brief Dtype de l'accumulateur : float64 pour un flottant, int64 sinon. */
 #define ACC_DTYPE(d) (dtype_is_float(d) ? DT_FLOAT64 : DT_INT64)
-/** @brief Vrai pour les réductions qui gardent un élément de la ligne. */
-#define IS_PICK(op) ((op) == REDUCE_MAX || (op) == REDUCE_MIN \
-    || (op) == REDUCE_ARGMAX || (op) == REDUCE_ARGMIN)
 
 /**
  * @brief Combine tous les éléments d'une ligne : somme, produit ou moyenne.
@@ -95,56 +93,32 @@ static void pick_line(const char *first, size_t step, uint64_t count,
 }
 
 /**
- * @brief Choisit le dtype du résultat d'une réduction.
+ * @brief Teste les éléments d'une ligne : au moins un non nul, ou tous non nuls.
  *
- * @param dtype Type de l'entrée.
- * @param op Réduction.
- * @return int64 pour les positions, et pour les sommes et produits d'entiers ;
- * sinon le type d'entrée.
+ * @param first Premier élément de la ligne.
+ * @param step Écart en octets entre deux éléments.
+ * @param count Nombre d'éléments.
+ * @param tensor Tenseur source, pour le dtype.
+ * @param op REDUCE_ANY ou REDUCE_ALL.
+ * @param out Adresse du résultat.
+ * @param out_dtype Type du résultat.
+ * @note Une ligne vide donne faux (any) ou vrai (all). Un NaN compte comme non nul.
  */
-static dtype_t reduce_dtype(dtype_t dtype, tensor_reduce_t op)
+static void truth_line(const char *first, size_t step, uint64_t count,
+    const tensor_t *tensor, tensor_reduce_t op, char *out, dtype_t out_dtype)
 {
-    if (op == REDUCE_ARGMAX || op == REDUCE_ARGMIN)
-        return DT_INT64;
-    if ((op == REDUCE_SUM || op == REDUCE_PROD) && !dtype_is_float(dtype))
-        return DT_INT64;
-    return dtype;
-}
+    bool wanted = op == REDUCE_ANY;
+    bool result = !wanted;
 
-/**
- * @brief Vérifie les arguments et normalise l'axe.
- *
- * @param caller Nom de la fonction publique.
- * @param tensor Tenseur.
- * @param axis Axe, négatif depuis la fin ; reçoit l'axe positif.
- * @param op Réduction.
- * @return true si la réduction est possible.
- */
-static bool check_reduce(const char *caller, const tensor_t *tensor, int *axis,
-    tensor_reduce_t op)
-{
-    if (!tensor_is_valid(caller, tensor))
-        return false;
-    if ((int)op < 0 || op >= REDUCE_COUNT){
-        set_error("%s: invalid reduction %d", caller, (int)op);
-        return false;
+    for (uint64_t k = 0; k < count; k++){
+        bool nonzero = READ_AS(double, first + k * step, tensor->dtype) != 0;
+
+        if (nonzero == wanted){
+            result = wanted;
+            break;
+        }
     }
-    if (*axis < -tensor->ndim || *axis >= tensor->ndim){
-        set_error("%s: axis %d out of range for %u dims", caller, *axis, tensor->ndim);
-        return false;
-    }
-    if (*axis < 0)
-        *axis += tensor->ndim;
-    if (op == REDUCE_MEAN && !dtype_is_float(tensor->dtype)){
-        set_error("%s: dtype %s is not a float, use tensor_cast first", caller,
-            dtype_name(tensor->dtype));
-        return false;
-    }
-    if (IS_PICK(op) && !tensor->shape[*axis]){
-        set_error("%s: axis %d is empty", caller, *axis);
-        return false;
-    }
-    return true;
+    tensor_store_value(out, out_dtype, result, result);
 }
 
 /**
@@ -207,6 +181,8 @@ tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
 
         if (IS_PICK(op))
             pick_line(first, step, tensor->shape[axis], tensor, op, dst, out->dtype);
+        else if (IS_TRUTH(op))
+            truth_line(first, step, tensor->shape[axis], tensor, op, dst, out->dtype);
         else
             fold_line(first, step, tensor->shape[axis], tensor, op, dst, out->dtype);
     }

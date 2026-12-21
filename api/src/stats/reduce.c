@@ -136,3 +136,31 @@ tensor_t *stats_average(const tensor_t *tensor, const tensor_t *weights,
     tensor_release(den);
     return average;
 }
+
+/**
+ * @brief Vrai si au moins un élément de la ligne est non nul.
+ *
+ * @param tensor Tenseur source.
+ * @param axis Axe réduit, négatif depuis la fin.
+ * @param keepdim true pour garder l'axe avec une taille de 1.
+ * @return Un nouveau tenseur bool, ou NULL en cas d'échec.
+ * @note Un axe vide donne faux. Un NaN compte comme non nul.
+ */
+tensor_t *stats_any(const tensor_t *tensor, int axis, bool keepdim)
+{
+    return tensor_reduce("stats_any", tensor, axis, keepdim, REDUCE_ANY);
+}
+
+/**
+ * @brief Vrai si tous les éléments de la ligne sont non nuls.
+ *
+ * @param tensor Tenseur source.
+ * @param axis Axe réduit, négatif depuis la fin.
+ * @param keepdim true pour garder l'axe avec une taille de 1.
+ * @return Un nouveau tenseur bool, ou NULL en cas d'échec.
+ * @note Un axe vide donne vrai. Un NaN compte comme non nul.
+ */
+tensor_t *stats_all(const tensor_t *tensor, int axis, bool keepdim)
+{
+    return tensor_reduce("stats_all", tensor, axis, keepdim, REDUCE_ALL);
+}

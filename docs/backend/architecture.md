@@ -70,7 +70,7 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `broadcast_op.c` | opération binaire avec diffusion |
 | tensor | `operations_scalar.c`, `operations_broadcast.c` | `tensor_<op>_scalar` et `tensor_<op>_broadcast`, générées |
 | tensor | `scalar.c`, `check_scalar.c` | opération entre un tenseur et un scalaire, et ses vérifications |
-| tensor | `reduce.c` | moteur des réductions |
+| tensor | `reduce.c`, `reduce_check.c` | moteur des réductions, dtype du résultat et contrôles |
 | tensor | `reductions.c`, `arg_reductions.c` | les six réductions |
 | tensor | `matmul.c` | `dot`, `matmul` |
 | tensor | `value.c` | écriture d'un élément selon son dtype |
