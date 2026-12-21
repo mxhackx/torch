@@ -104,9 +104,27 @@ storage. Deux exceptions :
 
 ## Réductions, diffusion et produits
 
-- `tensor_reduce` (`reduce.c`) sert les six réductions : il parcourt les
-  éléments du résultat, puis la ligne réduite avec le stride de l'axe. Il est
-  piloté par `tensor_reduce_t`, un enum ordinaire.
+- `tensor_reduce` (`reduce.c`) sert toutes les réductions : il parcourt les
+  lignes à réduire, puis chaque ligne avec le stride de l'axe. Les indices de
+  la ligne courante sont gardés dans un tableau que `line_start` avance à
+  chaque ligne, avec retenue et en sautant l'axe réduit, comme
+  `tensor_next_index`. Il est
+  piloté par `tensor_reduce_t`, un enum ordinaire, et délègue chaque ligne à
+  l'une de deux fonctions :
+  - `fold_line` (somme, produit, moyenne) combine les éléments avec
+    `apply_op` et une opération binaire (`OP_ADD`, `OP_MUL`) ;
+  - `pick_line` (max, min, argmax, argmin) garde un élément, choisi avec
+    `apply_op` et une comparaison (`CMP_GT`, `CMP_LT`).
+
+  Le calcul se fait dans un accumulateur `int64` ou `float64`, puis le résultat
+  est converti. Une somme ou un produit d'entiers donne un `int64`. Pour ajouter
+  une réduction, il suffit de l'ajouter à `tensor_reduce_t` et de la ranger dans
+  l'une des deux familles.
+
+  Sur un axe de taille 0, le résultat n'est pas toujours vide (`(0, 3)` réduit
+  sur l'axe 0 donne 3 cases). La somme rend alors 0, le produit 1 et la moyenne
+  `NaN`, sans lire de donnée. Max, min, argmax et argmin n'ont aucune valeur à
+  rendre : `check_reduce` les refuse avec `axis A is empty`.
 - La diffusion ne crée que des vues, avec un stride nul sur les dimensions
   répétées.
 - `matmul` et `dot` partagent un moteur naïf à trois boucles, sans découpage par
@@ -114,12 +132,9 @@ storage. Deux exceptions :
 
 ## Limites actuelles
 
-- `tensor_new` accepte une dimension supérieure à `INT64_MAX` dans un tenseur
-  vide, que `tensor_is_valid` refuse ensuite.
 - `strides` est non signé : les strides négatifs sont impossibles, alors que
   `proto.h` prévoit `int64_t`.
 - `tensor_new` n'initialise pas les données.
 - `tensor_data` ignore l'offset du tenseur, alors que `tensor_const_data` le prend en compte (n° 15).
-- `offset` de `tensor_view` est compté depuis le début du storage (n° 14).
 - `tensor_to` (changement de device) n'est pas écrite.
 - Les opérations élément par élément ne diffusent pas d'elles-mêmes.
