@@ -127,10 +127,12 @@ bool tensor_broadcast(const tensor_t *a, const tensor_t *b,
     uint64_t shape[MAX_NDIM];
     uint8_t ndim = 0;
 
-    if (!out_a || !out_b || !tensor_is_valid("tensor_broadcast", a) || !tensor_is_valid("tensor_broadcast", b)){
-        set_error("tensor_broadcast: invalid tensor or NULL output");
+    if (!out_a || !out_b){
+        set_error("tensor_broadcast: output pointer is NULL");
         return false;
     }
+    if (!tensor_is_valid("tensor_broadcast", a) || !tensor_is_valid("tensor_broadcast", b))
+        return false;
     *out_a = NULL;
     *out_b = NULL;
     for (int i = 0; i < MAX_NDIM; i++){

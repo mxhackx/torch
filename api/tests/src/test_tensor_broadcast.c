@@ -88,7 +88,9 @@ Test(tensor_broadcast, errors)
     cr_assert_null(tensor_broadcast_to(t, 1, shorter));
     cr_assert_not_null(strstr(last_error(), "tensor_broadcast_to:"));
     cr_assert_not(tensor_broadcast(t, NULL, &x, &x));
+    cr_assert_str_eq(last_error(), "tensor_broadcast: tensor is NULL");
     cr_assert_not(tensor_broadcast(t, t, NULL, &x));
+    cr_assert_str_eq(last_error(), "tensor_broadcast: output pointer is NULL");
     tensor_release(t);
 }
 

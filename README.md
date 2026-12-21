@@ -141,7 +141,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 313 tests passent.
+Les 325 tests passent.
 
 ## Problèmes connus
 

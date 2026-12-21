@@ -55,7 +55,7 @@ bon nom de fonction.
    `unary_out_dtype` (unaire) ou `DT_BOOL` (comparaison) ;
 3. pour chaque élément, calculer la position avec `tensor_byte_offset` (strides
    et offset pris en compte) puis avancer avec `tensor_next_index` ;
-4. appeler `apply_op` (`dtype.c`) ;
+4. appeler `apply_op` (`apply.c`) ;
 5. pour une opération personnalisée, lire avec `READ_AS`, appeler `fns->i` et
    `fns->f`, puis écrire avec `tensor_store_value`.
 
@@ -109,6 +109,35 @@ Comme les listes sont incluses à plusieurs endroits, chaque `.def` commence par
 définir à vide la macro `*_CUSTOM` si l'inclusion ne la définit pas, et la
 retire à la fin : un fichier n'a besoin de définir que les macros qui
 l'intéressent.
+
+## Opérations avec diffusion
+
+`tensor_elementwise` exige deux shapes identiques et ne change pas. Pour
+combiner des shapes différentes (des poids de 2 dimensions avec un tenseur de
+4, un vecteur avec une matrice), `tensor_broadcast_elementwise`
+(`broadcast_op.c`) fait trois choses :
+
+1. valide les deux tenseurs, avec le nom de l'appelant dans le message ;
+2. demande à `tensor_broadcast` deux vues de même shape, sans copie (stride nul
+   sur les dimensions répétées) ;
+3. appelle `tensor_elementwise` sur ces vues, puis libère les vues.
+
+Les dimensions sont alignées à droite : elles doivent être égales, ou l'une des
+deux vaut 1. Un poids par ligne d'une matrice `(n, 3)` doit donc avoir la shape
+`(n, 1)`, pas `(n)`. La fonction est interne (pas de `API`) : `stats` l'appelle
+avec `OP_MUL`, `OP_SUB` ou `OP_DIV`.
+
+## Opérations avec un scalaire
+
+`tensor_scalar` (`scalar.c`) combine un tenseur et une seule valeur, lue avec
+son propre dtype. Le paramètre `rop` donne l'ordre : `false` calcule
+`tenseur op scalaire`, `true` calcule `scalaire op tenseur`, ce qui compte pour
+`-`, `/`, `%` et `**`. Le scalaire est lu une seule fois, sous la forme entière
+ou flottante qui correspond au dtype promu, puis `apply_scalar_op` (`apply.c`)
+calcule chaque élément. Une division ou un modulo entier par zéro est refusé,
+que le zéro soit le scalaire ou un élément du tenseur. Les vérifications sont
+dans `check_scalar_args` (`check_scalar.c`), pour que `tensor_scalar`, qui
+dépasse 60 lignes, reste seule dans son fichier.
 
 ## Comparaisons
 

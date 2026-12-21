@@ -67,13 +67,16 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `convert.c` | `contiguous`, `make_contiguous`, `cast` |
 | tensor | `allclose.c` | égalité approchée |
 | tensor | `broadcast.c` | diffusion : shape commune et vues étendues |
+| tensor | `broadcast_op.c` | opération binaire avec diffusion |
+| tensor | `scalar.c`, `check_scalar.c` | opération entre un tenseur et un scalaire, et ses vérifications |
 | tensor | `reduce.c` | moteur des réductions |
 | tensor | `reductions.c`, `arg_reductions.c` | les six réductions |
 | tensor | `matmul.c` | `dot`, `matmul` |
 | tensor | `value.c` | écriture d'un élément selon son dtype |
 | tensor | `int_math.c` | division, modulo et puissance entiers sans comportement indéfini |
 | tensor | `clone.c` | copie indépendante, copie dans un tenseur existant |
-| tensor | `dtype.c` | tailles, noms, promotion, `apply_op` |
+| tensor | `dtype.c` | tailles, noms, promotion |
+| tensor | `apply.c` | `apply_op`, `apply_scalar_op` : une opération sur deux éléments, dans le dtype promu |
 | tensor | `dtype_kind.c` | familles de types |
 
 Les listes X-macro sont dans `api/src/tensor/include/` : `dtype_list.def`

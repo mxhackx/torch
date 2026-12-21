@@ -27,6 +27,12 @@ int64_t op_int_mod(int64_t x, int64_t y);
 int64_t op_int_pow(int64_t base, int64_t exponent);
 tensor_t *tensor_elementwise(const char *caller, const tensor_t *a,
     const tensor_t *b, tensor_op_t op, const binary_fns_t *fns);
+bool check_scalar_args(const char *caller, const tensor_t *tensor,
+    const void *value, dtype_t value_dtype, tensor_op_t op, const binary_fns_t *fns);
+tensor_t *tensor_scalar(const char *caller, const tensor_t *a, const void *value,
+    dtype_t dtype_value, tensor_op_t op, const binary_fns_t *fns, bool rop);
+tensor_t *tensor_broadcast_elementwise(const char *caller, const tensor_t *a,
+    const tensor_t *b, tensor_op_t op, const binary_fns_t *fns);
 tensor_t *tensor_unary(const char *caller, const tensor_t *tensor,
     tensor_op_t op, const unary_fns_t *fns);
 tensor_t *tensor_compare(const char *caller, const tensor_t *a,
@@ -38,6 +44,8 @@ bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape,
     size_t shape_len, dtype_t dtype);
 bool tensor_position(const char *caller, const tensor_t *t, const int64_t *indices,
     size_t len, size_t *byte_offset);
+int apply_bit_scalar_op(const char *caller, const void *va, int64_t vi, double vf, dtype_t da, dtype_t promoted, tensor_op_t op, void *out, dtype_t out_dtype, op_kind_t op_type);
+int apply_scalar_op(const char *caller, int64_t vai, double vaf, int64_t vbi, double vbf, dtype_t promoted, tensor_op_t op, void *out, dtype_t out_dtype, op_kind_t op_type);
 /* device_t : à adapter (ici supposé défini dans le module storage) */
 
 /*
