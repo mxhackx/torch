@@ -14,7 +14,7 @@
  */
 static bool check_compare(const char *caller, const tensor_t *a, const tensor_t *b)
 {
-    if (!tensor_is_valid(caller, a) || !tensor_is_valid(caller, b)){
+    if (!tensor_usable(caller, a) || !tensor_usable(caller, b)){
         set_error("%s: a or b is not valid", caller);
         return false;
     }
@@ -47,7 +47,7 @@ tensor_t *tensor_compare(const char *caller, const tensor_t *a, const tensor_t *
 
     if (!check_compare(caller, a, b))
         return NULL;
-    tensor = tensor_new(a->ndim, a->shape, a->ndim, DT_BOOL);
+    tensor = tensor_new(a->ndim, a->shape, DT_BOOL);
     if (!tensor)
         return NULL;
     numel  = tensor_numel(tensor);

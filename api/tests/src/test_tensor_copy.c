@@ -10,7 +10,7 @@
 static tensor_t *iota(uint64_t rows, uint64_t cols, dtype_t dtype)
 {
     const uint64_t shape[2] = {rows, cols};
-    tensor_t *t = tensor_new(2, shape, 2, dtype);
+    tensor_t *t = tensor_new(2, shape, dtype);
     int32_t *data = storage_data(t->storage);
 
     cr_assert_not_null(t, "%s", last_error());
@@ -31,7 +31,7 @@ static int32_t at(const tensor_t *t, int64_t y, int64_t x)
 Test(tensor_copy, contiguous_to_contiguous)
 {
     tensor_t *src = iota(2, 3, DT_INT32);
-    tensor_t *dst = tensor_zeros(2, src->shape, 2, DT_INT32);
+    tensor_t *dst = tensor_zeros(2, src->shape, DT_INT32);
 
     cr_assert(tensor_copy(dst, src), "%s", last_error());
     for (int i = 0; i < 6; i++)
@@ -46,8 +46,8 @@ Test(tensor_copy, non_contiguous_source_into_contiguous)
     tensor_t *base = iota(2, 3, DT_INT32);
     const uint64_t shape[2] = {3, 2};
     const uint64_t strides[2] = {1, 3};
-    tensor_t *src = tensor_view(base, 2, shape, 2, strides, 0);
-    tensor_t *dst = tensor_zeros(2, shape, 2, DT_INT32);
+    tensor_t *src = tensor_view(base, 2, shape, strides, 0);
+    tensor_t *dst = tensor_zeros(2, shape, DT_INT32);
 
     cr_assert(tensor_copy(dst, src), "%s", last_error());
     cr_assert(tensor_is_contiguous(dst));
@@ -61,10 +61,10 @@ Test(tensor_copy, non_contiguous_source_into_contiguous)
 
 Test(tensor_copy, contiguous_source_into_a_view_only_touches_the_view)
 {
-    tensor_t *big = tensor_zeros(2, (uint64_t[2]){3, 4}, 2, DT_INT32);
+    tensor_t *big = tensor_zeros(2, (uint64_t[2]){3, 4}, DT_INT32);
     const uint64_t vshape[2] = {2, 2};
     const uint64_t vstrides[2] = {4, 1};
-    tensor_t *view = tensor_view(big, 2, vshape, 2, vstrides, 5);
+    tensor_t *view = tensor_view(big, 2, vshape, vstrides, 5);
     tensor_t *src = iota(2, 2, DT_INT32);
     const int32_t *data = storage_data(big->storage);
     int touched = 0;
@@ -86,8 +86,8 @@ Test(tensor_copy, disjoint_views_of_the_same_storage)
     tensor_t *base = iota(4, 2, DT_INT32);
     const uint64_t shape[2] = {2, 2};
     const uint64_t strides[2] = {2, 1};
-    tensor_t *top = tensor_view(base, 2, shape, 2, strides, 0);
-    tensor_t *bottom = tensor_view(base, 2, shape, 2, strides, 4);
+    tensor_t *top = tensor_view(base, 2, shape, strides, 0);
+    tensor_t *bottom = tensor_view(base, 2, shape, strides, 4);
 
     cr_assert(tensor_copy(bottom, top), "%s", last_error());
     cr_assert_eq(at(base, 2, 0), 0);
@@ -102,8 +102,8 @@ Test(tensor_copy, interleaved_views_are_refused_as_overlapping)
     tensor_t *base = iota(2, 4, DT_INT32);
     const uint64_t shape[2] = {2, 2};
     const uint64_t strides[2] = {4, 1};
-    tensor_t *left = tensor_view(base, 2, shape, 2, strides, 0);
-    tensor_t *right = tensor_view(base, 2, shape, 2, strides, 2);
+    tensor_t *left = tensor_view(base, 2, shape, strides, 0);
+    tensor_t *right = tensor_view(base, 2, shape, strides, 2);
 
     cr_assert_not(tensor_copy(right, left));
     cr_assert_str_eq(last_error(),
@@ -118,8 +118,8 @@ Test(tensor_copy, overlapping_views_are_refused)
     tensor_t *base = iota(2, 4, DT_INT32);
     const uint64_t shape[2] = {2, 2};
     const uint64_t strides[2] = {4, 1};
-    tensor_t *a = tensor_view(base, 2, shape, 2, strides, 0);
-    tensor_t *b = tensor_view(base, 2, shape, 2, strides, 1);
+    tensor_t *a = tensor_view(base, 2, shape, strides, 0);
+    tensor_t *b = tensor_view(base, 2, shape, strides, 1);
 
     cr_assert_not(tensor_copy(b, a));
     cr_assert_str_eq(last_error(),
@@ -143,10 +143,10 @@ Test(tensor_copy, scalar_and_empty)
 {
     const double a = 4.5;
     const uint64_t empty[1] = {0};
-    tensor_t *s = tensor_full(0, NULL, 0, DT_FLOAT64, &a);
-    tensor_t *d = tensor_zeros(0, NULL, 0, DT_FLOAT64);
-    tensor_t *e1 = tensor_new(1, empty, 1, DT_INT32);
-    tensor_t *e2 = tensor_new(1, empty, 1, DT_INT32);
+    tensor_t *s = tensor_full(0, NULL, DT_FLOAT64, &a);
+    tensor_t *d = tensor_zeros(0, NULL, DT_FLOAT64);
+    tensor_t *e1 = tensor_new(1, empty, DT_INT32);
+    tensor_t *e2 = tensor_new(1, empty, DT_INT32);
     double out = 0;
 
     cr_assert(tensor_copy(d, s), "%s", last_error());
@@ -162,9 +162,9 @@ Test(tensor_copy, scalar_and_empty)
 Test(tensor_copy, errors)
 {
     tensor_t *a = iota(2, 3, DT_INT32);
-    tensor_t *f = tensor_zeros(2, a->shape, 2, DT_FLOAT32);
-    tensor_t *t = tensor_zeros(2, (uint64_t[2]){3, 2}, 2, DT_INT32);
-    tensor_t *l = tensor_zeros(1, (uint64_t[1]){6}, 1, DT_INT32);
+    tensor_t *f = tensor_zeros(2, a->shape, DT_FLOAT32);
+    tensor_t *t = tensor_zeros(2, (uint64_t[2]){3, 2}, DT_INT32);
+    tensor_t *l = tensor_zeros(1, (uint64_t[1]){6}, DT_INT32);
 
     cr_assert_not(tensor_copy(NULL, a));
     cr_assert_not(tensor_copy(a, NULL));

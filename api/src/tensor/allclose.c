@@ -24,7 +24,7 @@ bool tensor_allclose(const tensor_t *a, const tensor_t *b, double rtol, double a
     const void *a_data;
     const void *b_data;
 
-    if (!tensor_is_valid("tensor_allclose", a) || !tensor_is_valid("tensor_allclose", b))
+    if (!tensor_usable("tensor_allclose", a) || !tensor_usable("tensor_allclose", b))
         return false;
     if (a->ndim != b->ndim || memcmp(a->shape, b->shape, a->ndim * sizeof(*a->shape))
         || !(rtol >= 0) || !(atol >= 0)){

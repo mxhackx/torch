@@ -21,7 +21,7 @@ bool tensor_equal_exact(const tensor_t *a, const tensor_t *b)
     size_t numel;
     uint8_t po;
 
-    if (!tensor_is_valid("tensor_equal_exact", a) || !tensor_is_valid("tensor_equal_exact", b))
+    if (!tensor_usable("tensor_equal_exact", a) || !tensor_usable("tensor_equal_exact", b))
         return false;
     if (a->dtype != b->dtype || a->ndim != b->ndim ||
         memcmp(a->shape, b->shape, a->ndim * sizeof(*a->shape)))

@@ -43,8 +43,7 @@ bool check_reduce(const char *caller, const tensor_t *tensor, int *axis,
 tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
     bool keepdim, tensor_reduce_t op);
 int64_t to_int(double f);
-bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape,
-    size_t shape_len, dtype_t dtype);
+bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape, dtype_t dtype);
 bool tensor_position(const char *caller, const tensor_t *t, const int64_t *indices,
     size_t len, size_t *byte_offset);
 int apply_bit_scalar_op(const char *caller, const void *va, int64_t vi, double vf, dtype_t da, dtype_t promoted, tensor_op_t op, void *out, dtype_t out_dtype, op_kind_t op_type);
@@ -73,7 +72,7 @@ int apply_scalar_op(const char *caller, int64_t vai, double vaf, int64_t vbi, do
  * ============================================================ */
 
 /** @brief Crée un Tensor avec une shape et un dtype (n° 1) */
-API tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape, size_t shape_len, dtype_t dtype);
+API tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape, dtype_t dtype);
 
 /** @brief Détruit le Tensor et libère son Storage si nécessaire (n° 2) */
 API void tensor_release(tensor_t *tensor);
@@ -115,7 +114,7 @@ API dtype_t tensor_dtype(const tensor_t *tensor);
 API bool tensor_is_contiguous(const tensor_t *tensor);
 
 /** @brief Crée une vue partageant le Storage (n° 15) */
-API tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim, const uint64_t *shape, size_t shape_len, const uint64_t *strides, size_t offset);
+API tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim, const uint64_t *shape, const uint64_t *strides, size_t offset);
 
 /** @brief Fait une copie indépendante (n° 18) */
 API tensor_t *tensor_clone(const tensor_t *tensor);
@@ -125,22 +124,22 @@ API bool tensor_copy(tensor_t *dst, const tensor_t *src);
 
 /** @brief Crée un Tensor à partir de données existantes (copiées) (n° 20) */
 API tensor_t *tensor_from_data(const void *data, size_t data_nbytes, uint8_t ndim,
-    const uint64_t *shape, size_t shape_len, dtype_t dtype);
+    const uint64_t *shape, dtype_t dtype);
 
 /** @brief Crée un Tensor rempli de 0 (n° 21) */
-API tensor_t *tensor_zeros(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+API tensor_t *tensor_zeros(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype);
 
 /** @brief Crée un Tensor rempli de 1 (n° 22) */
-API tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+API tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype);
 
 /** @brief Crée un Tensor rempli avec une valeur (n° 23) */
-API tensor_t *tensor_full(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+API tensor_t *tensor_full(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype, const void *value);
 
 /** @brief Crée un Tensor sans initialiser les données (n° 24) */
-API tensor_t *tensor_empty(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+API tensor_t *tensor_empty(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype);
 
 /** @brief Position de départ des données en mémoire (n° 25) */
@@ -333,8 +332,7 @@ API tensor_t *tensor_##name##_broadcast(const tensor_t *a, const tensor_t *b);
 /** @} */
 
 /* Aléatoire */
-API tensor_t *tensor_randn(uint8_t ndim, const uint64_t *shape,
-                           size_t shape_len, dtype_t dtype, uint64_t seed);
+API tensor_t *tensor_randn(uint8_t ndim, const uint64_t *shape, dtype_t dtype, uint64_t seed);
 
 /* En place */
 API bool tensor_add_(tensor_t *dst, const tensor_t *src, double alpha);

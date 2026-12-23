@@ -62,7 +62,7 @@ void tensor_print(const tensor_t *tensor)
 {
     uint64_t indices[MAX_NDIM] = {0};
 
-    if (!tensor_is_valid("tensor_print", tensor))
+    if (!tensor_usable("tensor_print", tensor))
         return;
     printf("tensor(");
     if (tensor_numel(tensor) == 0)

@@ -14,7 +14,7 @@ static tensor_t *ints(void)
 {
     const int32_t v[3] = {1, 2, 3};
 
-    return tensor_from_data(v, sizeof(v), 1, shape3, 1, DT_INT32);
+    return tensor_from_data(v, sizeof(v), 1, shape3, DT_INT32);
 }
 
 static void expect_i32(tensor_t *t, const int32_t *data)
@@ -87,7 +87,7 @@ Test(tensor_scalar, integer_division_by_zero)
     const int32_t zero = 0;
     const int32_t one = 1;
     const double fzero = 0.0;
-    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape3, 1, DT_INT32);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape3, DT_INT32);
     tensor_t *out;
 
     cr_assert_null(tensor_scalar("test", t, &zero, DT_INT32, OP_DIV, NULL, false));
@@ -107,11 +107,11 @@ Test(tensor_scalar, transposed_view_and_empty_tensor)
     const uint64_t s0[1] = {0};
     const int32_t v[6] = {1, 2, 3, 4, 5, 6};
     const int32_t ten = 10;
-    tensor_t *a = tensor_from_data(v, sizeof(v), 2, s23, 2, DT_INT32);
+    tensor_t *a = tensor_from_data(v, sizeof(v), 2, s23, DT_INT32);
     tensor_t *t = tensor_transpose(a, 0, 1);
     tensor_t *out = tensor_scalar("test", t, &ten, DT_INT32, OP_ADD, NULL, false);
     const int32_t want[6] = {11, 14, 12, 15, 13, 16};
-    tensor_t *empty = tensor_empty(1, s0, 1, DT_INT32);
+    tensor_t *empty = tensor_empty(1, s0, DT_INT32);
 
     cr_assert_not_null(out, "%s", last_error());
     cr_assert_arr_eq(tensor_const_data(out), want, sizeof(want));

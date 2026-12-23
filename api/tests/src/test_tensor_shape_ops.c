@@ -13,7 +13,7 @@ static const int32_t values[6] = {0, 1, 2, 3, 4, 5};
 
 static tensor_t *make(void)
 {
-    tensor_t *t = tensor_from_data(values, sizeof(values), 2, shape23, 2,
+    tensor_t *t = tensor_from_data(values, sizeof(values), 2, shape23,
         DT_INT32);
 
     cr_assert_not_null(t, "%s", last_error());
@@ -29,7 +29,7 @@ static void expect(tensor_t *t, uint8_t ndim, const uint64_t *shape,
     cr_assert_not_null(t, "%s", last_error());
     cr_assert(tensor_is_valid("test", t), "%s", last_error());
     wanted = tensor_from_data(data, tensor_numel(t) * sizeof(*data), ndim,
-        shape, ndim, DT_INT32);
+        shape, DT_INT32);
     cr_assert(tensor_equal_exact(t, wanted));
     tensor_release(wanted);
     tensor_release(t);
@@ -69,7 +69,7 @@ Test(tensor_shape_ops, squeeze_to_scalar)
 {
     const uint64_t ones[2] = {1, 1};
     const int32_t seven = 7;
-    tensor_t *t = tensor_from_data(&seven, sizeof(seven), 2, ones, 2,
+    tensor_t *t = tensor_from_data(&seven, sizeof(seven), 2, ones,
         DT_INT32);
 
     cr_assert_not_null(t, "%s", last_error());

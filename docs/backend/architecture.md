@@ -67,6 +67,8 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `convert.c` | `contiguous`, `make_contiguous`, `cast` |
 | tensor | `allclose.c` | égalité approchée |
 | tensor | `broadcast.c` | diffusion : shape commune et vues étendues |
+| stats | `sort.c`, `sort_cmp.c`, `sort_rows.c` | `stats_sort`, `stats_argsort`, comparaisons et déplacement de l'axe |
+| stats | `mode.c`, `reduce.c` | `stats_mode` ; produit, moyennes, `any`, `all` |
 | tensor | `broadcast_op.c` | opération binaire avec diffusion |
 | tensor | `operations_scalar.c`, `operations_broadcast.c` | `tensor_<op>_scalar` et `tensor_<op>_broadcast`, générées |
 | tensor | `scalar.c`, `check_scalar.c` | opération entre un tenseur et un scalaire, et ses vérifications |
@@ -96,8 +98,14 @@ Chaque module a son dossier `include/` avec `main.h`, `proto.h` et au besoin
 `struct.h`. Le module tensor a aussi `macros.h`, qui regroupe les macros-fonctions
 et les fonctions `static inline` des opérations élément par élément, pour ne pas
 alourdir `main.h`. Le Makefile place le dossier du module en premier dans le chemin de
-recherche. `api/include/` regroupe l'ensemble pour les tests et les
-utilisateurs.
+recherche. `api/include/` regroupe l'ensemble pour les utilisateurs.
+
+**Public et interne.** `main.h` d'un module est son entrée *interne* : il
+inclut aussi la définition privée de `tensor_t` (`tensor/include/private.h`)
+et les macros. Les `proto.h` et `struct.h`, eux, n'incluent que les headers
+publics du tensor (`tensor/include/proto.h`), pour que `api/include/` n'expose
+jamais les champs. Les tests, qui vérifient aussi l'interne, sont compilés
+avec `-include src/tensor/include/main.h`.
 
 ## Build et tests
 

@@ -20,7 +20,7 @@ bool tensor_position(const char *caller, const tensor_t *t, const int64_t *indic
 {
     uint64_t pos[MAX_NDIM];
 
-    if (!tensor_is_valid(caller, t))
+    if (!tensor_usable(caller, t))
         return false;
     if (tensor_is_empty(t)){
         set_error("%s: tensor is empty", caller);

@@ -41,19 +41,18 @@ static bool compute_layout(tensor_t *tensor, const uint64_t *shape,
  * @param ndim Nombre de dimensions, de 0 à MAX_NDIM.
  * @param shape Taille de chaque dimension, dans l'ordre (z, y, x) : la plus
  * externe d'abord, x en dernier. NULL accepté si ndim vaut 0.
- * @param shape_len Longueur de shape, égale à ndim.
  * @param dtype Type des éléments.
  * @return Le tenseur, ou NULL en cas d'échec.
  * @note Les données ne sont pas initialisées. Libérer avec tensor_release.
  * @note Les éléments voisins en x sont contigus en mémoire (stride de 1).
  */
-tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype)
 {
     tensor_t *tensor = NULL;
     size_t nbytes;
 
-    if (!check_shape_args("tensor_new", ndim, shape, shape_len, dtype))
+    if (!check_shape_args("tensor_new", ndim, shape, dtype))
         return NULL;
     nbytes = dtype_size(dtype);
     tensor = calloc(1, sizeof(*tensor));
@@ -73,5 +72,6 @@ tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape, size_t shape_len,
         set_error("tensor_new: cannot allocate %zu bytes", nbytes);
         return free_and_return_null(tensor);
     }
+    tensor->valid = true;
     return tensor;
 }

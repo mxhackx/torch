@@ -30,7 +30,7 @@ tensor_t *tensor_broadcast_elementwise(const char *caller, const tensor_t *a,
     tensor_t *view_b = NULL;
     tensor_t *out;
 
-    if (!tensor_is_valid(caller, a) || !tensor_is_valid(caller, b))
+    if (!tensor_usable(caller, a) || !tensor_usable(caller, b))
         return NULL;
     if (!tensor_broadcast(a, b, &view_a, &view_b))
         return NULL;

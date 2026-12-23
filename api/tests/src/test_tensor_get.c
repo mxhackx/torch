@@ -15,7 +15,7 @@
 /* int32 tensor of any shape whose storage holds 0, 1, 2, ... */
 static tensor_t *arange(uint8_t ndim, const uint64_t *shape)
 {
-    tensor_t *t = tensor_new(ndim, shape, ndim, DT_INT32);
+    tensor_t *t = tensor_new(ndim, shape, DT_INT32);
     int32_t *values = NULL;
     size_t numel = 0;
 
@@ -207,7 +207,7 @@ Test(tensor_get, large_tensor_corners)
     do {                                                                    \
         const ctype values[] = {__VA_ARGS__};                               \
         const uint64_t len = COUNT(values);                                 \
-        tensor_t *t = tensor_new(1, &len, 1, dtype);                        \
+        tensor_t *t = tensor_new(1, &len, dtype);                        \
                                                                             \
         cr_assert_not_null(t);                                              \
         cr_assert_eq(storage_copy_from(t->storage, values,                  \
@@ -454,7 +454,7 @@ Test(tensor_get, empty_tensors)
     const int64_t zeros[3] = {0, 0, 0};
 
     for (size_t i = 0; i < COUNT(shapes); i++) {
-        tensor_t *t = tensor_new(3, shapes[i], 3, DT_INT32);
+        tensor_t *t = tensor_new(3, shapes[i], DT_INT32);
 
         cr_assert_not_null(t, "%s", last_error());
         check_refused(t, zeros, 3);
@@ -462,52 +462,20 @@ Test(tensor_get, empty_tensors)
     }
 }
 
-/* ------------------------------------------------------- corrupted tensors */
-/* Each one must be refused, without reading outside the storage. */
+/* ------------------------------------------------------- invalid tensors */
+/* tensor_t is opaque: its fields cannot be corrupted through the public API.
+ * The layout checks themselves are tested in tensor_is_valid::error_messages;
+ * here a tensor marked invalid must be refused. */
 
-Test(tensor_get, layout_past_the_storage)
+Test(tensor_get, invalid_flag_is_refused)
 {
     const int64_t first[1] = {0};
     tensor_t *t = arange_1d(4);
 
-    t->shape[0] = 5;
+    t->valid = false;
     check_refused(t, first, 1);
-    t->shape[0] = 4;
-    t->offset = 1;
-    check_refused(t, first, 1);
-    t->offset = 0;
-    t->strides[0] = 2;
-    check_refused(t, first, 1);
-    tensor_release(t);
-}
-
-Test(tensor_get, huge_offset)
-{
-    const uint64_t offsets[] = {4, 1000, SIZE_MAX / 4 + 1,
-        (uint64_t)INT64_MAX, UINT64_MAX - 1, UINT64_MAX};
-    const int64_t first[1] = {0};
-    tensor_t *t = arange_1d(4);
-
-    t->shape[0] = 1;
-    for (size_t i = 0; i < COUNT(offsets); i++) {
-        t->offset = offsets[i];
-        check_refused(t, first, 1);
-    }
-    tensor_release(t);
-}
-
-Test(tensor_get, huge_stride)
-{
-    const uint64_t strides[] = {1000, SIZE_MAX / 4, (uint64_t)INT64_MAX,
-        UINT64_MAX / 2 + 1, UINT64_MAX};
-    const int64_t indices[][1] = {{0}, {1}, {3}};
-    tensor_t *t = arange_1d(4);
-
-    for (size_t i = 0; i < COUNT(strides); i++) {
-        t->strides[0] = strides[i];
-        for (size_t k = 0; k < COUNT(indices); k++)
-            check_refused(t, indices[k], 1);
-    }
+    cr_assert_str_eq(last_error(), "tensor_get: tensor is not valid");
+    t->valid = true;
     tensor_release(t);
 }
 
@@ -521,43 +489,6 @@ Test(tensor_get, invalid_ndim)
     t->ndim = UINT8_MAX;
     check_refused(t, indices, UINT8_MAX);
     t->ndim = 1;
-    tensor_release(t);
-}
-
-Test(tensor_get, invalid_dtype)
-{
-    const int64_t first[1] = {0};
-    tensor_t *t = arange_1d(4);
-
-    t->dtype = (dtype_t)DT_COUNT;
-    check_refused(t, first, 1);
-    t->dtype = (dtype_t)-1;
-    check_refused(t, first, 1);
-    t->dtype = DT_INT32;
-    tensor_release(t);
-}
-
-/* Reading 8-byte elements in a storage made for 4-byte ones. */
-Test(tensor_get, dtype_too_wide_for_storage)
-{
-    const int64_t first[1] = {0};
-    tensor_t *t = arange_1d(4);
-
-    t->dtype = DT_INT64;
-    check_refused(t, first, 1);
-    t->dtype = DT_INT32;
-    tensor_release(t);
-}
-
-Test(tensor_get, missing_storage)
-{
-    const int64_t first[1] = {0};
-    tensor_t *t = arange_1d(4);
-    storage_t *storage = t->storage;
-
-    t->storage = NULL;
-    check_refused(t, first, 1);
-    t->storage = storage;
     tensor_release(t);
 }
 
@@ -617,7 +548,7 @@ Test(tensor_get, error_messages)
     const uint64_t empty_shape[1] = {0};
     const int64_t zeros[2] = {0, 0};
     tensor_t *t = arange(2, shape);
-    tensor_t *empty = tensor_new(1, empty_shape, 1, DT_INT32);
+    tensor_t *empty = tensor_new(1, empty_shape, DT_INT32);
 
     clear_error();
     cr_assert_not(tensor_get(t, zeros, 2, NULL));

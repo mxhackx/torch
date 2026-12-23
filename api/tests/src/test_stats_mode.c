@@ -34,7 +34,7 @@ Test(stats_mode, most_frequent_and_smallest_on_ties)
     const uint64_t shape[2] = {2, 4};
     const int32_t rows[2] = {3, 2};
     const int32_t cols[4] = {3, 1, 2, 2};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, DT_INT32);
 
     expect_i32(stats_mode(t, 1, false), 2, rows);
     expect_i32(stats_mode(t, 0, false), 4, cols);
@@ -46,7 +46,7 @@ Test(stats_mode, keepdim_negative_axis_and_transposed_view)
     const int32_t v[6] = {1, 1, 2, 7, 7, 7};
     const uint64_t shape[2] = {2, 3};
     const int32_t want[2] = {1, 7};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, DT_INT32);
     tensor_t *k = stats_mode(t, -1, true);
     tensor_t *tr = tensor_transpose(t, 0, 1);
 
@@ -64,11 +64,11 @@ Test(stats_mode, floats_and_nan)
 {
     const double v[5] = {0.5, NAN, 0.5, NAN, NAN};
     const uint64_t shape[1] = {5};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape, 1, DT_FLOAT64);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape, DT_FLOAT64);
     tensor_t *m = stats_mode(t, 0, false);
     const double w[4] = {2.5, 1.5, 1.5, 2.5};
     const uint64_t s4[1] = {4};
-    tensor_t *u = tensor_from_data(w, sizeof(w), 1, s4, 1, DT_FLOAT64);
+    tensor_t *u = tensor_from_data(w, sizeof(w), 1, s4, DT_FLOAT64);
     tensor_t *n = stats_mode(u, 0, false);
 
     cr_assert_not_null(m, "%s", last_error());
@@ -84,7 +84,7 @@ Test(stats_mode, floats_and_nan)
 Test(stats_mode, errors)
 {
     const uint64_t shape[2] = {2, 0};
-    tensor_t *t = tensor_empty(2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_empty(2, shape, DT_INT32);
 
     cr_assert_null(stats_mode(t, 1, false));
     cr_assert_str_eq(last_error(), "stats_mode: axis 1 is empty");
@@ -95,6 +95,20 @@ Test(stats_mode, errors)
     tensor_release(t);
 }
 
+Test(stats_mode, empty_tensor_with_a_non_empty_axis)
+{
+    const uint64_t shape[2] = {0, 3};
+    tensor_t *e = tensor_empty(2, shape, DT_INT32);
+    tensor_t *out = stats_mode(e, 1, false);
+
+    cr_assert_not_null(out, "%s", last_error());
+    cr_assert_eq(tensor_numel(out), 0);
+    cr_assert_eq(out->ndim, 1);
+    cr_assert_eq(out->dtype, DT_INT32);
+    tensor_release(out);
+    tensor_release(e);
+}
+
 Test(stats_any_all, rows_and_columns)
 {
     const double v[6] = {0, 0, 0.5, 1, 2, 3};
@@ -103,7 +117,7 @@ Test(stats_any_all, rows_and_columns)
     const uint8_t all_rows[2] = {0, 1};
     const uint8_t any_cols[3] = {1, 1, 1};
     const uint8_t all_cols[3] = {0, 0, 1};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, 2, DT_FLOAT64);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, DT_FLOAT64);
 
     expect_bool(stats_any(t, 1, false), 2, any_rows);
     expect_bool(stats_all(t, 1, false), 2, all_rows);
@@ -121,8 +135,8 @@ Test(stats_any_all, empty_axis_nan_and_errors)
     const uint64_t s2[1] = {2};
     const uint8_t nan_any[1] = {1};
     const uint8_t nan_all[1] = {0};
-    tensor_t *e = tensor_empty(2, shape, 2, DT_INT32);
-    tensor_t *n = tensor_from_data(v, sizeof(v), 1, s2, 1, DT_FLOAT64);
+    tensor_t *e = tensor_empty(2, shape, DT_INT32);
+    tensor_t *n = tensor_from_data(v, sizeof(v), 1, s2, DT_FLOAT64);
 
     expect_bool(stats_any(e, 0, false), 2, any_empty);
     expect_bool(stats_all(e, 0, false), 2, all_empty);

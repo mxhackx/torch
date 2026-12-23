@@ -54,7 +54,7 @@ static tensor_t *contiguous_view(const tensor_t *tensor, uint8_t ndim,
         strides[i] = stride;
         stride *= shape[i];
     }
-    return tensor_view(tensor, ndim, shape, ndim, strides, 0);
+    return tensor_view(tensor, ndim, shape, strides, 0);
 }
 
 /**
@@ -75,7 +75,7 @@ tensor_t *tensor_reshape(const tensor_t *tensor, uint8_t ndim,
     tensor_t *copy;
     tensor_t *result = NULL;
 
-    if (!tensor_is_valid("tensor_reshape", tensor)){
+    if (!tensor_usable("tensor_reshape", tensor)){
         set_error("tensor_reshape: tensor is not valid");
         return NULL;
     }
@@ -86,10 +86,10 @@ tensor_t *tensor_reshape(const tensor_t *tensor, uint8_t ndim,
         return NULL;
     }
     if (tensor_numel(tensor) == 0)
-        return tensor_new(ndim, full, ndim, tensor->dtype);
+        return tensor_new(ndim, full, tensor->dtype);
     if (tensor_is_contiguous(tensor))
         return contiguous_view(tensor, ndim, full);
-    copy = tensor_new(tensor->ndim, tensor->shape, tensor->ndim, tensor->dtype);
+    copy = tensor_new(tensor->ndim, tensor->shape, tensor->dtype);
     if (copy && tensor_copy(copy, tensor))
         result = contiguous_view(copy, ndim, full);
     tensor_release(copy);

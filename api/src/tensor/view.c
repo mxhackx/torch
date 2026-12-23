@@ -49,7 +49,6 @@ static bool compute_view_extent(tensor_t *view, const uint64_t *shape,
  * @param tensor Tenseur source.
  * @param ndim Nombre de dimensions de la vue, de 0 à MAX_NDIM.
  * @param shape Taille de chaque dimension, ordre (z, y, x).
- * @param shape_len Longueur de shape, égale à ndim.
  * @param strides Pas de chaque dimension, en éléments (NULL si ndim vaut 0).
  * @param offset Premier élément de la vue, en éléments, compté depuis le premier
  * élément de tensor (0 pour commencer au même endroit).
@@ -58,7 +57,7 @@ static bool compute_view_extent(tensor_t *view, const uint64_t *shape,
  * @note La vue doit tenir dans le storage, à partir de tensor->offset + offset.
  */
 tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
-    const uint64_t *shape, size_t shape_len, const uint64_t *strides,
+    const uint64_t *shape, const uint64_t *strides,
     size_t offset)
 {
     tensor_t *view;
@@ -67,8 +66,7 @@ tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
     size_t offset_bytes;
     size_t first;
 
-    if (!tensor_is_valid("tensor_view", tensor) || !check_shape_args("tensor_view", ndim, shape,
-        shape_len, tensor->dtype))
+    if (!tensor_usable("tensor_view", tensor) || !check_shape_args("tensor_view", ndim, shape, tensor->dtype))
         return NULL;
     if (ndim > 0 && !strides){
         set_error("tensor_view: strides is NULL for %u dimensions", ndim);
@@ -98,5 +96,6 @@ tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
     view->offset = first;
     view->storage = tensor->storage;
     storage_retain(tensor->storage);
+    view->valid = true;
     return view;
 }

@@ -22,8 +22,8 @@ int main(void)
     const float a[3] = {1.0f, 4.0f, 9.0f};
     const float b[3] = {3.0f, 2.0f, 1.0f};
     const binary_fns_t fns = {max_i, max_f};
-    tensor_t *x = tensor_from_data(a, sizeof(a), 1, shape, 1, DT_FLOAT32);
-    tensor_t *y = tensor_from_data(b, sizeof(b), 1, shape, 1, DT_FLOAT32);
+    tensor_t *x = tensor_from_data(a, sizeof(a), 1, shape, DT_FLOAT32);
+    tensor_t *y = tensor_from_data(b, sizeof(b), 1, shape, DT_FLOAT32);
     tensor_t *sum = tensor_add(x, y);                         /* 4 6 10 */
     tensor_t *root = tensor_sqrt(x);                          /* 1 2 3  */
     tensor_t *big = tensor_custom_binary_op(x, y, &fns);      /* 3 4 9  */

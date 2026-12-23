@@ -15,12 +15,12 @@ tensor_t *tensor_contiguous(const tensor_t *tensor)
 {
     tensor_t *out;
 
-    if (!tensor_is_valid("tensor_contiguous", tensor))
+    if (!tensor_usable("tensor_contiguous", tensor))
         return NULL;
     if (tensor_is_contiguous(tensor))
-        return tensor_view(tensor, tensor->ndim, tensor->shape, tensor->ndim,
+        return tensor_view(tensor, tensor->ndim, tensor->shape,
             tensor->strides, 0);
-    out = tensor_new(tensor->ndim, tensor->shape, tensor->ndim, tensor->dtype);
+    out = tensor_new(tensor->ndim, tensor->shape, tensor->dtype);
     if (out && !tensor_copy(out, tensor)){
         tensor_release(out);
         return NULL;
@@ -40,7 +40,7 @@ bool tensor_make_contiguous(tensor_t *tensor)
 {
     tensor_t *copy;
 
-    if (!tensor_is_valid("tensor_make_contiguous", tensor))
+    if (!tensor_usable("tensor_make_contiguous", tensor))
         return false;
     if (tensor_is_contiguous(tensor))
         return true;
@@ -89,9 +89,9 @@ tensor_t *tensor_cast(const tensor_t *tensor, dtype_t dtype)
     dtype_kind_t kind;
     bool src_kind;
 
-    if (!tensor_is_valid("tensor_cast", tensor) || !dtype_is_valid("tensor_cast", dtype))
+    if (!tensor_usable("tensor_cast", tensor) || !dtype_is_valid("tensor_cast", dtype))
         return NULL;
-    out = tensor_new(tensor->ndim, tensor->shape, tensor->ndim, dtype);
+    out = tensor_new(tensor->ndim, tensor->shape, dtype);
     if (!out)
         return NULL;
     data = storage_const_data(tensor->storage);

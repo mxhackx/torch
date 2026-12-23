@@ -11,8 +11,7 @@
 static tensor_t *make(uint8_t ndim, const uint64_t *shape, const double *vals,
     size_t count)
 {
-    tensor_t *t = tensor_from_data(vals, count * sizeof(double), ndim, shape,
-        ndim, DT_FLOAT64);
+    tensor_t *t = tensor_from_data(vals, count * sizeof(double), ndim, shape, DT_FLOAT64);
 
     cr_assert_not_null(t, "%s", last_error());
     return t;
@@ -125,7 +124,7 @@ Test(linalg_diag, every_dtype_vector_to_matrix)
     const uint64_t shape[1] = {2};
 
     for (int d = 0; d < DT_COUNT; d++){
-        tensor_t *v = tensor_ones(1, shape, 1, (dtype_t)d);
+        tensor_t *v = tensor_ones(1, shape, (dtype_t)d);
         tensor_t *m = v ? linalg_diag(v, 0) : NULL;
 
         cr_assert_not_null(m, "dtype %d: %s", d, last_error());
@@ -157,7 +156,7 @@ Test(linalg_diag, non_contiguous_matrix)
 Test(linalg_diag, ndim_three_is_rejected)
 {
     const uint64_t shape[3] = {2, 2, 2};
-    tensor_t *t = tensor_zeros(3, shape, 3, DT_FLOAT32);
+    tensor_t *t = tensor_zeros(3, shape, DT_FLOAT32);
 
     clear_error();
     cr_assert_null(linalg_diag(t, 0));

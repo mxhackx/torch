@@ -23,7 +23,7 @@ int main(void)
 {
     const uint64_t shape[2] = {2, 3};
     const int64_t indices[2] = {-1, -1};
-    tensor_t *t = tensor_new(2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_new(2, shape, DT_INT32);
     int32_t value = 0;
 
     if (!t){

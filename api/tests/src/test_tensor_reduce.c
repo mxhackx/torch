@@ -15,7 +15,7 @@ static tensor_t *ints(void)
 {
     const int32_t v[6] = {1, 9, 3, 7, 2, 7};
 
-    return tensor_from_data(v, sizeof(v), 2, shape23, 2, DT_INT32);
+    return tensor_from_data(v, sizeof(v), 2, shape23, DT_INT32);
 }
 
 static void expect_i64(tensor_t *t, size_t n, const int64_t *data)
@@ -94,8 +94,8 @@ Test(tensor_reduce, mean_and_nan)
     const float w[3] = {1.0f, 2.0f, 6.0f};
     const uint64_t shape[1] = {3};
     const int64_t one = 1;
-    tensor_t *a = tensor_from_data(v, sizeof(v), 1, shape, 1, DT_FLOAT32);
-    tensor_t *b = tensor_from_data(w, sizeof(w), 1, shape, 1, DT_FLOAT32);
+    tensor_t *a = tensor_from_data(v, sizeof(v), 1, shape, DT_FLOAT32);
+    tensor_t *b = tensor_from_data(w, sizeof(w), 1, shape, DT_FLOAT32);
     tensor_t *mean = tensor_mean(b, 0, false);
     tensor_t *max = tensor_max(a, 0, false);
     tensor_t *min = tensor_min(a, 0, false);
@@ -117,7 +117,7 @@ Test(tensor_reduce, empty_axis)
 {
     const uint64_t shape[2] = {2, 0};
     const int64_t zeros[2] = {0, 0};
-    tensor_t *t = tensor_empty(2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_empty(2, shape, DT_INT32);
 
     expect_i64(tensor_sum(t, 1, false), 2, zeros);
     cr_assert_null(tensor_max(t, 1, false));
@@ -150,7 +150,7 @@ Test(tensor_reduce, prod_on_each_axis)
     expect_i64(tensor_reduce("test", t, 0, false, REDUCE_PROD), 3, axis0);
     expect_i64(tensor_reduce("test", t, -1, false, REDUCE_PROD), 2, axis1);
     tensor_release(t);
-    t = tensor_zeros(1, (const uint64_t[]){0}, 1, DT_INT32);
+    t = tensor_zeros(1, (const uint64_t[]){0}, DT_INT32);
     expect_i64(tensor_reduce("test", t, 0, false, REDUCE_PROD), 1, empty_prod);
     tensor_release(t);
 }
@@ -159,7 +159,7 @@ Test(tensor_reduce, prod_float_and_invalid_reduction)
 {
     const double v[3] = {1.5, -2.0, 4.0};
     const uint64_t shape[1] = {3};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape, 1, DT_FLOAT64);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape, DT_FLOAT64);
     tensor_t *p = tensor_reduce("test", t, 0, false, REDUCE_PROD);
 
     cr_assert_not_null(p, "%s", last_error());
@@ -177,7 +177,7 @@ Test(tensor_reduce, sum_and_prod_of_bool_give_int64)
     const uint8_t v[6] = {1, 0, 1, 1, 1, 0};
     const int64_t count[2] = {2, 2};
     const int64_t all[2] = {0, 0};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape23, 2, DT_BOOL);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape23, DT_BOOL);
 
     expect_i64(tensor_sum(t, 1, false), 2, count);
     expect_i64(tensor_reduce("test", t, 1, false, REDUCE_PROD), 2, all);
@@ -189,7 +189,7 @@ Test(tensor_reduce, empty_axis_with_non_empty_result)
     const uint64_t shape[2] = {0, 3};
     const int64_t zeros[3] = {0, 0, 0};
     const int64_t ones[3] = {1, 1, 1};
-    tensor_t *t = tensor_empty(2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_empty(2, shape, DT_INT32);
 
     expect_i64(tensor_sum(t, 0, false), 3, zeros);
     expect_i64(tensor_reduce("test", t, 0, false, REDUCE_PROD), 3, ones);
@@ -201,7 +201,7 @@ Test(tensor_reduce, empty_axis_with_non_empty_result)
 Test(tensor_reduce, mean_of_empty_axis_is_nan)
 {
     const uint64_t shape[2] = {0, 2};
-    tensor_t *t = tensor_empty(2, shape, 2, DT_FLOAT64);
+    tensor_t *t = tensor_empty(2, shape, DT_FLOAT64);
     tensor_t *m = tensor_mean(t, 0, false);
     const double *d;
 

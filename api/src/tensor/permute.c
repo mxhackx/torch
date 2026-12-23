@@ -17,7 +17,7 @@ tensor_t *tensor_transpose(const tensor_t *tensor, uint8_t dim0, uint8_t dim1)
     uint64_t shape[MAX_NDIM];
     uint64_t strides[MAX_NDIM];
 
-    if (!tensor_is_valid("tensor_transpose", tensor)){
+    if (!tensor_usable("tensor_transpose", tensor)){
         set_error("tensor_transpose: tensor is not valid");
         return NULL;
     }
@@ -32,7 +32,7 @@ tensor_t *tensor_transpose(const tensor_t *tensor, uint8_t dim0, uint8_t dim1)
     shape[dim1] = tensor->shape[dim0];
     strides[dim0] = tensor->strides[dim1];
     strides[dim1] = tensor->strides[dim0];
-    return tensor_view(tensor, tensor->ndim, shape, tensor->ndim, strides,
+    return tensor_view(tensor, tensor->ndim, shape, strides,
         0);
 }
 
@@ -51,7 +51,7 @@ tensor_t *tensor_permute(const tensor_t *tensor, const uint8_t *dims)
     uint64_t strides[MAX_NDIM] = {0};
     bool used[MAX_NDIM] = {false};
 
-    if (!tensor_is_valid("tensor_permute", tensor))
+    if (!tensor_usable("tensor_permute", tensor))
         return NULL;
     if (tensor->ndim && !dims){
         set_error("tensor_permute: dims is NULL");
@@ -67,6 +67,6 @@ tensor_t *tensor_permute(const tensor_t *tensor, const uint8_t *dims)
         shape[i] = tensor->shape[dims[i]];
         strides[i] = tensor->strides[dims[i]];
     }
-    return tensor_view(tensor, tensor->ndim, shape, tensor->ndim, strides,
+    return tensor_view(tensor, tensor->ndim, shape, strides,
         0);
 }

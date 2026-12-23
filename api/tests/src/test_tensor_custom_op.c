@@ -16,7 +16,7 @@ static tensor_t *make(dtype_t dtype, const void *data, size_t nbytes,
     uint64_t n)
 {
     const uint64_t shape[1] = {n};
-    tensor_t *t = tensor_from_data(data, nbytes, 1, shape, 1, dtype);
+    tensor_t *t = tensor_from_data(data, nbytes, 1, shape, dtype);
 
     cr_assert_not_null(t, "%s", last_error());
     return t;
@@ -143,8 +143,8 @@ Test(tensor_custom_binary_op, shape_mismatch_and_non_contiguous_operands)
     const uint64_t shape[2] = {2, 3};
     const uint64_t swapped[2] = {3, 2};
     const uint64_t strides[2] = {1, 3};
-    tensor_t *x = tensor_from_data(a, sizeof(a), 2, shape, 2, DT_INT32);
-    tensor_t *t = tensor_view(x, 2, swapped, 2, strides, 0);
+    tensor_t *x = tensor_from_data(a, sizeof(a), 2, shape, DT_INT32);
+    tensor_t *t = tensor_view(x, 2, swapped, strides, 0);
     tensor_t *r = NULL;
     const int32_t expected[6] = {1, 4, 2, 5, 3, 6};
 
@@ -166,8 +166,8 @@ Test(tensor_custom_unary_op, empty_and_scalar_tensors)
     const unary_fns_t fns = {square_i, square_f};
     const double v = 3.0;
     const uint64_t empty[1] = {0};
-    tensor_t *s = tensor_full(0, NULL, 0, DT_FLOAT64, &v);
-    tensor_t *e = tensor_new(1, empty, 1, DT_INT64);
+    tensor_t *s = tensor_full(0, NULL, DT_FLOAT64, &v);
+    tensor_t *e = tensor_new(1, empty, DT_INT64);
     tensor_t *rs = tensor_custom_unary_op(s, &fns);
     tensor_t *re = tensor_custom_unary_op(e, &fns);
     double out = 0;

@@ -171,7 +171,7 @@ tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
     for (int d = 0; d < tensor->ndim; d++)
         if (d != axis || keepdim)
             shape[ndim++] = d == axis ? 1 : tensor->shape[d];
-    out = tensor_new(ndim, shape, ndim, reduce_dtype(tensor->dtype, op));
+    out = tensor_new(ndim, shape, reduce_dtype(tensor->dtype, op));
     if (!out)
         return NULL;
     step = tensor->strides[axis] * dtype_size(tensor->dtype);

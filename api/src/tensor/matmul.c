@@ -71,7 +71,7 @@ static tensor_t *multiply(const char *caller, const tensor_t *a, const tensor_t 
         shape[ndim++] = rows;
     if (b->ndim == 2)
         shape[ndim++] = cols;
-    out = tensor_new(ndim, shape, ndim, dtype_promote(a->dtype, b->dtype));
+    out = tensor_new(ndim, shape, dtype_promote(a->dtype, b->dtype));
     if (!out)
         return NULL;
     for (size_t n = 0; n < tensor_numel(out); n++)
@@ -89,7 +89,7 @@ static tensor_t *multiply(const char *caller, const tensor_t *a, const tensor_t 
  */
 tensor_t *tensor_dot(const tensor_t *a, const tensor_t *b)
 {
-    if (!tensor_is_valid("tensor_dot", a) || !tensor_is_valid("tensor_dot", b))
+    if (!tensor_usable("tensor_dot", a) || !tensor_usable("tensor_dot", b))
         return NULL;
     if (a->ndim != 1 || b->ndim != 1){
         set_error("tensor_dot: expects 1 dim, got %u and %u", a->ndim, b->ndim);
@@ -110,7 +110,7 @@ tensor_t *tensor_dot(const tensor_t *a, const tensor_t *b)
  */
 tensor_t *tensor_matmul(const tensor_t *a, const tensor_t *b)
 {
-    if (!tensor_is_valid("tensor_matmul", a) || !tensor_is_valid("tensor_matmul", b))
+    if (!tensor_usable("tensor_matmul", a) || !tensor_usable("tensor_matmul", b))
         return NULL;
     if (!a->ndim || a->ndim > 2 || !b->ndim || b->ndim > 2){
         set_error("tensor_matmul: expects 1 or 2 dims, got %u and %u", a->ndim, b->ndim);

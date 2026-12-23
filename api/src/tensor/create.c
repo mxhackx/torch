@@ -37,15 +37,14 @@ static void write_one_value(dtype_t dtype, void *out)
  *
  * @param ndim Nombre de dimensions, de 0 à MAX_NDIM.
  * @param shape Taille de chaque dimension, ordre (z, y, x).
- * @param shape_len Longueur de shape, égale à ndim.
  * @param dtype Type des éléments.
  * @return Le tenseur, ou NULL en cas d'échec.
  * @note Équivalent de tensor_new.
  */
-tensor_t *tensor_empty(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+tensor_t *tensor_empty(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype)
 {
-    return tensor_new(ndim, shape, shape_len, dtype);
+    return tensor_new(ndim, shape, dtype);
 }
 
 /**
@@ -53,14 +52,13 @@ tensor_t *tensor_empty(uint8_t ndim, const uint64_t *shape, size_t shape_len,
  *
  * @param ndim Nombre de dimensions, de 0 à MAX_NDIM.
  * @param shape Taille de chaque dimension, ordre (z, y, x).
- * @param shape_len Longueur de shape, égale à ndim.
  * @param dtype Type des éléments.
  * @return Le tenseur, ou NULL en cas d'échec.
  */
-tensor_t *tensor_zeros(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+tensor_t *tensor_zeros(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype)
 {
-    tensor_t *tensor = tensor_new(ndim, shape, shape_len, dtype);
+    tensor_t *tensor = tensor_new(ndim, shape, dtype);
 
     if (!tensor)
         return NULL;
@@ -77,14 +75,13 @@ tensor_t *tensor_zeros(uint8_t ndim, const uint64_t *shape, size_t shape_len,
  *
  * @param ndim Nombre de dimensions, de 0 à MAX_NDIM.
  * @param shape Taille de chaque dimension, ordre (z, y, x).
- * @param shape_len Longueur de shape, égale à ndim.
  * @param dtype Type des éléments.
  * @return Le tenseur, ou NULL en cas d'échec.
  */
-tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype)
 {
-    tensor_t *tensor = tensor_new(ndim, shape, shape_len, dtype);
+    tensor_t *tensor = tensor_new(ndim, shape, dtype);
     unsigned char one[8];
 
     if (!tensor)
@@ -103,12 +100,11 @@ tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape, size_t shape_len,
  *
  * @param ndim Nombre de dimensions, de 0 à MAX_NDIM.
  * @param shape Taille de chaque dimension, ordre (z, y, x).
- * @param shape_len Longueur de shape, égale à ndim.
  * @param dtype Type des éléments.
  * @param value Valeur, de la taille d'un élément.
  * @return Le tenseur, ou NULL en cas d'échec.
  */
-tensor_t *tensor_full(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+tensor_t *tensor_full(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype, const void *value)
 {
     tensor_t *tensor;
@@ -117,7 +113,7 @@ tensor_t *tensor_full(uint8_t ndim, const uint64_t *shape, size_t shape_len,
         set_error("tensor_full: value is NULL");
         return NULL;
     }
-    tensor = tensor_new(ndim, shape, shape_len, dtype);
+    tensor = tensor_new(ndim, shape, dtype);
     if (!tensor)
         return NULL;
     if (storage_fill_value(tensor->storage, value, 0, dtype_size(dtype))

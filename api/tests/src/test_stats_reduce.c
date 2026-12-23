@@ -15,7 +15,7 @@ static tensor_t *matrix(void)
 {
     const double v[6] = {1, 2, 3, 4, 5, 6};
 
-    return tensor_from_data(v, sizeof(v), 2, shape23, 2, DT_FLOAT64);
+    return tensor_from_data(v, sizeof(v), 2, shape23, DT_FLOAT64);
 }
 
 static void expect_f64(tensor_t *t, size_t n, const double *want)
@@ -49,7 +49,7 @@ Test(stats_reduce, average_with_weights_of_the_same_shape)
     tensor_t *m = matrix();
     const double w[6] = {1, 1, 2, 0, 1, 1};
     const double want[2] = {(1 + 2 + 6) / 4.0, (0 + 5 + 6) / 2.0};
-    tensor_t *weights = tensor_from_data(w, sizeof(w), 2, shape23, 2, DT_FLOAT64);
+    tensor_t *weights = tensor_from_data(w, sizeof(w), 2, shape23, DT_FLOAT64);
 
     expect_f64(stats_average(m, weights, 1, false), 2, want);
     tensor_release(weights);
@@ -66,8 +66,8 @@ Test(stats_reduce, average_with_broadcast_weights)
     const double want_col[3] = {(1 + 12) / 4.0, (2 + 15) / 4.0, (3 + 18) / 4.0};
     const uint64_t s3[1] = {3};
     const uint64_t s21[2] = {2, 1};
-    tensor_t *by_col = tensor_from_data(w, sizeof(w), 1, s3, 1, DT_FLOAT64);
-    tensor_t *by_row = tensor_from_data(col, sizeof(col), 2, s21, 2, DT_FLOAT64);
+    tensor_t *by_col = tensor_from_data(w, sizeof(w), 1, s3, DT_FLOAT64);
+    tensor_t *by_row = tensor_from_data(col, sizeof(col), 2, s21, DT_FLOAT64);
 
     (void)per_row;
     expect_f64(stats_average(m, by_col, 1, false), 2, want_row);
@@ -82,8 +82,8 @@ Test(stats_reduce, average_of_integers_is_a_float_and_keepdim)
     const int32_t v[4] = {1, 2, 3, 4};
     const int32_t w[4] = {1, 1, 1, 3};
     const uint64_t shape[2] = {2, 2};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, 2, DT_INT32);
-    tensor_t *weights = tensor_from_data(w, sizeof(w), 2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, DT_INT32);
+    tensor_t *weights = tensor_from_data(w, sizeof(w), 2, shape, DT_INT32);
     tensor_t *out = stats_average(t, weights, 1, true);
 
     cr_assert_not_null(out, "%s", last_error());
@@ -102,8 +102,8 @@ Test(stats_reduce, average_errors)
     const double zeros[6] = {0, 0, 0, 1, 1, 1};
     const double bad[4] = {1, 2, 3, 4};
     const uint64_t s4[1] = {4};
-    tensor_t *z = tensor_from_data(zeros, sizeof(zeros), 2, shape23, 2, DT_FLOAT64);
-    tensor_t *w4 = tensor_from_data(bad, sizeof(bad), 1, s4, 1, DT_FLOAT64);
+    tensor_t *z = tensor_from_data(zeros, sizeof(zeros), 2, shape23, DT_FLOAT64);
+    tensor_t *w4 = tensor_from_data(bad, sizeof(bad), 1, s4, DT_FLOAT64);
 
     cr_assert_null(stats_average(m, NULL, 0, false));
     cr_assert_str_eq(last_error(), "stats_average: weights is NULL");

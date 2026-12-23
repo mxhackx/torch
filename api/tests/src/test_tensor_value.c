@@ -66,7 +66,7 @@ Test(tensor_store_value, writes_every_dtype)
 Test(tensor_next_index, walks_in_row_major_order_and_wraps)
 {
     const uint64_t shape[3] = {2, 3, 2};
-    tensor_t *t = tensor_zeros(3, shape, 3, DT_UINT8);
+    tensor_t *t = tensor_zeros(3, shape, DT_UINT8);
     uint64_t idx[3] = {0, 0, 0};
     const uint64_t expected[4][3] = {{0, 0, 1}, {0, 1, 0}, {0, 1, 1}, {0, 2, 0}};
 
@@ -84,7 +84,7 @@ Test(tensor_next_index, walks_in_row_major_order_and_wraps)
 
 Test(tensor_next_index, scalar_has_nothing_to_advance)
 {
-    tensor_t *t = tensor_zeros(0, NULL, 0, DT_UINT8);
+    tensor_t *t = tensor_zeros(0, NULL, DT_UINT8);
     uint64_t idx[1] = {0};
 
     cr_assert_not_null(t, "%s", last_error());

@@ -36,7 +36,7 @@ static dtype_t unary_out_dtype(tensor_op_t op, dtype_t dtype)
 static bool check_unary_args(const char *caller, const tensor_t *tensor,
     tensor_op_t op, const unary_fns_t *fns)
 {
-    if (!tensor_is_valid(caller, tensor))
+    if (!tensor_usable(caller, tensor))
         return false;
     if ((int)op < 0 || op_kind(op) != OPK_UNARY || (op == UOP_CUSTOM_UNARY) != (fns != NULL)){
         set_error("%s: invalid operation %d (custom functions are required "
@@ -74,7 +74,7 @@ tensor_t *tensor_unary(const char *caller, const tensor_t *tensor,
     if (!check_unary_args(caller, tensor, op, fns))
         return NULL;
     promoted = unary_out_dtype(op, tensor->dtype);
-    out = tensor_new(tensor->ndim, tensor->shape, tensor->ndim, promoted);
+    out = tensor_new(tensor->ndim, tensor->shape, promoted);
     if (!out || tensor_numel(out) == 0)
         return out;
     data = storage_const_data(tensor->storage);

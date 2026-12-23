@@ -11,7 +11,7 @@
 static tensor_t *from_i32(const int32_t *v, size_t n, uint8_t ndim,
     const uint64_t *shape)
 {
-    return tensor_from_data(v, n * sizeof(*v), ndim, shape, ndim, DT_INT32);
+    return tensor_from_data(v, n * sizeof(*v), ndim, shape, DT_INT32);
 }
 
 static void expect_i32(tensor_t *t, uint8_t ndim, const uint64_t *shape,
@@ -92,7 +92,7 @@ Test(tensor_broadcast_elementwise, promotes_dtype_and_reads_views)
     const double w[2] = {0.5, 2.0};
     tensor_t *a = from_i32(d, 6, 2, s23);
     tensor_t *t = tensor_transpose(a, 0, 1);
-    tensor_t *b = tensor_from_data(w, sizeof(w), 1, s2, 1, DT_FLOAT64);
+    tensor_t *b = tensor_from_data(w, sizeof(w), 1, s2, DT_FLOAT64);
     tensor_t *out = tensor_broadcast_elementwise("test", t, b, OP_MUL, NULL);
     const double *p;
 
@@ -116,7 +116,7 @@ Test(tensor_broadcast_elementwise, empty_operand)
     const uint64_t s03[2] = {0, 3};
     const uint64_t s3[1] = {3};
     const int32_t w[3] = {1, 2, 3};
-    tensor_t *a = tensor_empty(2, s03, 2, DT_INT32);
+    tensor_t *a = tensor_empty(2, s03, DT_INT32);
     tensor_t *b = from_i32(w, 3, 1, s3);
     tensor_t *out = tensor_broadcast_elementwise("test", a, b, OP_ADD, NULL);
 

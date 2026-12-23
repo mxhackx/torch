@@ -12,7 +12,7 @@
  */
 int64_t tensor_storage_offset(const tensor_t *tensor)
 {
-    if (!tensor_is_valid("tensor_storage_offset", tensor))
+    if (!tensor_usable("tensor_storage_offset", tensor))
         return -1;
     return (int64_t)tensor->offset;
 }
@@ -28,7 +28,7 @@ int64_t tensor_storage_offset(const tensor_t *tensor)
  */
 bool tensor_is_view(const tensor_t *tensor)
 {
-    if (!tensor_is_valid("tensor_is_view", tensor))
+    if (!tensor_usable("tensor_is_view", tensor))
         return false;
     if (tensor->offset != 0 || !tensor_is_contiguous(tensor))
         return true;
@@ -45,7 +45,7 @@ bool tensor_is_view(const tensor_t *tensor)
  */
 bool tensor_same_storage(const tensor_t *a, const tensor_t *b)
 {
-    if (!tensor_is_valid("tensor_same_storage", a) || !tensor_is_valid("tensor_same_storage", b))
+    if (!tensor_usable("tensor_same_storage", a) || !tensor_usable("tensor_same_storage", b))
         return false;
     return a->storage == b->storage;
 }
@@ -67,7 +67,7 @@ bool tensor_aliases(const tensor_t *a, const tensor_t *b)
     size_t b_first;
     size_t b_last;
 
-    if (!tensor_is_valid("tensor_aliases", a) || !tensor_is_valid("tensor_aliases", b))
+    if (!tensor_usable("tensor_aliases", a) || !tensor_usable("tensor_aliases", b))
         return false;
     if (a->storage != b->storage || !tensor_numel(a) || !tensor_numel(b))
         return false;

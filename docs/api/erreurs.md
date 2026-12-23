@@ -10,7 +10,7 @@ Une fonction qui échoue le signale par sa valeur de retour (`NULL`, `false` ou
 0) et écrit un message au format `fonction: cause`.
 
 ```c
-tensor_t *t = tensor_new(1, NULL, 1, DT_INT32);
+tensor_t *t = tensor_new(1, NULL, DT_INT32);
 
 if (!t)
     fprintf(stderr, "%s\n", last_error());
@@ -28,7 +28,7 @@ if (!t)
 
 | Message | Cause |
 | --- | --- |
-| `tensor_new: invalid ndim or shape (...)` | Plus de 8 dimensions, `shape_len` différent de `ndim`, ou `shape` à `NULL` |
+| `tensor_new: invalid ndim or shape (...)` | Plus de 8 dimensions, ou `shape` à `NULL` avec `ndim` non nul |
 | `tensor_new: invalid dtype N` | Type inconnu |
 | `tensor_new: shape too large, size overflows` | Taille impossible à représenter |
 | `tensor_new: cannot allocate N bytes` | Mémoire insuffisante |
@@ -40,6 +40,8 @@ if (!t)
 | `tensor_set: tensor is empty` | Une dimension vaut 0 |
 | `tensor_X: tensor is NULL` | Pointeur `NULL` passé à une fonction qui prend un tenseur (`tensor_get`, `ndim`, `dtype`, `unary`…) |
 | `tensor_X: N dtype is invalid` | Dtype inconnu dans le tenseur ou en argument (`dtype_size`, `tensor_cast`…) |
+| `<fonction>: tensor is NULL` | Pointeur `NULL` passé à une fonction |
+| `<fonction>: tensor is not valid` | Tenseur marqué invalide |
 | `tensor_is_valid: layout exceeds the storage (N bytes)` | Tenseur incohérent (storage, strides ou taille) |
 | `tensor_add: a or b is not valid` | Un opérande est `NULL` ou invalide (même forme pour `sub`, `mul`, `div`, `mod`, `pow`) |
 | `tensor_add: shape mismatch (ndim 1 and 2, or different sizes)` | Les deux tenseurs n'ont pas la même shape |

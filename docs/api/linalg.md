@@ -30,7 +30,7 @@ int main(void)
     const uint64_t vshape[1] = {3};
     const double values[3] = {1.0, 2.0, 3.0};
     tensor_t *eye = linalg_eye(2, shape, DT_FLOAT64);        /* 1 0 0 / 0 1 0 */
-    tensor_t *v = tensor_from_data(values, sizeof(values), 1, vshape, 1,
+    tensor_t *v = tensor_from_data(values, sizeof(values), 1, vshape,
         DT_FLOAT64);
     tensor_t *diag = linalg_diag(v, 0);                      /* diag(1, 2, 3) */
     tensor_t *back = linalg_diag(diag, 0);                   /* 1 2 3         */

@@ -14,12 +14,12 @@ static tensor_t *matrix(uint64_t rows, uint64_t cols)
 {
     const uint64_t shape[2] = {rows, cols};
 
-    return tensor_from_data(values, sizeof(values), 2, shape, 2, DT_INT32);
+    return tensor_from_data(values, sizeof(values), 2, shape, DT_INT32);
 }
 
 static tensor_t *vector(uint64_t n)
 {
-    return tensor_from_data(values, n * sizeof(*values), 1, &n, 1, DT_INT32);
+    return tensor_from_data(values, n * sizeof(*values), 1, &n, DT_INT32);
 }
 
 static void expect(tensor_t *t, uint8_t ndim, size_t n, const int32_t *data)
@@ -69,7 +69,7 @@ Test(tensor_matmul, mixed_dtypes)
     const float half[3] = {0.5f, 0.5f, 0.5f};
     const uint64_t n = 3;
     tensor_t *x = vector(3);
-    tensor_t *h = tensor_from_data(half, sizeof(half), 1, &n, 1, DT_FLOAT32);
+    tensor_t *h = tensor_from_data(half, sizeof(half), 1, &n, DT_FLOAT32);
     tensor_t *r = tensor_dot(x, h);
 
     cr_assert_not_null(r, "%s", last_error());

@@ -20,7 +20,7 @@ tensor_t *tensor_clone(const tensor_t *tensor)
 {
     tensor_t *clone;
 
-    if (!tensor_is_valid("tensor_clone", tensor)){
+    if (!tensor_usable("tensor_clone", tensor)){
         set_error("tensor_clone: tensor is not valid");
         return NULL;
     }
@@ -95,7 +95,7 @@ bool tensor_copy(tensor_t *dst, const tensor_t *src)
     char *dst_data;
     const char *src_data;
 
-    if (!tensor_is_valid("tensor_copy", dst) || !tensor_is_valid("tensor_copy", src)){
+    if (!tensor_usable("tensor_copy", dst) || !tensor_usable("tensor_copy", src)){
         set_error("tensor_copy: dst or src is not valid");
         return false;
     }

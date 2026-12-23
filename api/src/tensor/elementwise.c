@@ -17,7 +17,7 @@
 static bool check_binary_args(const char *caller, const tensor_t *a,
     const tensor_t *b, tensor_op_t op, const binary_fns_t *fns)
 {
-    if (!tensor_is_valid(caller, a) || !tensor_is_valid(caller, b)){
+    if (!tensor_usable(caller, a) || !tensor_usable(caller, b)){
         set_error("%s: a or b is not valid", caller);
         return false;
     }
@@ -66,7 +66,7 @@ tensor_t *tensor_elementwise(const char *caller, const tensor_t *a, const tensor
     if (!check_binary_args(caller, a, b, op, fns))
         return NULL;
     promoted = dtype_promote(a->dtype, b->dtype);
-    out = tensor_new(a->ndim, a->shape, a->ndim, promoted);
+    out = tensor_new(a->ndim, a->shape, promoted);
     numel = tensor_numel(out);
     if (!out || numel == 0)
         return out;

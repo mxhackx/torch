@@ -63,6 +63,25 @@ En cas d'erreur : `set_error` avec le nom de la fonction et la cause, puis
 4. un résultat entier est converti en `float64`, une somme de poids égale à 0
    est une erreur (`weights sum to zero`), puis `tensor_div_broadcast` divise.
 
+### Tri
+
+`stats_sort` et `stats_argsort` (`sort.c`) trient chaque ligne d'un axe et
+rendent un tenseur de même shape : les valeurs (même dtype) ou les positions
+(`int64`). Pour parcourir les lignes, `stats_axis_last` (`sort_rows.c`) met
+l'axe en dernière dimension (`tensor_permute`) et en fait une copie contiguë ;
+le résultat est remis dans l'ordre d'origine par `stats_axis_back`. Chaque ligne
+est triée avec `qsort`, en `int64` pour les entiers (sans perdre de précision
+au-delà de 2^53) et en `double` pour les flottants.
+
+- `stats_argsort` est **stable** : des valeurs égales gardent leur ordre
+  d'origine, aussi en ordre décroissant (le tri croissant est inversé, puis
+  chaque série de valeurs égales est remise à l'endroit).
+- Les `NaN` se rangent à la fin en ordre croissant, au début en ordre
+  décroissant, et sont égaux entre eux.
+- Les comparaisons (`sort_cmp.c`) sont partagées avec `stats_mode`, et seront
+  réutilisées par la médiane et les quantiles.
+- Un tenseur vide donne un tenseur vide, sans erreur.
+
 ### Mode, any et all
 
 `stats_any` et `stats_all` passent par `tensor_reduce` (`REDUCE_ANY`,
@@ -70,8 +89,8 @@ En cas d'erreur : `set_error` avec le nom de la fonction et la cause, puis
 pour `all`. Un `NaN` compte comme non nul.
 
 `stats_mode` (`mode.c`) ne passe pas par `tensor_reduce` : il faut trier. Il
-déplace l'axe en dernier avec `tensor_permute`, copie en contigu, puis pour
-chaque ligne trie une copie (en `int64` pour les entiers, en `double` pour les
+utilise `stats_axis_last` (axe en dernier, copie contiguë), puis pour chaque
+ligne trie une copie (en `int64` pour les entiers, en `double` pour les
 flottants) et cherche la plus longue série de valeurs égales. À égalité, la
 plus petite valeur gagne. Les `NaN` sont rangés à la fin et comptés comme égaux
 entre eux. Un axe de taille 0 est refusé par `check_reduce`

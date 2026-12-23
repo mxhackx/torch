@@ -28,11 +28,11 @@ static tensor_t *cut(const tensor_t *tensor, uint8_t dim, uint64_t start,
     shape[dim] = length;
     for (uint8_t i = 0; i < tensor->ndim; i++)
         if (shape[i] == 0)
-            return tensor_new(tensor->ndim, shape, tensor->ndim, tensor->dtype);
+            return tensor_new(tensor->ndim, shape, tensor->dtype);
     offset += start * strides[dim];
     if (length > 1)
         strides[dim] *= step;
-    return tensor_view(tensor, tensor->ndim, shape, tensor->ndim, strides,
+    return tensor_view(tensor, tensor->ndim, shape, strides,
         offset);
 }
 
@@ -52,7 +52,7 @@ tensor_t *tensor_narrow(const tensor_t *tensor, uint8_t dim, int64_t start,
     int64_t size;
     int64_t first;
 
-    if (!tensor_is_valid("tensor_narrow", tensor))
+    if (!tensor_usable("tensor_narrow", tensor))
         return NULL;
     if (dim >= tensor->ndim){
         set_error("tensor_narrow: dim %u, tensor has %u dims", dim,
@@ -101,7 +101,7 @@ tensor_t *tensor_slice(const tensor_t *tensor, uint8_t dim, int64_t start,
     int64_t size;
     int64_t length = 0;
 
-    if (!tensor_is_valid("tensor_slice", tensor))
+    if (!tensor_usable("tensor_slice", tensor))
         return NULL;
     if (dim >= tensor->ndim || step < 1){
         set_error("tensor_slice: invalid dim %u (tensor has %u) or step %"

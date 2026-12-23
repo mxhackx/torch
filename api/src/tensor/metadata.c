@@ -13,7 +13,7 @@
  */
 dtype_t tensor_dtype(const tensor_t *tensor)
 {
-    if (!tensor_is_valid("tensor_dtype", tensor))
+    if (!tensor_usable("tensor_dtype", tensor))
         return (-1);
     return tensor->dtype;
 }
@@ -28,7 +28,7 @@ dtype_t tensor_dtype(const tensor_t *tensor)
  */
 uint64_t tensor_offset(const tensor_t *tensor)
 {
-    if (!tensor_is_valid("tensor_offset", tensor))
+    if (!tensor_usable("tensor_offset", tensor))
         return (-1);
     return tensor->offset;
 }
@@ -45,7 +45,7 @@ const void *tensor_const_data(const tensor_t *tensor)
 {
     const char *data;
 
-    if (!tensor_is_valid("tensor_const_data", tensor))
+    if (!tensor_usable("tensor_const_data", tensor))
         return NULL;
     data = storage_const_data(tensor->storage);
     if (!data)

@@ -4,7 +4,6 @@
  */
 #ifndef STATS_PROTO_H
     #define STATS_PROTO_H
-    #include "../../tensor/include/main.h"
     #include "struct.h"
 
 /*
@@ -94,7 +93,7 @@ API tensor_t *stats_quantile(const tensor_t *t, double q, int axis,
                              bool keepdim, const char *method);
 /** @brief Quantile de p / 100. */
 API tensor_t *stats_percentile(const tensor_t *t, double p, int axis,
-                               bool keepdim, const char *method);
+                               bool keepdim, interp_t method);
 /** @brief Quantile de n / 4, n de 0 à 4. */
 API tensor_t *stats_quartile(const tensor_t *t, int n, int axis,
                              bool keepdim, const char *method);
@@ -294,5 +293,18 @@ API double stats_critical_r(uint64_t n, double alpha);
 API double stats_fisher_z(double r);
 /** @brief tanh(z). */
 API double stats_fisher_z_inverse(double z);
+
+
+/**
+ * @name Outils de tri internes (sort_cmp.c, sort_rows.c)
+ * @{
+ */
+int stats_cmp_i64(const void *a, const void *b);
+int stats_cmp_f64(const void *a, const void *b);
+int stats_cmp_pair_i(const void *a, const void *b);
+int stats_cmp_pair_f(const void *a, const void *b);
+tensor_t *stats_axis_last(const tensor_t *tensor, int axis);
+tensor_t *stats_axis_back(const tensor_t *last, int axis);
+/** @} */
 
 #endif

@@ -4,7 +4,7 @@
  */
 #ifndef LINALG_STRUCT_H
     #define LINALG_STRUCT_H
-    #include "../../tensor/include/main.h"
+    #include "../../tensor/include/proto.h"
 typedef enum {
     NORM_FRO,   /* Frobenius */
     NORM_L1,

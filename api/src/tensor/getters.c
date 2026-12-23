@@ -12,7 +12,7 @@
  */
 void *tensor_data(tensor_t *tensor)
 {
-    if (!tensor_is_valid("tensor_data", tensor))
+    if (!tensor_usable("tensor_data", tensor))
         return NULL;
     return storage_data(tensor->storage);
 }
@@ -26,7 +26,7 @@ void *tensor_data(tensor_t *tensor)
  */
 uint8_t tensor_ndim(const tensor_t *tensor)
 {
-    if (!tensor_is_valid("tensor_ndim", tensor))
+    if (!tensor_usable("tensor_ndim", tensor))
         return (-1);
     return tensor->ndim;
 }
@@ -40,7 +40,7 @@ uint8_t tensor_ndim(const tensor_t *tensor)
  */
 const uint64_t *tensor_strides(const tensor_t *tensor)
 {
-    if (!tensor_is_valid("tensor_strides", tensor))
+    if (!tensor_usable("tensor_strides", tensor))
         return NULL;
     return tensor->strides;
 }
@@ -54,7 +54,7 @@ const uint64_t *tensor_strides(const tensor_t *tensor)
  */
 size_t tensor_nbytes(const tensor_t *tensor)
 {
-    if (!tensor_is_valid("tensor_nbytes", tensor))
+    if (!tensor_usable("tensor_nbytes", tensor))
         return (-1);
     return storage_nbytes(tensor->storage);
 }
@@ -68,7 +68,7 @@ size_t tensor_nbytes(const tensor_t *tensor)
  */
 size_t tensor_itemsize(const tensor_t *tensor)
 {
-    if (!tensor_is_valid("tensor_itemsize", tensor))
+    if (!tensor_usable("tensor_itemsize", tensor))
         return (-1);
     return dtype_size(tensor->dtype);
 }

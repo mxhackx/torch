@@ -18,7 +18,7 @@ torch/
 │   ├── tests/src/      tests Criterion
 │   └── Makefile
 ├── docs/               documentation et site
-├── tools/              scripts du projet (issues.py)
+├── tools/              scripts du projet (issues.py, compile_commands.py)
 ├── ISSUES.md           problèmes connus
 └── frontend/           environnement virtuel Python
 ```
@@ -92,12 +92,12 @@ Après chaque changement du code, vérifier :
 | `docs/build_site.py` (`PAGES`) | Page ajoutée au site |
 | `docs/Doxyfile` | Nouveau dossier de sources |
 | `.github/workflows/docs.yml` | Changement de la génération du site |
-| `.gitignore` | Nouveau type de fichier généré |
+| `.gitignore` | Nouveau type de fichier généré (ex. `api/compile_commands.json`) |
 | `CLAUDE.md` | Nouvelle règle ou nouvelle structure |
 
 ## Règles de travail
 
-- Les structures d'un module vont dans son `include/struct.h`.
+- Les structures d'un module vont dans son `include/struct.h`. `tensor_t` est opaque : sa définition est dans `api/src/tensor/include/private.h`, jamais incluse par un `proto.h` ni un `struct.h` (seulement par les `main.h` de module).
 - Les macros-fonctions et les fonctions `static inline` du module tensor vont dans
   `api/src/tensor/include/macros.h`, pas dans `main.h`.
 - **Headers : sans permission explicite**, ne créer aucun fichier `.h` ni dossier

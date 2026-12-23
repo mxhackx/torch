@@ -10,7 +10,7 @@
 
 static tensor_t *make(uint8_t ndim, const uint64_t *shape, dtype_t dtype)
 {
-    tensor_t *t = tensor_new(ndim, shape, ndim, dtype);
+    tensor_t *t = tensor_new(ndim, shape, dtype);
 
     cr_assert_not_null(t, "%s", last_error());
     return t;
@@ -198,14 +198,14 @@ Test(tensor_data_accessors, invalid_tensor_is_reported)
     check_invalid_message("tensor_is_contiguous");
 }
 
-Test(tensor_data_accessors, corrupted_tensor_is_refused)
+Test(tensor_data_accessors, invalid_tensor_is_refused)
 {
     const uint64_t shape[1] = {4};
     tensor_t *t = make(1, shape, DT_INT32);
 
-    t->shape[0] = 99;
+    t->valid = false;
     cr_assert_null(tensor_data(t));
     cr_assert_not(tensor_is_contiguous(t));
-    t->shape[0] = 4;
+    t->valid = true;
     tensor_release(t);
 }

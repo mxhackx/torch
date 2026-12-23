@@ -19,7 +19,7 @@ bool tensor_fill(tensor_t *tensor, const void *value)
     size_t itemsize;
     char *data;
 
-    if (!tensor_is_valid("tensor_fill", tensor))
+    if (!tensor_usable("tensor_fill", tensor))
         return false;
     if (!value){
         set_error("tensor_fill: value is NULL");
@@ -48,7 +48,7 @@ bool tensor_zero(tensor_t *tensor)
 {
     const uint64_t zero = 0;
 
-    if (!tensor_is_valid("tensor_zero", tensor))
+    if (!tensor_usable("tensor_zero", tensor))
         return false;
     return tensor_fill(tensor, &zero);
 }

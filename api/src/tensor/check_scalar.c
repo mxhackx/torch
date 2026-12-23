@@ -18,7 +18,7 @@
 bool check_scalar_args(const char *caller, const tensor_t *tensor,
     const void *value, dtype_t value_dtype, tensor_op_t op, const binary_fns_t *fns)
 {
-    if (!tensor_is_valid(caller, tensor))
+    if (!tensor_usable(caller, tensor))
         return false;
     if (!value){
         set_error("%s: value is NULL", caller);

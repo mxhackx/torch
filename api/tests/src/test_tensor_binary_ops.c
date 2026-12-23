@@ -12,7 +12,7 @@ static tensor_t *make(dtype_t dtype, const void *data, size_t nbytes,
     uint64_t n)
 {
     const uint64_t shape[1] = {n};
-    tensor_t *t = tensor_from_data(data, nbytes, 1, shape, 1, dtype);
+    tensor_t *t = tensor_from_data(data, nbytes, 1, shape, dtype);
 
     cr_assert_not_null(t, "%s", last_error());
     return t;
@@ -273,8 +273,8 @@ Test(tensor_binary_ops, every_operation_accepts_scalars_and_empty_tensors)
         tensor_sub, tensor_mul, tensor_div, tensor_mod, tensor_pow};
     const double v = 3.0;
     const uint64_t empty[2] = {2, 0};
-    tensor_t *s = tensor_full(0, NULL, 0, DT_FLOAT64, &v);
-    tensor_t *e = tensor_new(2, empty, 2, DT_FLOAT32);
+    tensor_t *s = tensor_full(0, NULL, DT_FLOAT64, &v);
+    tensor_t *e = tensor_new(2, empty, DT_FLOAT32);
 
     cr_assert_not_null(s, "%s", last_error());
     cr_assert_not_null(e, "%s", last_error());
@@ -298,8 +298,8 @@ Test(tensor_binary_ops, works_on_the_maximum_number_of_dimensions)
     const uint64_t shape[MAX_NDIM] = {2, 2, 2, 2, 2, 2, 2, 2};
     const int32_t one = 1;
     const int32_t two = 2;
-    tensor_t *x = tensor_full(MAX_NDIM, shape, MAX_NDIM, DT_INT32, &one);
-    tensor_t *y = tensor_full(MAX_NDIM, shape, MAX_NDIM, DT_INT32, &two);
+    tensor_t *x = tensor_full(MAX_NDIM, shape, DT_INT32, &one);
+    tensor_t *y = tensor_full(MAX_NDIM, shape, DT_INT32, &two);
     tensor_t *r = NULL;
     const int32_t *data = NULL;
 
@@ -321,7 +321,7 @@ Test(tensor_binary_ops, different_ndim_is_a_shape_mismatch)
     const int32_t a[4] = {1, 2, 3, 4};
     const uint64_t s2[2] = {2, 2};
     tensor_t *x = make(DT_INT32, a, sizeof(a), 4);
-    tensor_t *y = tensor_from_data(a, sizeof(a), 2, s2, 2, DT_INT32);
+    tensor_t *y = tensor_from_data(a, sizeof(a), 2, s2, DT_INT32);
 
     cr_assert_not_null(y, "%s", last_error());
     cr_assert_null(tensor_add(x, y));
@@ -338,9 +338,9 @@ Test(tensor_binary_ops, non_contiguous_operands_of_different_dtypes)
     const uint64_t shape[2] = {2, 3};
     const uint64_t swapped[2] = {3, 2};
     const uint64_t strides[2] = {1, 3};
-    tensor_t *x = tensor_from_data(a, sizeof(a), 2, shape, 2, DT_INT32);
-    tensor_t *y = tensor_from_data(b, sizeof(b), 2, swapped, 2, DT_FLOAT64);
-    tensor_t *t = tensor_view(x, 2, swapped, 2, strides, 0);
+    tensor_t *x = tensor_from_data(a, sizeof(a), 2, shape, DT_INT32);
+    tensor_t *y = tensor_from_data(b, sizeof(b), 2, swapped, DT_FLOAT64);
+    tensor_t *t = tensor_view(x, 2, swapped, strides, 0);
     tensor_t *r = NULL;
     const double expected[6] = {11, 24, 32, 45, 53, 66};
 

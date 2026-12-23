@@ -15,7 +15,7 @@ static tensor_t *seq(uint8_t ndim, const uint64_t *shape, size_t count)
 
     for (size_t i = 0; i < count; i++)
         vals[i] = (double)i;
-    t = tensor_from_data(vals, count * sizeof(double), ndim, shape, ndim,
+    t = tensor_from_data(vals, count * sizeof(double), ndim, shape,
         DT_FLOAT64);
     cr_assert_not_null(t, "%s", last_error());
     return t;
@@ -129,7 +129,7 @@ Test(linalg_diagonal, every_dtype)
     const uint64_t shape[3] = {2, 2, 2};
 
     for (int d = 0; d < DT_COUNT; d++){
-        tensor_t *m = tensor_ones(3, shape, 3, (dtype_t)d);
+        tensor_t *m = tensor_ones(3, shape, (dtype_t)d);
         tensor_t *r = m ? linalg_diagonal(m, 0) : NULL;
 
         cr_assert_not_null(r, "dtype %d: %s", d, last_error());
@@ -142,7 +142,7 @@ Test(linalg_diagonal, every_dtype)
 Test(linalg_diagonal, zero_dimension_gives_empty)
 {
     const uint64_t shape[2] = {0, 3};
-    tensor_t *m = tensor_zeros(2, shape, 2, DT_FLOAT32);
+    tensor_t *m = tensor_zeros(2, shape, DT_FLOAT32);
     tensor_t *d = m ? linalg_diagonal(m, 0) : NULL;
 
     cr_assert_not_null(d, "%s", last_error());
@@ -154,7 +154,7 @@ Test(linalg_diagonal, zero_dimension_gives_empty)
 Test(linalg_diagonal, ndim_below_two_is_rejected)
 {
     const uint64_t shape[1] = {3};
-    tensor_t *v = tensor_zeros(1, shape, 1, DT_FLOAT32);
+    tensor_t *v = tensor_zeros(1, shape, DT_FLOAT32);
 
     clear_error();
     cr_assert_null(linalg_diagonal(v, 0));

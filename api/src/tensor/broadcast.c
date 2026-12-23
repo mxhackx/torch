@@ -57,7 +57,7 @@ static tensor_t *expand_as(const char *caller, const tensor_t *tensor,
     uint64_t strides[MAX_NDIM] = {0};
     bool empty = false;
 
-    if (!tensor_is_valid(NULL, tensor) || ndim > MAX_NDIM || (ndim && !wanted)
+    if (!tensor_usable(NULL, tensor) || ndim > MAX_NDIM || (ndim && !wanted)
         || ndim < tensor->ndim){
         set_error("%s: invalid tensor, ndim or shape", caller);
         return NULL;
@@ -79,8 +79,8 @@ static tensor_t *expand_as(const char *caller, const tensor_t *tensor,
         empty = empty || size == 0;
     }
     if (empty)
-        return tensor_new(ndim, shape, ndim, tensor->dtype);
-    return tensor_view(tensor, ndim, shape, ndim, strides, 0);
+        return tensor_new(ndim, shape, tensor->dtype);
+    return tensor_view(tensor, ndim, shape, strides, 0);
 }
 
 /**
@@ -131,7 +131,7 @@ bool tensor_broadcast(const tensor_t *a, const tensor_t *b,
         set_error("tensor_broadcast: output pointer is NULL");
         return false;
     }
-    if (!tensor_is_valid("tensor_broadcast", a) || !tensor_is_valid("tensor_broadcast", b))
+    if (!tensor_usable("tensor_broadcast", a) || !tensor_usable("tensor_broadcast", b))
         return false;
     *out_a = NULL;
     *out_b = NULL;

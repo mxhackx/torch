@@ -15,7 +15,7 @@ static tensor_t *seq(uint8_t ndim, const uint64_t *shape, size_t count)
 
     for (size_t i = 0; i < count; i++)
         vals[i] = (double)i;
-    t = tensor_from_data(vals, count * sizeof(double), ndim, shape, ndim,
+    t = tensor_from_data(vals, count * sizeof(double), ndim, shape,
         DT_FLOAT64);
     cr_assert_not_null(t, "%s", last_error());
     return t;

@@ -3,39 +3,7 @@
  * @brief Valeur la plus fréquente d'un tenseur, le long d'un axe.
  */
 #include "main.h"
-
-/**
- * @brief Compare deux entiers 64 bits, pour qsort.
- *
- * @param a Adresse du premier entier.
- * @param b Adresse du second entier.
- * @return Négatif, nul ou positif selon l'ordre croissant.
- */
-static int cmp_i64(const void *a, const void *b)
-{
-    int64_t x = *(const int64_t *)a;
-    int64_t y = *(const int64_t *)b;
-
-    return (x > y) - (x < y);
-}
-
-/**
- * @brief Compare deux flottants, pour qsort ; les NaN sont rangés à la fin.
- *
- * @param a Adresse du premier flottant.
- * @param b Adresse du second flottant.
- * @return Négatif, nul ou positif selon l'ordre croissant.
- * @note Deux NaN sont considérés comme égaux.
- */
-static int cmp_f64(const void *a, const void *b)
-{
-    double x = *(const double *)a;
-    double y = *(const double *)b;
-
-    if (x != x || y != y)
-        return (x != x) - (y != y);
-    return (x > y) - (x < y);
-}
+#include "include/proto.h"
 
 /**
  * @brief Cherche la plus longue série de valeurs égales dans une ligne triée.
@@ -65,32 +33,6 @@ static size_t best_run(const char *sorted, size_t count,
 }
 
 /**
- * @brief Rend une copie contiguë où l'axe voulu est la dernière dimension.
- *
- * @param tensor Tenseur source.
- * @param axis Axe positif.
- * @return La copie, ou NULL en cas d'échec. Chaque ligne de l'axe est alors
- * contiguë, dans l'ordre des autres dimensions.
- */
-static tensor_t *axis_last(const tensor_t *tensor, int axis)
-{
-    uint8_t dims[MAX_NDIM] = {0};
-    uint8_t n = 0;
-    tensor_t *moved;
-    tensor_t *rows = NULL;
-
-    for (int d = 0; d < tensor->ndim; d++)
-        if (d != axis)
-            dims[n++] = d;
-    dims[n] = axis;
-    moved = tensor_permute(tensor, dims);
-    if (moved)
-        rows = tensor_contiguous(moved);
-    tensor_release(moved);
-    return rows;
-}
-
-/**
  * @brief Calcule le mode d'une ligne et l'écrit dans le résultat.
  *
  * @param row Premier élément de la ligne, contiguë.
@@ -115,8 +57,8 @@ static void mode_row(const char *row, size_t count, dtype_t dtype,
         else
             ints[k] = READ_AS(int64_t, row + k * size, dtype);
     }
-    qsort(buffer, count, 8, is_float ? cmp_f64 : cmp_i64);
-    best = best_run(buffer, count, is_float ? cmp_f64 : cmp_i64);
+    qsort(buffer, count, 8, is_float ? stats_cmp_f64 : stats_cmp_i64);
+    best = best_run(buffer, count, is_float ? stats_cmp_f64 : stats_cmp_i64);
     if (is_float)
         tensor_store_value(dst, dtype, 0, floats[best]);
     else
@@ -141,25 +83,30 @@ tensor_t *stats_mode(const tensor_t *tensor, int axis, bool keepdim)
     tensor_t *rows;
     tensor_t *out;
     void *buffer;
+    bool failed;
+    size_t numel;
+    const char *rows_data;
 
     if (!check_reduce("stats_mode", tensor, &axis, REDUCE_MAX))
         return NULL;
     for (int d = 0; d < tensor->ndim; d++)
         if (d != axis || keepdim)
             shape[ndim++] = d == axis ? 1 : tensor->shape[d];
-    rows = axis_last(tensor, axis);
-    out = rows ? tensor_new(ndim, shape, ndim, tensor->dtype) : NULL;
+    rows = stats_axis_last(tensor, axis);
+    rows_data = rows ? tensor_const_data(rows) : NULL;
+    out = rows ? tensor_new(ndim, shape, tensor->dtype) : NULL;
     buffer = out ? malloc(tensor->shape[axis] * 8) : NULL;
-    if (out && !buffer)
+    numel = out ? tensor_numel(out) : 0;
+    failed = out && !buffer;
+    if (failed)
         set_error("stats_mode: out of memory");
-    for (size_t r = 0; buffer && r < tensor_numel(out); r++)
-        mode_row((const char *)tensor_const_data(rows)
-            + r * tensor->shape[axis] * dtype_size(tensor->dtype),
+    for (size_t r = 0; buffer && r < numel; r++)
+        mode_row(rows_data + r * tensor->shape[axis] * dtype_size(tensor->dtype),
             tensor->shape[axis], tensor->dtype, buffer,
             (char *)storage_data(out->storage) + r * dtype_size(tensor->dtype));
     free(buffer);
     tensor_release(rows);
-    if (out && !buffer){
+    if (failed){
         tensor_release(out);
         out = NULL;
     }

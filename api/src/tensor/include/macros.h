@@ -10,6 +10,31 @@
     #define TENSOR_MACROS_H
 
     /**
+     * @brief Contrôle qu'un tenseur est utilisable : non NULL et valid à true.
+     *
+     * @param caller Nom de la fonction appelante, pour le message d'erreur
+     * (NULL accepté : le message commence alors par tensor_usable).
+     * @param tensor Tenseur à contrôler.
+     * @return true si tensor est utilisable, false sinon (un message est écrit).
+     * @note Ne relit ni shape, ni strides, ni storage : le champ valid est posé
+     * à la création, seule la bibliothèque écrit ces champs.
+     */
+    static inline bool tensor_usable(const char *caller, const tensor_t *tensor)
+    {
+        if (!caller)
+            caller = "tensor_usable";
+        if (!tensor){
+            set_error("%s: tensor is NULL", caller);
+            return false;
+        }
+        if (!tensor->valid){
+            set_error("%s: tensor is not valid", caller);
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * @brief Choisit la variante flottante ou entière d'un calcul selon le type de x.
      *
      * @param k Famille : binary, unary ou cmp.

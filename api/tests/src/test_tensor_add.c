@@ -11,7 +11,7 @@ static tensor_t *make(dtype_t dtype, const void *data, size_t nbytes,
     uint64_t rows, uint64_t cols)
 {
     const uint64_t shape[2] = {rows, cols};
-    tensor_t *t = tensor_from_data(data, nbytes, 2, shape, 2, dtype);
+    tensor_t *t = tensor_from_data(data, nbytes, 2, shape, dtype);
 
     cr_assert_not_null(t, "%s", last_error());
     return t;
@@ -145,7 +145,7 @@ Test(tensor_add, non_contiguous_operand)
     tensor_t *base = make(DT_INT32, a, sizeof(a), 2, 3);
     const uint64_t shape[2] = {3, 2};
     const uint64_t strides[2] = {1, 3};
-    tensor_t *t = tensor_view(base, 2, shape, 2, strides, 0);
+    tensor_t *t = tensor_view(base, 2, shape, strides, 0);
     tensor_t *y = make(DT_INT32, b, sizeof(b), 3, 2);
     tensor_t *r = tensor_add(t, y);
     const int32_t expected[6] = {100, 103, 101, 104, 102, 105};
@@ -165,10 +165,10 @@ Test(tensor_add, scalar_and_empty)
     const double a = 1.5;
     const double b = 2.0;
     const uint64_t empty[1] = {0};
-    tensor_t *x = tensor_full(0, NULL, 0, DT_FLOAT64, &a);
-    tensor_t *y = tensor_full(0, NULL, 0, DT_FLOAT64, &b);
+    tensor_t *x = tensor_full(0, NULL, DT_FLOAT64, &a);
+    tensor_t *y = tensor_full(0, NULL, DT_FLOAT64, &b);
     tensor_t *r = tensor_add(x, y);
-    tensor_t *e = tensor_new(1, empty, 1, DT_INT32);
+    tensor_t *e = tensor_new(1, empty, DT_INT32);
     tensor_t *re = tensor_add(e, e);
     double out = 0;
 
@@ -188,7 +188,7 @@ Test(tensor_add, errors)
     const int32_t a[6] = {0};
     tensor_t *x = make(DT_INT32, a, sizeof(a), 2, 3);
     tensor_t *y = make(DT_INT32, a, sizeof(a), 3, 2);
-    tensor_t *z = tensor_zeros(1, (uint64_t[1]){6}, 1, DT_INT32);
+    tensor_t *z = tensor_zeros(1, (uint64_t[1]){6}, DT_INT32);
 
     cr_assert_null(tensor_add(NULL, x));
     cr_assert_null(tensor_add(x, NULL));

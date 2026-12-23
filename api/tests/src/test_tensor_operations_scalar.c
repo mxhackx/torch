@@ -14,7 +14,7 @@ static tensor_t *ints(void)
 {
     const int32_t v[3] = {1, 2, 3};
 
-    return tensor_from_data(v, sizeof(v), 1, shape3, 1, DT_INT32);
+    return tensor_from_data(v, sizeof(v), 1, shape3, DT_INT32);
 }
 
 static void expect_f64(tensor_t *t, const double *want, size_t n)
@@ -76,7 +76,7 @@ Test(tensor_scalar_ops, float32_tensor_with_float32_scalar_stays_float32)
     const float v[2] = {1.0f, 2.0f};
     const float half = 0.5f;
     const uint64_t shape[1] = {2};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape, 1, DT_FLOAT32);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape, DT_FLOAT32);
     tensor_t *out = tensor_mul_scalar(t, &half, DT_FLOAT32);
     const float *p;
 
@@ -113,8 +113,8 @@ Test(tensor_broadcast_ops, matrix_and_vector)
     const int32_t row[3] = {10, 20, 30};
     const int32_t sum[6] = {11, 22, 33, 14, 25, 36};
     const int32_t diff[6] = {-9, -18, -27, -6, -15, -24};
-    tensor_t *a = tensor_from_data(m, sizeof(m), 2, s23, 2, DT_INT32);
-    tensor_t *b = tensor_from_data(row, sizeof(row), 1, shape3, 1, DT_INT32);
+    tensor_t *a = tensor_from_data(m, sizeof(m), 2, s23, DT_INT32);
+    tensor_t *b = tensor_from_data(row, sizeof(row), 1, shape3, DT_INT32);
     tensor_t *out = tensor_add_broadcast(a, b);
 
     cr_assert_not_null(out, "%s", last_error());
@@ -134,8 +134,8 @@ Test(tensor_broadcast_ops, errors)
     const uint64_t s4[1] = {4};
     const int32_t m[6] = {1, 2, 3, 4, 5, 6};
     const int32_t w[4] = {1, 2, 3, 4};
-    tensor_t *a = tensor_from_data(m, sizeof(m), 2, s23, 2, DT_INT32);
-    tensor_t *b = tensor_from_data(w, sizeof(w), 1, s4, 1, DT_INT32);
+    tensor_t *a = tensor_from_data(m, sizeof(m), 2, s23, DT_INT32);
+    tensor_t *b = tensor_from_data(w, sizeof(w), 1, s4, DT_INT32);
 
     cr_assert_null(tensor_mul_broadcast(a, b));
     cr_assert_not_null(strstr(last_error(), "incompatible"));

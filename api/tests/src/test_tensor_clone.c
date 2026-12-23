@@ -10,7 +10,7 @@
 static tensor_t *iota(uint64_t rows, uint64_t cols)
 {
     const uint64_t shape[2] = {rows, cols};
-    tensor_t *t = tensor_new(2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_new(2, shape, DT_INT32);
     int32_t *data = NULL;
 
     cr_assert_not_null(t, "%s", last_error());
@@ -70,7 +70,7 @@ Test(tensor_clone, keeps_the_layout_of_a_non_contiguous_view)
     tensor_t *t = iota(2, 3);
     const uint64_t shape[2] = {3, 2};
     const uint64_t strides[2] = {1, 3};
-    tensor_t *v = tensor_view(t, 2, shape, 2, strides, 0);
+    tensor_t *v = tensor_view(t, 2, shape, strides, 0);
     tensor_t *c = tensor_clone(v);
     const int64_t idx[2] = {2, 1};
     int32_t out = -1;
@@ -90,7 +90,7 @@ Test(tensor_clone, keeps_the_offset_of_a_view)
     tensor_t *t = iota(3, 4);
     const uint64_t shape[2] = {2, 2};
     const uint64_t strides[2] = {4, 1};
-    tensor_t *v = tensor_view(t, 2, shape, 2, strides, 5);
+    tensor_t *v = tensor_view(t, 2, shape, strides, 5);
     tensor_t *c = tensor_clone(v);
     const int64_t idx[2] = {1, 1};
     const int32_t value = 77;
@@ -112,8 +112,8 @@ Test(tensor_clone, scalar_and_empty)
 {
     const double value = 3.5;
     const uint64_t empty[1] = {0};
-    tensor_t *s = tensor_full(0, NULL, 0, DT_FLOAT64, &value);
-    tensor_t *e = tensor_new(1, empty, 1, DT_FLOAT64);
+    tensor_t *s = tensor_full(0, NULL, DT_FLOAT64, &value);
+    tensor_t *e = tensor_new(1, empty, DT_FLOAT64);
     tensor_t *cs = tensor_clone(s);
     tensor_t *ce = tensor_clone(e);
     double out = 0;

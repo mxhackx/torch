@@ -19,7 +19,7 @@ void *free_and_return_null(void *data);
 
 static tensor_t *new_i32(uint8_t ndim, const uint64_t *shape)
 {
-    tensor_t *t = tensor_new(ndim, shape, ndim, DT_INT32);
+    tensor_t *t = tensor_new(ndim, shape, DT_INT32);
 
     cr_assert_not_null(t, "%s", last_error());
     return t;
@@ -52,7 +52,7 @@ Test(tensor_new, layout)
 
 Test(tensor_new, scalar)
 {
-    tensor_t *t = tensor_new(0, NULL, 0, DT_FLOAT64);
+    tensor_t *t = tensor_new(0, NULL, DT_FLOAT64);
 
     cr_assert_not_null(t);
     cr_assert_eq(t->ndim, 0);
@@ -77,7 +77,7 @@ Test(tensor_new, every_dtype)
     const uint64_t shape[1] = {5};
 
     for (int d = 0; d < DT_COUNT; d++) {
-        tensor_t *t = tensor_new(1, shape, 1, (dtype_t)d);
+        tensor_t *t = tensor_new(1, shape, (dtype_t)d);
 
         cr_assert_not_null(t);
         cr_assert_eq(storage_nbytes(t->storage), 5 * dtype_size(d));
@@ -89,15 +89,13 @@ Test(tensor_new, invalid_arguments)
 {
     const uint64_t shape[MAX_NDIM + 1] = {1, 1, 1, 1, 1, 1, 1, 1, 1};
 
-    CHECK_ERROR(tensor_new(MAX_NDIM + 1, shape, MAX_NDIM + 1, DT_INT32), NULL,
-        "tensor_new: invalid ndim or shape (ndim 9, shape_len 9, max 8)");
-    CHECK_ERROR(tensor_new(2, shape, 3, DT_INT32), NULL,
-        "tensor_new: invalid ndim or shape (ndim 2, shape_len 3, max 8)");
-    CHECK_ERROR(tensor_new(1, NULL, 1, DT_INT32), NULL,
-        "tensor_new: invalid ndim or shape (ndim 1, shape_len 1, max 8)");
-    CHECK_ERROR(tensor_new(1, shape, 1, (dtype_t)DT_COUNT), NULL,
+    CHECK_ERROR(tensor_new(MAX_NDIM + 1, shape, DT_INT32), NULL,
+        "tensor_new: invalid ndim or shape (ndim 9, shape set, max 8)");
+    CHECK_ERROR(tensor_new(1, NULL, DT_INT32), NULL,
+        "tensor_new: invalid ndim or shape (ndim 1, shape NULL, max 8)");
+    CHECK_ERROR(tensor_new(1, shape, (dtype_t)DT_COUNT), NULL,
         "tensor_new: invalid dtype 6");
-    CHECK_ERROR(tensor_new(1, shape, 1, (dtype_t)-1), NULL,
+    CHECK_ERROR(tensor_new(1, shape, (dtype_t)-1), NULL,
         "tensor_new: invalid dtype -1");
 }
 
@@ -106,9 +104,9 @@ Test(tensor_new, size_overflow)
     const uint64_t elements[2] = {UINT64_MAX / 2, 3};
     const uint64_t bytes[1] = {SIZE_MAX / 4};
 
-    CHECK_ERROR(tensor_new(2, elements, 2, DT_BOOL), NULL,
+    CHECK_ERROR(tensor_new(2, elements, DT_BOOL), NULL,
         "tensor_new: shape too large, size overflows");
-    CHECK_ERROR(tensor_new(1, bytes, 1, DT_FLOAT64), NULL,
+    CHECK_ERROR(tensor_new(1, bytes, DT_FLOAT64), NULL,
         "tensor_new: shape too large, size overflows");
 }
 
@@ -116,7 +114,7 @@ Test(tensor_new, size_overflow)
 Test(tensor_new, result_is_always_valid)
 {
     const uint64_t shape[2] = {0, UINT64_MAX};
-    tensor_t *t = tensor_new(2, shape, 2, DT_BOOL);
+    tensor_t *t = tensor_new(2, shape, DT_BOOL);
 
     if (t)
         cr_assert(tensor_is_valid("tensor_is_valid", t), "%s", last_error());
@@ -145,6 +143,37 @@ Test(tensor_release, keeps_a_shared_storage)
 }
 
 /* ------------------------------------------------------- tensor_is_valid */
+
+Test(tensor_usable, flag_is_set_by_constructors)
+{
+    const uint64_t shape[2] = {2, 3};
+    const uint64_t strides[2] = {3, 1};
+    tensor_t *t = new_i32(2, shape);
+    tensor_t *view = tensor_view(t, 2, shape, strides, 0);
+    tensor_t *clone = tensor_clone(t);
+
+    cr_assert(t->valid);
+    cr_assert_not_null(view);
+    cr_assert(view->valid);
+    cr_assert_not_null(clone);
+    cr_assert(clone->valid);
+    tensor_release(clone);
+    tensor_release(view);
+    tensor_release(t);
+}
+
+Test(tensor_usable, error_messages)
+{
+    const uint64_t shape[1] = {4};
+    tensor_t *t = new_i32(1, shape);
+
+    CHECK_ERROR(tensor_usable("test", NULL), false, "test: tensor is NULL");
+    t->valid = false;
+    CHECK_ERROR(tensor_usable("test", t), false, "test: tensor is not valid");
+    t->valid = true;
+    cr_assert(tensor_usable("test", t));
+    tensor_release(t);
+}
 
 Test(tensor_is_valid, new_tensors)
 {

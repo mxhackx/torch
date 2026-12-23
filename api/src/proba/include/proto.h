@@ -4,7 +4,7 @@
  */
 #ifndef PROBA_PROTO_H
     #define PROBA_PROTO_H
-    #include "../../tensor/include/main.h"
+    #include "../../tensor/include/proto.h"
 /* Probabilités sur des ensembles (renvoient NaN en cas d'erreur) */
 API double proba_probability(const tensor_t *data, double x);
 API double proba_complement(const tensor_t *data, double x);

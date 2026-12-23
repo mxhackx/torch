@@ -12,7 +12,7 @@ static tensor_t *make(dtype_t dtype, const void *data, size_t nbytes,
     uint64_t n)
 {
     const uint64_t shape[1] = {n};
-    tensor_t *t = tensor_from_data(data, nbytes, 1, shape, 1, dtype);
+    tensor_t *t = tensor_from_data(data, nbytes, 1, shape, dtype);
 
     cr_assert_not_null(t, "%s", last_error());
     return t;
@@ -142,8 +142,8 @@ Test(tensor_unary, non_contiguous_input)
     const double a[6] = {1, 2, 3, 4, 5, 6};
     const uint64_t shape[2] = {2, 3};
     const uint64_t strides[2] = {1, 3};
-    tensor_t *base = tensor_from_data(a, sizeof(a), 2, shape, 2, DT_FLOAT64);
-    tensor_t *view = tensor_view(base, 2, (uint64_t[2]){3, 2}, 2, strides, 0);
+    tensor_t *base = tensor_from_data(a, sizeof(a), 2, shape, DT_FLOAT64);
+    tensor_t *view = tensor_view(base, 2, (uint64_t[2]){3, 2}, strides, 0);
     tensor_t *r = NULL;
     const double expected[6] = {-1, -4, -2, -5, -3, -6};
 
@@ -162,9 +162,9 @@ Test(tensor_unary, scalar_and_empty)
 {
     const double v = 4.0;
     const uint64_t empty[1] = {0};
-    tensor_t *x = tensor_full(0, NULL, 0, DT_FLOAT64, &v);
+    tensor_t *x = tensor_full(0, NULL, DT_FLOAT64, &v);
     tensor_t *r = tensor_sqrt(x);
-    tensor_t *e = tensor_new(1, empty, 1, DT_INT32);
+    tensor_t *e = tensor_new(1, empty, DT_INT32);
     tensor_t *re = tensor_exp(e);
     double out = 0;
 
@@ -236,7 +236,7 @@ Test(tensor_unary, works_on_the_maximum_number_of_dimensions)
 {
     const uint64_t shape[MAX_NDIM] = {2, 2, 2, 2, 2, 2, 2, 2};
     const int32_t v = -3;
-    tensor_t *x = tensor_full(MAX_NDIM, shape, MAX_NDIM, DT_INT32, &v);
+    tensor_t *x = tensor_full(MAX_NDIM, shape, DT_INT32, &v);
     tensor_t *r = tensor_abs(x);
 
     cr_assert_not_null(r, "%s", last_error());

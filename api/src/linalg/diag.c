@@ -85,7 +85,7 @@ static tensor_t *diag_from_vector(const tensor_t *tensor, int64_t k)
         return NULL;
     }
     side = n + r0 + c0;
-    diag = tensor_zeros(2, (const uint64_t[]){side, side}, 2, tensor->dtype);
+    diag = tensor_zeros(2, (const uint64_t[]){side, side}, tensor->dtype);
     if (!diag)
         return NULL;
     diag_data = storage_data(diag->storage);
@@ -120,7 +120,7 @@ tensor_t *linalg_diag(const tensor_t *tensor, int64_t k)
     uint64_t len;
     size_t dsize;
 
-    if (!tensor_is_valid("linalg_diag", tensor)){
+    if (!tensor_usable("linalg_diag", tensor)){
         set_error("linalg_diag: invalid tensor");
         return NULL;
     }
@@ -134,7 +134,7 @@ tensor_t *linalg_diag(const tensor_t *tensor, int64_t k)
     tensor_data = storage_const_data(tensor->storage);
     diag_offsets(k, &r0, &c0);
     len = diag_len(tensor->shape[0], tensor->shape[1], r0, c0);
-    diag = tensor_new(1, (const uint64_t[]){len}, 1, tensor->dtype);
+    diag = tensor_new(1, (const uint64_t[]){len}, tensor->dtype);
     if (!diag)
         return NULL;
     diag_data = storage_data(diag->storage);
@@ -175,7 +175,7 @@ tensor_t *linalg_diagonal(const tensor_t *tensor, int64_t k)
     size_t len;
     uint64_t shape[MAX_NDIM];
 
-    if (!tensor_is_valid("linalg_diagonal", tensor)){
+    if (!tensor_usable("linalg_diagonal", tensor)){
         set_error("linalg_diagonal: tensor is not valid");
         return NULL;
     }
@@ -191,7 +191,7 @@ tensor_t *linalg_diagonal(const tensor_t *tensor, int64_t k)
         numel *= shape[i];
     }
     shape[tensor->ndim - 2] = len;
-    diagonal = tensor_new(tensor->ndim - 1, shape, tensor->ndim - 1, tensor->dtype);
+    diagonal = tensor_new(tensor->ndim - 1, shape, tensor->dtype);
     if (!diagonal)
         return NULL;
     tensor_data = storage_const_data(tensor->storage);

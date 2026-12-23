@@ -38,7 +38,7 @@ tensor_t *tensor_scalar(const char *caller, const tensor_t *a, const void *value
     if (!check_scalar_args(caller, a, value, dtype_value, op, fns))
         return NULL;
     promoted = dtype_promote(a->dtype, dtype_value);
-    out = tensor_new(a->ndim, a->shape, a->ndim, promoted);
+    out = tensor_new(a->ndim, a->shape, promoted);
     if (!out)
         return NULL;
     numel = tensor_numel(out);

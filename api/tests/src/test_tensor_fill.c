@@ -11,7 +11,7 @@ Test(tensor_fill, fills_a_whole_tensor)
 {
     const uint64_t shape[3] = {2, 2, 3};
     const int32_t value = 5;
-    tensor_t *t = tensor_zeros(3, shape, 3, DT_INT32);
+    tensor_t *t = tensor_zeros(3, shape, DT_INT32);
     const int32_t *data = NULL;
 
     cr_assert_not_null(t, "%s", last_error());
@@ -28,8 +28,8 @@ Test(tensor_fill, only_touches_the_view)
     const uint64_t vshape[2] = {2, 2};
     const uint64_t vstrides[2] = {4, 1};
     const int32_t value = 9;
-    tensor_t *t = tensor_zeros(2, shape, 2, DT_INT32);
-    tensor_t *v = tensor_view(t, 2, vshape, 2, vstrides, 5);
+    tensor_t *t = tensor_zeros(2, shape, DT_INT32);
+    tensor_t *v = tensor_view(t, 2, vshape, vstrides, 5);
     const int32_t *data = storage_data(t->storage);
     int count = 0;
 
@@ -50,8 +50,8 @@ Test(tensor_fill, scalar_and_empty)
 {
     const uint64_t empty[1] = {0};
     const double value = 1.5;
-    tensor_t *s = tensor_zeros(0, NULL, 0, DT_FLOAT64);
-    tensor_t *e = tensor_new(1, empty, 1, DT_FLOAT64);
+    tensor_t *s = tensor_zeros(0, NULL, DT_FLOAT64);
+    tensor_t *e = tensor_new(1, empty, DT_FLOAT64);
     double out = 0;
 
     cr_assert(tensor_fill(s, &value));
@@ -65,7 +65,7 @@ Test(tensor_fill, scalar_and_empty)
 Test(tensor_fill, errors)
 {
     const uint64_t shape[1] = {2};
-    tensor_t *t = tensor_zeros(1, shape, 1, DT_INT32);
+    tensor_t *t = tensor_zeros(1, shape, DT_INT32);
 
     cr_assert_not(tensor_fill(NULL, &shape));
     cr_assert_not(tensor_fill(t, NULL));
@@ -78,8 +78,8 @@ Test(tensor_offset, returns_the_view_offset)
     const uint64_t shape[1] = {4};
     const uint64_t vshape[1] = {2};
     const uint64_t vstrides[1] = {1};
-    tensor_t *t = tensor_zeros(1, shape, 1, DT_INT32);
-    tensor_t *v = tensor_view(t, 1, vshape, 1, vstrides, 2);
+    tensor_t *t = tensor_zeros(1, shape, DT_INT32);
+    tensor_t *v = tensor_view(t, 1, vshape, vstrides, 2);
 
     cr_assert_eq(tensor_offset(t), 0);
     cr_assert_eq(tensor_offset(v), 2);
@@ -95,8 +95,8 @@ Test(tensor_const_data, points_at_the_first_element)
     const uint64_t shape[1] = {4};
     const uint64_t vshape[1] = {2};
     const uint64_t vstrides[1] = {1};
-    tensor_t *t = tensor_zeros(1, shape, 1, DT_INT32);
-    tensor_t *v = tensor_view(t, 1, vshape, 1, vstrides, 2);
+    tensor_t *t = tensor_zeros(1, shape, DT_INT32);
+    tensor_t *v = tensor_view(t, 1, vshape, vstrides, 2);
 
     cr_assert_eq(tensor_const_data(t), storage_data(t->storage));
     cr_assert_eq(tensor_const_data(v),
@@ -109,7 +109,7 @@ Test(tensor_const_data, points_at_the_first_element)
 Test(tensor_const_data, empty_tensor_has_no_data)
 {
     const uint64_t shape[1] = {0};
-    tensor_t *t = tensor_new(1, shape, 1, DT_INT32);
+    tensor_t *t = tensor_new(1, shape, DT_INT32);
 
     cr_assert_null(tensor_const_data(t));
     tensor_release(t);

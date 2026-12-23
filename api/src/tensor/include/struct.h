@@ -6,7 +6,6 @@
     #define TENSOR_STRUCT_H
 /** @brief Nombre maximal de dimensions. */
     #define MAX_NDIM 8
-    #include "include.h"
     #include "../../storage/include/main.h"
 /** @brief Famille d'un dtype. */
 typedef enum dtype_kind {
@@ -29,15 +28,14 @@ _Static_assert(DT_BOOL == 0 && DT_UINT8 == 1 && DT_INT32 == 2 &&
                DT_INT64 == 3 && DT_FLOAT32 == 4 && DT_FLOAT64 == 5,
                "dtype_list.def order changed: fix dt_promo");
 
-/** @brief Vue typée et multidimensionnelle sur un storage. */
-typedef struct tensor {
-    storage_t *storage; /**< Données. */
-    uint64_t shape[MAX_NDIM]; /**< Taille de chaque dimension, ordre (z, y, x). */
-    uint64_t strides[MAX_NDIM]; /**< Pas de chaque dimension, en éléments. */
-    uint8_t ndim; /**< Nombre de dimensions. */
-    size_t offset; /**< Premier élément, en éléments. */
-    dtype_t dtype; /**< Type des éléments. */
-} tensor_t;
+/**
+ * @brief Vue typée et multidimensionnelle sur un storage.
+ *
+ * @note Type opaque : les champs sont définis dans private.h, réservé à la
+ * bibliothèque. Un utilisateur passe par les accesseurs (tensor_ndim,
+ * tensor_shape, tensor_strides, tensor_dtype...).
+ */
+typedef struct tensor tensor_t;
 
 /** @brief Opération élément par élément. */
 typedef enum tensor_op {

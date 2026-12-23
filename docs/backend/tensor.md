@@ -6,15 +6,24 @@ description: Représentation d'un tenseur dans libtorch : shape, strides, offset
 
 ## Représentation
 
+**Structure opaque**, comme `storage_t`. Les headers publics ne déclarent que
+`typedef struct tensor tensor_t;`. La définition est dans
+`tensor/include/private.h`, inclus seulement par les fichiers de la
+bibliothèque (via `tensor/include/main.h`) : un utilisateur ne peut ni lire ni
+écrire les champs, ni créer un `tensor_t` sur la pile. Il passe par les
+accesseurs (`tensor_ndim`, `tensor_shape`, `tensor_strides`, `tensor_dtype`,
+`tensor_offset`, `tensor_data`). Comme seule la bibliothèque écrit ces champs,
+`shape` et `strides` ne changent pas après la création.
+
 ```c
-typedef struct tensor {
+struct tensor {
     storage_t *storage;
     uint64_t shape[MAX_NDIM];
     uint64_t strides[MAX_NDIM];
     uint8_t ndim;
     uint64_t offset;
     dtype_t dtype;
-} tensor_t;
+};
 ```
 
 La position d'un élément, **en éléments**, vaut :
@@ -51,9 +60,18 @@ vide (une dimension à 0) est valide si son storage ne contient aucun octet ; il
 n'a alors pas d'index maximal et les contrôles de strides sont sautés. `caller`
 est le nom de la fonction appelante : il préfixe le message d'erreur.
 
-Les fonctions qui reçoivent un tenseur de l'extérieur l'appellent, mais pas les
-boucles internes : un tenseur validé une fois n'est pas revalidé à chaque
-élément.
+**Champ `valid`.** Les constructeurs (`tensor_new`, `tensor_view`) posent
+`valid = true` une fois la forme et le storage contrôlés ; `tensor_clone` et
+`tensor_swap` le recopient. Les fonctions qui reçoivent un tenseur ne rappellent
+pas `tensor_is_valid` : elles appellent `tensor_usable(caller, tensor)`
+(`macros.h`), qui refuse un pointeur `NULL` ou un `valid` à `false`
+(`<caller>: tensor is NULL` ou `<caller>: tensor is not valid`) sans relire
+`shape` ni `strides`. Cela suppose que seule la bibliothèque écrit ces champs,
+ce que garantit le type opaque. `tensor_is_valid` reste le contrôle complet,
+utilisé par les tests de cohérence.
+
+**Limite :** `valid` est posé à la création et `tensor_release` libère la
+structure : le champ ne détecte donc pas un tenseur déjà libéré.
 
 ## Accès à un élément
 

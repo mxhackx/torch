@@ -14,7 +14,7 @@ static const int32_t pair[2] = {10, 20};
 
 static tensor_t *make(void)
 {
-    return tensor_from_data(pair, sizeof(pair), 2, column, 2, DT_INT32);
+    return tensor_from_data(pair, sizeof(pair), 2, column, DT_INT32);
 }
 
 Test(tensor_broadcast, shape_rules)
@@ -60,7 +60,7 @@ Test(tensor_broadcast, two_operands)
     const int32_t v[3] = {1, 2, 3};
     const int32_t expected[6] = {11, 12, 13, 21, 22, 23};
     tensor_t *a = make();
-    tensor_t *b = tensor_from_data(v, sizeof(v), 1, row, 1, DT_INT32);
+    tensor_t *b = tensor_from_data(v, sizeof(v), 1, row, DT_INT32);
     tensor_t *x = NULL;
     tensor_t *y = NULL;
     tensor_t *sum = NULL;
@@ -99,7 +99,7 @@ Test(tensor_convert, make_contiguous)
     const int32_t v[4] = {1, 2, 3, 4};
     const int32_t expected[4] = {1, 3, 2, 4};
     const uint64_t shape[2] = {2, 2};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape, DT_INT32);
     tensor_t *view = tensor_transpose(t, 0, 1);
     tensor_t *same = tensor_contiguous(t);
 
@@ -121,7 +121,7 @@ Test(tensor_convert, cast_from_float)
     const uint64_t shape[1] = {5};
     const int64_t ints[5] = {-2, 0, 0, INT64_MAX, 0};
     const uint8_t bools[5] = {1, 1, 1, 1, 0};
-    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape, 1, DT_FLOAT64);
+    tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape, DT_FLOAT64);
     tensor_t *i = tensor_cast(t, DT_INT64);
     tensor_t *b = tensor_cast(t, DT_BOOL);
 
@@ -141,9 +141,9 @@ Test(tensor_convert, allclose)
     const double w[3] = {1.0005, INFINITY, -4.0};
     const double n[3] = {NAN, INFINITY, -4.0};
     const uint64_t shape[1] = {3};
-    tensor_t *a = tensor_from_data(v, sizeof(v), 1, shape, 1, DT_FLOAT64);
-    tensor_t *b = tensor_from_data(w, sizeof(w), 1, shape, 1, DT_FLOAT64);
-    tensor_t *c = tensor_from_data(n, sizeof(n), 1, shape, 1, DT_FLOAT64);
+    tensor_t *a = tensor_from_data(v, sizeof(v), 1, shape, DT_FLOAT64);
+    tensor_t *b = tensor_from_data(w, sizeof(w), 1, shape, DT_FLOAT64);
+    tensor_t *c = tensor_from_data(n, sizeof(n), 1, shape, DT_FLOAT64);
 
     cr_assert(tensor_allclose(a, b, 0.0, 1e-3));
     cr_assert(tensor_allclose(a, b, 1e-3, 0.0));

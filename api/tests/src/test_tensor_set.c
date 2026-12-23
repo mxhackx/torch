@@ -11,7 +11,7 @@
 
 static tensor_t *new_i32(uint8_t ndim, const uint64_t *shape)
 {
-    tensor_t *t = tensor_new(ndim, shape, ndim, DT_INT32);
+    tensor_t *t = tensor_new(ndim, shape, DT_INT32);
 
     cr_assert_not_null(t, "%s", last_error());
     if (storage_data(t->storage))
@@ -109,7 +109,7 @@ Test(tensor_set, scalar)
     do {                                                                    \
         const ctype values[] = {__VA_ARGS__};                               \
         const uint64_t len = COUNT(values);                                 \
-        tensor_t *t = tensor_new(1, &len, 1, dtype);                        \
+        tensor_t *t = tensor_new(1, &len, dtype);                        \
                                                                             \
         cr_assert_not_null(t);                                              \
         memset(storage_data(t->storage), 0xCC, storage_nbytes(t->storage)); \
@@ -188,7 +188,7 @@ Test(tensor_set, bad_arguments)
 Test(tensor_set, empty_tensor)
 {
     const uint64_t shape[2] = {2, 0};
-    tensor_t *t = tensor_new(2, shape, 2, DT_INT32);
+    tensor_t *t = tensor_new(2, shape, DT_INT32);
     int32_t value = 1;
 
     cr_assert_not_null(t);
@@ -198,20 +198,15 @@ Test(tensor_set, empty_tensor)
     tensor_release(t);
 }
 
-Test(tensor_set, invalid_layout_is_refused)
+/* tensor_t is opaque: an invalid tensor is one marked invalid. */
+Test(tensor_set, invalid_flag_is_refused)
 {
     const uint64_t shape[1] = {4};
     tensor_t *t = new_i32(1, shape);
 
-    t->shape[0] = 5;
-    check_refused(t, (int64_t[]){0}, 1, NULL);
-    t->shape[0] = 4;
-    t->offset = UINT64_MAX;
-    check_refused(t, (int64_t[]){0}, 1, NULL);
-    t->offset = 0;
-    t->strides[0] = UINT64_MAX;
-    check_refused(t, (int64_t[]){1}, 1, NULL);
-    t->strides[0] = 1;
+    t->valid = false;
+    check_refused(t, (int64_t[]){0}, 1, "tensor_set: tensor is not valid");
+    t->valid = true;
     tensor_release(t);
 }
 

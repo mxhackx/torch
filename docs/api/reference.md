@@ -40,14 +40,13 @@ en x sont contigus en mémoire.
 
 ```c
 tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape,
-    size_t shape_len, dtype_t dtype);
+    dtype_t dtype);
 ```
 
 Crée un tenseur contigu, en ordre ligne (row-major).
 
 - `ndim` : nombre de dimensions, de 0 à 8. Avec 0, le tenseur est un scalaire.
 - `shape` : taille de chaque dimension. Peut être `NULL` si `ndim` vaut 0.
-- `shape_len` : longueur de `shape`, égale à `ndim`.
 - `dtype` : type des éléments.
 
 Retourne le tenseur, ou `NULL` en cas d'échec. Les données ne sont pas
@@ -95,7 +94,7 @@ L'écriture est visible par tous les tenseurs qui partagent le même storage.
 
 ```c
 tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
-    const uint64_t *shape, size_t shape_len, const uint64_t *strides,
+    const uint64_t *shape, const uint64_t *strides,
     size_t offset);
 ```
 
@@ -113,19 +112,19 @@ premier élément de `tensor`.
 ## Créer avec des valeurs
 
 ```c
-tensor_t *tensor_empty(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+tensor_t *tensor_empty(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype);
-tensor_t *tensor_zeros(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+tensor_t *tensor_zeros(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype);
-tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+tensor_t *tensor_ones(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype);
-tensor_t *tensor_full(uint8_t ndim, const uint64_t *shape, size_t shape_len,
+tensor_t *tensor_full(uint8_t ndim, const uint64_t *shape,
     dtype_t dtype, const void *value);
 tensor_t *tensor_from_data(const void *data, size_t data_nbytes, uint8_t ndim,
-    const uint64_t *shape, size_t shape_len, dtype_t dtype);
+    const uint64_t *shape, dtype_t dtype);
 ```
 
-Les paramètres `ndim`, `shape`, `shape_len` et `dtype` sont ceux de
+Les paramètres `ndim`, `shape` et `dtype` sont ceux de
 `tensor_new`. Chaque fonction retourne le tenseur, ou `NULL` en cas d'échec.
 
 | Fonction | Contenu du tenseur |
@@ -446,6 +445,9 @@ Un argument invalide écrit un message du type `tensor_zero: tensor is NULL` ;
 les fonctions à deux résultats possibles retournent alors `false`.
 
 ## Propriétés d'un tenseur
+
+`tensor_t` est un type **opaque** : on ne lit ni n'écrit ses champs (`t->ndim`
+ne compile pas), on passe par les fonctions ci-dessous.
 
 ```c
 void *tensor_data(tensor_t *tensor);

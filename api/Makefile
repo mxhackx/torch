@@ -11,7 +11,7 @@ DEPS    := $(OBJ:.o=.d) $(T_OBJ:.o=.d)
 LIB     := libtorch.so
 TESTS   := unit_tests
 
-.PHONY: all clean fclean tests_run coverage re
+.PHONY: all clean fclean tests_run coverage re compile_commands
 
 all: $(LIB)
 
@@ -24,10 +24,12 @@ build/lib/%.o: ./%.c
 	$(CC) $(CFLAGS) -O2 -fPIC -fvisibility=hidden -MMD -MP \
 		-I$(<D)/include -I./include -c $< -o $@
 
+# Tests are white-box: they see the private tensor_t definition and macros.
 build/test/%.o: ./%.c
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) -g3 --coverage -fsanitize=address,undefined \
-		-MMD -MP -I$(<D)/include -I./include -c $< -o $@
+		-MMD -MP -I$(<D)/include -I./include \
+		-include src/tensor/include/main.h -c $< -o $@
 
 $(TESTS): $(T_OBJ)
 	$(CC) --coverage -fsanitize=address,undefined $(T_OBJ) \
@@ -38,6 +40,10 @@ tests_run: $(TESTS)
 
 coverage: tests_run
 	gcovr --exclude tests/ --branches
+
+# For the editor (VS Code, clangd): same include paths as the build.
+compile_commands:
+	python3 ../tools/compile_commands.py
 
 clean:
 	rm -rf build

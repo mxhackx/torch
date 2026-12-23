@@ -15,7 +15,7 @@ static const int32_t values[4] = {1, 2, 3, 4};
 
 static tensor_t *make(void)
 {
-    tensor_t *t = tensor_from_data(values, sizeof(values), 2, square, 2,
+    tensor_t *t = tensor_from_data(values, sizeof(values), 2, square,
         DT_INT32);
 
     cr_assert_not_null(t, "%s", last_error());
@@ -26,7 +26,7 @@ static tensor_t *row(const tensor_t *t, size_t offset)
 {
     const uint64_t shape[1] = {2};
     const uint64_t strides[1] = {1};
-    tensor_t *v = tensor_view(t, 1, shape, 1, strides, offset);
+    tensor_t *v = tensor_view(t, 1, shape, strides, offset);
 
     cr_assert_not_null(v, "%s", last_error());
     return v;
@@ -70,7 +70,7 @@ Test(tensor_utils, swap_exchanges_contents)
 {
     const uint64_t shape[1] = {3};
     tensor_t *a = make();
-    tensor_t *b = tensor_zeros(1, shape, 1, DT_FLOAT32);
+    tensor_t *b = tensor_zeros(1, shape, DT_FLOAT32);
 
     tensor_swap(a, b);
     cr_assert_eq(a->dtype, DT_FLOAT32);
@@ -91,11 +91,10 @@ Test(tensor_utils, equal_exact)
     const uint64_t flat[1] = {4};
     tensor_t *a = make();
     tensor_t *b = make();
-    tensor_t *c = tensor_from_data(values, sizeof(values), 1, flat, 1,
+    tensor_t *c = tensor_from_data(values, sizeof(values), 1, flat,
         DT_INT32);
-    tensor_t *d = tensor_zeros(2, square, 2, DT_INT64);
-    tensor_t *n = tensor_from_data(nan_values, sizeof(nan_values), 1, shape,
-        1, DT_FLOAT32);
+    tensor_t *d = tensor_zeros(2, square, DT_INT64);
+    tensor_t *n = tensor_from_data(nan_values, sizeof(nan_values), 1, shape, DT_FLOAT32);
 
     cr_assert(tensor_equal_exact(a, b));
     cr_assert_not(tensor_equal_exact(a, c));
@@ -117,10 +116,10 @@ Test(tensor_utils, print_nested, .init = cr_redirect_stdout)
     const uint64_t none[1] = {0};
     const double scalar = -2.5;
     tensor_t *a = make();
-    tensor_t *b = tensor_from_data(flags, sizeof(flags), 1, shape, 1, DT_BOOL);
-    tensor_t *c = tensor_from_data(&scalar, sizeof(scalar), 0, NULL, 0,
+    tensor_t *b = tensor_from_data(flags, sizeof(flags), 1, shape, DT_BOOL);
+    tensor_t *c = tensor_from_data(&scalar, sizeof(scalar), 0, NULL,
         DT_FLOAT64);
-    tensor_t *d = tensor_empty(1, none, 1, DT_UINT8);
+    tensor_t *d = tensor_empty(1, none, DT_UINT8);
 
     tensor_print(a);
     tensor_print(b);

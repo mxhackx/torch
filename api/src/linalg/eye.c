@@ -28,7 +28,7 @@ API tensor_t *linalg_eye(uint8_t ndim, const uint64_t *shape, dtype_t dtype)
         set_error("linalg_eye: ndim must be greater or equal to 2");
         return NULL;
     }
-    tensor = tensor_zeros(ndim, shape, ndim, dtype);
+    tensor = tensor_zeros(ndim, shape, dtype);
     if (!tensor)
         return NULL;
     data = storage_data(tensor->storage);

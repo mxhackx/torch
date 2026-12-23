@@ -18,7 +18,7 @@ static tensor_t *make(dtype_t dtype, const void *data, size_t nbytes,
     uint64_t n)
 {
     const uint64_t shape[1] = {n};
-    tensor_t *t = tensor_from_data(data, nbytes, 1, shape, 1, dtype);
+    tensor_t *t = tensor_from_data(data, nbytes, 1, shape, dtype);
 
     cr_assert_not_null(t, "%s", last_error());
     return t;
@@ -102,9 +102,9 @@ Test(tensor_compare, non_contiguous_view)
     const uint64_t wide[2] = {2, 3};
     const uint64_t strides[2] = {1, 3};
     const uint8_t yes[6] = {1, 1, 1, 1, 1, 1};
-    tensor_t *base = tensor_from_data(x, sizeof(x), 2, wide, 2, DT_INT32);
-    tensor_t *a = tensor_view(base, 2, shape, 2, strides, 0);
-    tensor_t *b = tensor_from_data(y, sizeof(y), 2, shape, 2, DT_INT32);
+    tensor_t *base = tensor_from_data(x, sizeof(x), 2, wide, DT_INT32);
+    tensor_t *a = tensor_view(base, 2, shape, strides, 0);
+    tensor_t *b = tensor_from_data(y, sizeof(y), 2, shape, DT_INT32);
 
     cr_assert_not_null(a, "%s", last_error());
     check(tensor_equal, a, b, yes, 6);
@@ -116,7 +116,7 @@ Test(tensor_compare, non_contiguous_view)
 Test(tensor_compare, empty_tensors)
 {
     const uint64_t shape[1] = {0};
-    tensor_t *a = tensor_empty(1, shape, 1, DT_INT32);
+    tensor_t *a = tensor_empty(1, shape, DT_INT32);
     tensor_t *r = tensor_equal(a, a);
 
     cr_assert_not_null(r, "%s", last_error());
@@ -146,8 +146,8 @@ Test(tensor_compare, scalars)
     const int32_t x = 3;
     const float y = 3.5f;
     const uint8_t yes = 1;
-    tensor_t *a = tensor_from_data(&x, sizeof(x), 0, NULL, 0, DT_INT32);
-    tensor_t *b = tensor_from_data(&y, sizeof(y), 0, NULL, 0, DT_FLOAT32);
+    tensor_t *a = tensor_from_data(&x, sizeof(x), 0, NULL, DT_INT32);
+    tensor_t *b = tensor_from_data(&y, sizeof(y), 0, NULL, DT_FLOAT32);
 
     cr_assert_not_null(a, "%s", last_error());
     cr_assert_not_null(b, "%s", last_error());

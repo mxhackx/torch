@@ -8,4 +8,5 @@
     #include "../src/storage/include/proto.h"
     #include "../src/tensor/include/proto.h"
     #include "../src/linalg/include/proto.h"
+    #include "../src/stats/include/proto.h"
 #endif
