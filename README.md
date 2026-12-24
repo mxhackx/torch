@@ -63,6 +63,8 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_slice`, `tensor_narrow` | Extraire une partie d'une dimension |
 | `tensor_sum`, `tensor_mean`, `tensor_max`, `tensor_min`, `tensor_argmax`, `tensor_argmin` | Réductions le long d'un axe |
 | `stats_prod`, `stats_mean`, `stats_average`, `stats_mode`, `stats_any`, `stats_all`, `stats_sort`, `stats_argsort` | Produit, moyenne, moyenne pondérée, valeur la plus fréquente, au moins un / tous non nuls, tri et indices de tri, le long d'un axe |
+| `stats_percentile`, `stats_quantile`, `stats_quartile`, `stats_median`, `stats_iqr`, `stats_outlier_bounds`, `stats_robust_scale` | Percentiles (5 méthodes d'interpolation), quantiles, quartiles, médiane, écart interquartile, bornes de Tukey, mise à l'échelle robuste |
+| `stats_mean_absolute_deviation`, `stats_median_absolute_deviation` | Écart absolu moyen ou médian autour d'une moyenne, d'une médiane, d'un mode ou d'une valeur |
 | `tensor_dot`, `tensor_matmul` | Produit scalaire, produit de matrices |
 | `tensor_expand`, `tensor_broadcast`, `tensor_broadcast_to`, `tensor_broadcast_shape` | Diffusion |
 | `tensor_contiguous`, `tensor_make_contiguous`, `tensor_cast`, `tensor_allclose` | Copie contiguë, conversion, égalité approchée |

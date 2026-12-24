@@ -1,6 +1,7 @@
 /**
  * @file
- * @brief Types du module stats : résultat d'un test d'hypothèse.
+ * @brief Types du module stats : résultat d'un test, paire de tri, méthode
+ * d'interpolation et centre d'un écart.
  */
 #ifndef STATS_STRUCT_H
     #define STATS_STRUCT_H
@@ -24,13 +25,23 @@ typedef struct stats_pair {
     } key; /**< Valeur utilisée pour comparer. */
 } stats_pair_t;
 
+/** @brief Méthode d'interpolation d'un percentile entre deux valeurs voisines. */
 typedef enum interp {
-    INTERP_LINEAR,
-    INTERP_LOWER,
-    INTERP_HIGHER,
-    INTERP_NEAREST,
-    INTERP_MIDPOINT,
-    INTERP_COUNT
+    INTERP_LINEAR, /**< x[⌊h⌋] + (h − ⌊h⌋)(x[⌈h⌉] − x[⌊h⌋]). */
+    INTERP_LOWER, /**< x[⌊h⌋]. */
+    INTERP_HIGHER, /**< x[⌈h⌉]. */
+    INTERP_NEAREST, /**< x[arrondi de h], les .5 vers le haut. */
+    INTERP_MIDPOINT, /**< (x[⌊h⌋] + x[⌈h⌉]) / 2. */
+    INTERP_COUNT /**< Nombre de méthodes : sert à valider. */
 } interp_t;
+
+/** @brief Centre autour duquel on mesure un écart. */
+typedef enum center {
+    CENTER_MEAN = 0, /**< Moyenne de la ligne. */
+    CENTER_MEDIAN, /**< Médiane de la ligne. */
+    CENTER_MODE, /**< Valeur la plus fréquente de la ligne. */
+    CENTER_CUSTOM_VALUE, /**< Valeur fournie par l'appelant. */
+    CENTER_COUNT /**< Nombre de centres : sert à valider. */
+} center_t;
 
 #endif

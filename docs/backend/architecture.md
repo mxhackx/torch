@@ -69,6 +69,10 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `broadcast.c` | diffusion : shape commune et vues étendues |
 | stats | `sort.c`, `sort_cmp.c`, `sort_rows.c` | `stats_sort`, `stats_argsort`, comparaisons et déplacement de l'axe |
 | stats | `mode.c`, `reduce.c` | `stats_mode` ; produit, moyennes, `any`, `all` |
+| stats | `percentile.c` | `stats_percentile`, seule dans son fichier (plus de 60 lignes) |
+| stats | `quantile.c` | `stats_quantile`, `stats_quartile`, `stats_median` |
+| stats | `iqr.c` | `stats_iqr`, `stats_outlier_bounds`, `stats_robust_scale` |
+| stats | `deviation.c` | écarts absolus moyen et médian autour d'un centre |
 | tensor | `broadcast_op.c` | opération binaire avec diffusion |
 | tensor | `operations_scalar.c`, `operations_broadcast.c` | `tensor_<op>_scalar` et `tensor_<op>_broadcast`, générées |
 | tensor | `scalar.c`, `check_scalar.c` | opération entre un tenseur et un scalaire, et ses vérifications |
@@ -78,9 +82,9 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `value.c` | écriture d'un élément selon son dtype |
 | tensor | `int_math.c` | division, modulo et puissance entiers sans comportement indéfini |
 | tensor | `clone.c` | copie indépendante, copie dans un tenseur existant |
-| tensor | `dtype.c` | tailles, noms, promotion |
+| tensor | `dtype.c` | tables des tailles, des noms et de la promotion |
 | tensor | `apply.c` | `apply_op`, `apply_scalar_op` : une opération sur deux éléments, dans le dtype promu |
-| tensor | `dtype_kind.c` | familles de types |
+| tensor | `dtype_kind.c` | table des familles de types |
 
 Les listes X-macro sont dans `api/src/tensor/include/` : `dtype_list.def`
 (types), `binary_op_list.def`, `unary_op_list.def` (opérations) et `compare_list.def`

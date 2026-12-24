@@ -3,7 +3,7 @@
 Afficher dans le terminal : `make issues` (à la racine).
 Les issues GitHub sont créées à partir de ce fichier à chaque push sur `main`
 (`make issues-preview` pour voir le résultat sans rien envoyer).
-Dernière vérification : 2026-12-20.
+Dernière vérification : 2026-12-24.
 
 ## Ouverts
 
@@ -19,6 +19,9 @@ Dernière vérification : 2026-12-20.
 | 19 | Mineur | `my_min` et `my_max` ne sont pas `static` (et `my_max` n'est jamais appelée) : noms génériques qui risquent d'entrer en conflit dans la bibliothèque | [diag.c:14](api/src/linalg/diag.c#L14), [diag.c:26](api/src/linalg/diag.c#L26) | Les passer en `static`, supprimer `my_max`, ou les mettre dans un fichier commun | Aucun |
 | 20 | Conception | Des prototypes sont déclarés sans être écrits (`tensor_sign`…, une grande partie de `linalg`, `stats`, `random`, `proba`) : un appel donne une erreur à l'édition de liens | [proto.h:302](api/src/tensor/include/proto.h#L302), [proto.h:11](api/src/linalg/include/proto.h#L11) | Écrire les fonctions, ou commenter les prototypes tant qu'elles n'existent pas (comme `tensor_to`) | Aucun : visible à l'édition de liens d'un appelant |
 | 21 | Conception | `include/main.h` ne déclare pas le module `linalg` : `linalg_eye` et `linalg_diag` sont exportées mais pas visibles avec `#include "main.h"` | [proto.h:5](api/include/proto.h#L5) | Ajouter l'inclusion de `linalg/include/proto.h` (demande l'accord de l'auteur, c'est un `.h`) | Aucun : les tests incluent directement le `proto.h` de `linalg` |
+| 26 | Conception | `stats_percentile` lit les valeurs en `double` : un `int64` au-delà de 2^53 perd de la précision, et un `int32` avec `linear` ou `midpoint` sort en `float32` | [percentile.c:16](api/src/stats/percentile.c#L16), [percentile.c:141](api/src/stats/percentile.c#L141) | Trier en `int64` pour les entiers avec `lower`, `higher` et `nearest`, et forcer `float64` pour `linear` et `midpoint` | Aucun : comportement à décider |
+| 27 | Conception | Un `NaN` dans les données est rangé en dernier : le percentile 100 d'une ligne qui en contient un vaut `NaN`, les autres l'ignorent (NumPy propage le `NaN`) | [percentile.c:142](api/src/stats/percentile.c#L142) | Renvoyer `NaN` pour toute ligne qui en contient un, ou refuser l'entrée avec une erreur | `stats_percentile::nan_is_sorted_last` documente le comportement actuel |
+| 28 | Mineur | `stats_quantile` calcule `q * 100` : l'erreur d'arrondi (`0,07 * 100 = 7,000000000000001`) peut décaler `high` d'une case avec `INTERP_HIGHER` | [quantile.c:24](api/src/stats/quantile.c#L24) | Passer le rang `(n − 1) q` directement à une fonction commune | Aucun |
 
 ## Résolus
 

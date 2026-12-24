@@ -10,50 +10,51 @@
  * Convention : axis négatif = depuis la fin, comme tensor_sum.
  * keepdim = true : la dimension réduite reste, avec la taille 1 ;
  * sinon elle disparaît. Ex. (3, 4) réduit sur l'axe 1 : (3, 1) ou (3).
- * method = "linear", "lower", "higher", "midpoint" ou "nearest".
- * center = "mean", "median", "mode" ou "value" (alors value est utilisé).
+ * method : interp_t (INTERP_LINEAR, LOWER, HIGHER, NEAREST ou MIDPOINT).
+ * center : center_t (CENTER_MEAN, MEDIAN, MODE ou CUSTOM_VALUE, alors value est
+ * utilisé).
  */
 
 /* Réductions */
 /** @brief Produit x_1 · x_2 · … · x_n. */
-API tensor_t *stats_prod(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_prod(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Moyenne arithmétique Σ x_i / n (flottants seulement). */
-API tensor_t *stats_mean(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_mean(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Moyenne pondérée Σ w_i x_i / Σ w_i. */
-API tensor_t *stats_average(const tensor_t *t, const tensor_t *weights,
+API tensor_t *stats_average(const tensor_t *tensor, const tensor_t *weights,
                             int axis, bool keepdim);
 /** @brief Valeur centrale après tri, ou moyenne des deux centrales. */
-API tensor_t *stats_median(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_median(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Valeur la plus fréquente, la plus petite si égalité. */
-API tensor_t *stats_mode(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_mode(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Étendue max − min. */
-API tensor_t *stats_ptp(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_ptp(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Nombre de x_i ≠ 0. */
-API tensor_t *stats_count_nonzero(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_count_nonzero(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Vrai si au moins un x_i ≠ 0. */
-API tensor_t *stats_any(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_any(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Vrai si tous les x_i ≠ 0. */
-API tensor_t *stats_all(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_all(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief m + ln Σ exp(x_i − m), avec m = max (évite le débordement). */
-API tensor_t *stats_logsumexp(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_logsumexp(const tensor_t *tensor, int axis, bool keepdim);
 
 /* Moyennes et moments : weights = effectifs n_i, NULL si données brutes.
- * Données en classes : t = centres des classes. */
+ * Données en classes : tensor = centres des classes. */
 /** @brief Moyenne géométrique exp(Σ w_i ln x_i / Σ w_i), x_i > 0. */
-API tensor_t *stats_gmean(const tensor_t *t, const tensor_t *weights,
+API tensor_t *stats_gmean(const tensor_t *tensor, const tensor_t *weights,
                           int axis, bool keepdim);
 /** @brief Moyenne harmonique Σ w_i / Σ (w_i / x_i), x_i > 0. */
-API tensor_t *stats_hmean(const tensor_t *t, const tensor_t *weights,
+API tensor_t *stats_hmean(const tensor_t *tensor, const tensor_t *weights,
                           int axis, bool keepdim);
 /** @brief Moyenne quadratique √(Σ w_i x_i² / Σ w_i). */
-API tensor_t *stats_qmean(const tensor_t *t, const tensor_t *weights,
+API tensor_t *stats_qmean(const tensor_t *tensor, const tensor_t *weights,
                           int axis, bool keepdim);
 /** @brief Variance pondérée Σ w_i (x_i − x̄)² / (Σ w_i − ddof). */
-API tensor_t *stats_weighted_var(const tensor_t *t, const tensor_t *weights,
+API tensor_t *stats_weighted_var(const tensor_t *tensor, const tensor_t *weights,
                                  int64_t ddof, int axis, bool keepdim);
 /** @brief Moment d'ordre order autour de c : Σ w_i (x_i − c)^order / Σ w_i. */
-API tensor_t *stats_moment(const tensor_t *t, const tensor_t *weights,
-                           int64_t order, const char *center, double value,
+API tensor_t *stats_moment(const tensor_t *tensor, const tensor_t *weights,
+                           int64_t order, center_t center, double value,
                            int axis, bool keepdim);
 
 /* Données groupées (médiane = quantile 0.5) */
@@ -72,7 +73,7 @@ API tensor_t *stats_class_centers(const tensor_t *edges);
 /** @brief Hauteurs d'histogramme n_i / a_i. */
 API tensor_t *stats_density(const tensor_t *counts, const tensor_t *edges);
 /** @brief Effectifs dans les classes [e_i, e_(i+1)), la dernière fermée. */
-API tensor_t *stats_histogram_edges(const tensor_t *t, const tensor_t *edges);
+API tensor_t *stats_histogram_edges(const tensor_t *tensor, const tensor_t *edges);
 /** @brief Fréquences n_i / N. */
 API tensor_t *stats_relative_freq(const tensor_t *counts, int axis);
 /** @brief Effectifs cumulés décroissants n_i + n_(i+1) + … + n_dernier. */
@@ -89,68 +90,65 @@ API tensor_t *stats_ecdf(const tensor_t *sample, const tensor_t *x);
  * @brief h = (n − 1) q ; linéaire : x[⌊h⌋] + (h − ⌊h⌋)(x[⌊h⌋+1] − x[⌊h⌋]), q
  * dans [0, 1].
  */
-API tensor_t *stats_quantile(const tensor_t *t, double q, int axis,
-                             bool keepdim, const char *method);
-/** @brief Quantile de p / 100. */
-API tensor_t *stats_percentile(const tensor_t *t, double p, int axis,
+API tensor_t *stats_quantile(const tensor_t *tensor, double q, int axis, bool keepdim, interp_t method);
+/**
+ * @brief Quantile de p / 100, p de 0 à 100. caller (ou NULL) nomme la fonction
+ * dans les messages d'erreur.
+ */
+API tensor_t *stats_percentile(const char *caller, const tensor_t *tensor, double p, int axis,
                                bool keepdim, interp_t method);
-/** @brief Quantile de n / 4, n de 0 à 4. */
-API tensor_t *stats_quartile(const tensor_t *t, int n, int axis,
-                             bool keepdim, const char *method);
+/** @brief Quantile de n / 4, n = 1, 2 ou 3. */
+API tensor_t *stats_quartile(const tensor_t *tensor, int n, int axis, bool keepdim, interp_t method);
 /** @brief Écart interquartile Q3 − Q1. */
-API tensor_t *stats_iqr(const tensor_t *t, int axis, bool keepdim,
-                        const char *method);
+API tensor_t *stats_iqr(const tensor_t *tensor, int axis, bool keepdim,
+                        interp_t method);
 /** @brief Bornes Q1 − k·IQR et Q3 + k·IQR, k = tukey_factor (1,5 d'usage). */
-API bool stats_outlier_bounds(const tensor_t *t, double tukey_factor,
+API bool stats_outlier_bounds(const tensor_t *tensor, double tukey_factor,
                               int axis, tensor_t **lower, tensor_t **upper);
 
 /* Dispersion et forme de la distribution */
 /** @brief Variance Σ (x_i − x̄)² / (n − ddof). */
-API tensor_t *stats_var(const tensor_t *t, int64_t ddof, int axis,
+API tensor_t *stats_var(const tensor_t *tensor, int64_t ddof, int axis,
                         bool keepdim);
 /** @brief Écart-type √var. */
-API tensor_t *stats_std(const tensor_t *t, int64_t ddof, int axis,
+API tensor_t *stats_std(const tensor_t *tensor, int64_t ddof, int axis,
                         bool keepdim);
 /** @brief Σ (x_i − c)² / (n − ddof). */
-API tensor_t *stats_squared_deviation(const tensor_t *t, int64_t ddof,
-                                      const char *center, double value,
+API tensor_t *stats_squared_deviation(const tensor_t *tensor, int64_t ddof,
+                                      center_t center, double value,
                                       int axis, bool keepdim);
 /** @brief Σ abs(x_i − c) / n. */
-API tensor_t *stats_mean_absolute_deviation(const tensor_t *t,
-                                            const char *center, double value,
-                                            int axis, bool keepdim);
+API tensor_t *stats_mean_absolute_deviation(const tensor_t *tensor, center_t center, double value, int axis, bool keepdim);
 /** @brief Médiane des abs(x_i − c). */
-API tensor_t *stats_median_absolute_deviation(const tensor_t *t,
-                                              const char *center, double value,
-                                              int axis, bool keepdim);
+API tensor_t *stats_median_absolute_deviation(const tensor_t *tensor, center_t center, double value, int axis, bool keepdim);
 /** @brief σ / x̄. */
-API tensor_t *stats_coefficient_of_variation(const tensor_t *t, int axis,
+API tensor_t *stats_coefficient_of_variation(const tensor_t *tensor, int axis,
                                              bool keepdim);
 /** @brief Asymétrie m_3 / m_2^1,5, avec m_k = Σ (x_i − x̄)^k / n. */
-API tensor_t *stats_skew(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_skew(const tensor_t *tensor, int axis, bool keepdim);
 /** @brief Aplatissement m_4 / m_2² − 3. */
-API tensor_t *stats_kurtosis(const tensor_t *t, int axis, bool keepdim);
+API tensor_t *stats_kurtosis(const tensor_t *tensor, int axis, bool keepdim);
 
 /* Cumuls (la forme est conservée) */
 /** @brief y_i = x_1 + … + x_i. */
-API tensor_t *stats_cumsum(const tensor_t *t, int axis);
+API tensor_t *stats_cumsum(const tensor_t *tensor, int axis);
 /** @brief y_i = x_1 · … · x_i. */
-API tensor_t *stats_cumprod(const tensor_t *t, int axis);
+API tensor_t *stats_cumprod(const tensor_t *tensor, int axis);
 /** @brief Maximum des i premiers éléments. */
-API tensor_t *stats_cummax(const tensor_t *t, int axis);
+API tensor_t *stats_cummax(const tensor_t *tensor, int axis);
 /** @brief Minimum des i premiers éléments. */
-API tensor_t *stats_cummin(const tensor_t *t, int axis);
+API tensor_t *stats_cummin(const tensor_t *tensor, int axis);
 
 /* Tri et sélection */
 /** @brief Valeurs triées, descending inverse l'ordre. */
-API tensor_t *stats_sort(const tensor_t *t, int axis, bool descending);
+API tensor_t *stats_sort(const tensor_t *tensor, int axis, bool descending);
 /** @brief Indices qui trient les valeurs. */
-API tensor_t *stats_argsort(const tensor_t *t, int axis, bool descending);
+API tensor_t *stats_argsort(const tensor_t *tensor, int axis, bool descending);
 /** @brief Les k plus grands (largest) ou plus petits, avec leurs indices. */
-API bool stats_topk(const tensor_t *t, int64_t k, int axis, bool largest,
+API bool stats_topk(const tensor_t *tensor, int64_t k, int axis, bool largest,
                     tensor_t **values, tensor_t **indices);
 /** @brief Valeurs distinctes triées et leurs effectifs. */
-API bool stats_unique(const tensor_t *t, tensor_t **values,
+API bool stats_unique(const tensor_t *tensor, tensor_t **values,
                       tensor_t **counts);
 /**
  * @brief Indice d'insertion dans sorted ; right : après les valeurs égales,
@@ -164,13 +162,13 @@ API tensor_t *stats_searchsorted(const tensor_t *sorted,
  * @brief out[j] = somme des poids où x_i = j, entiers positifs, au moins
  * minlength cases.
  */
-API tensor_t *stats_bincount(const tensor_t *t, const tensor_t *weights,
+API tensor_t *stats_bincount(const tensor_t *tensor, const tensor_t *weights,
                              uint64_t minlength);
 /**
  * @brief bins classes de largeur (max − min) / bins ; renvoie effectifs et
  * bornes.
  */
-API bool stats_histogram(const tensor_t *t, uint64_t bins, double min,
+API bool stats_histogram(const tensor_t *tensor, uint64_t bins, double min,
                          double max, tensor_t **counts, tensor_t **edges);
 
 /* Relations entre variables */
@@ -182,23 +180,23 @@ API tensor_t *stats_pearson(const tensor_t *x, const tensor_t *y);
  * @brief C_jk = cov(variable j, variable k) ; rowvar : une variable par
  * ligne.
  */
-API tensor_t *stats_cov_matrix(const tensor_t *t, bool rowvar, int64_t ddof);
+API tensor_t *stats_cov_matrix(const tensor_t *tensor, bool rowvar, int64_t ddof);
 /** @brief R_jk = C_jk / √(C_jj C_kk). */
-API tensor_t *stats_corrcoef(const tensor_t *t, bool rowvar);
+API tensor_t *stats_corrcoef(const tensor_t *tensor, bool rowvar);
 
 /* Normalisation */
 /** @brief (x_i − x̄) / σ. */
-API tensor_t *stats_zscore(const tensor_t *t, int64_t ddof, int axis);
+API tensor_t *stats_zscore(const tensor_t *tensor, int64_t ddof, int axis);
 /** @brief (x − x̄) / σ pour une valeur x donnée. */
-API tensor_t *stats_zscore_value(const tensor_t *t, double x);
+API tensor_t *stats_zscore_value(const tensor_t *tensor, double x);
 /** @brief (x_i − médiane) / IQR. */
-API tensor_t *stats_robust_scale(const tensor_t *t, int axis);
+API tensor_t *stats_robust_scale(const tensor_t *tensor, int axis);
 /** @brief (x_i − x̄) / (max − min). */
-API tensor_t *stats_mean_scale(const tensor_t *t, int axis);
+API tensor_t *stats_mean_scale(const tensor_t *tensor, int axis);
 /** @brief (x_i − min) / (max − min). */
-API tensor_t *stats_minmax_scale(const tensor_t *t, int axis);
+API tensor_t *stats_minmax_scale(const tensor_t *tensor, int axis);
 /** @brief x_i / (Σ abs(x_j)^p)^(1/p). */
-API tensor_t *stats_normalize(const tensor_t *t, double p, int axis);
+API tensor_t *stats_normalize(const tensor_t *tensor, double p, int axis);
 
 /*
  * Inférence.

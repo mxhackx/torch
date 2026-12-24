@@ -10,15 +10,18 @@ description: Référence du module stats de libtorch en C : formules des statist
 confiance, tests, régression). Les lois théoriques sont dans `proba`, les tirages
 dans `random`.
 
-**État : les fonctions sont prototypées, pas encore écrites.** Les formules et
-les comportements ci-dessous sont la spécification à suivre, proche de NumPy et
-SciPy.
+**État : une partie des fonctions est écrite** (`stats_prod`, `stats_mean`,
+`stats_average`, `stats_mode`, `stats_any`, `stats_all`, le tri, les percentiles
+et quantiles, `stats_median`, `stats_iqr`, `stats_outlier_bounds`,
+`stats_robust_scale` et les deux écarts absolus). Les autres sont prototypées :
+les formules et les comportements ci-dessous sont la spécification à suivre,
+proche de NumPy et SciPy.
 
 ## Paramètres communs
 
 | Paramètre | Sens |
 | --- | --- |
-| `t` | tenseur des données `x_i` |
+| `tensor` | tenseur des données `x_i` |
 | `axis` | dimension réduite ou parcourue, négative à partir de la fin |
 | `keepdim` | garde la dimension réduite, avec la taille 1 |
 | `weights` | effectifs `w_i`, `NULL` pour tous à 1 |
@@ -41,7 +44,7 @@ En cas d'erreur : `set_error` avec le nom de la fonction et la cause, puis
 | `stats_prod` | Produit x_1 · x_2 · … · x_n. |
 | `stats_mean` | Moyenne Σ x_i / n, flottants seulement. |
 | `stats_average` | Moyenne pondérée Σ w_i x_i / Σ w_i. |
-| `stats_median` | Valeur centrale après tri, ou moyenne des deux centrales. |
+| `stats_median` | Valeur centrale après tri, ou moyenne des deux centrales (`quantile.c` : percentile 50, méthode linéaire). |
 | `stats_mode` | Valeur la plus fréquente, la plus petite si égalité. |
 | `stats_ptp` | Étendue max − min. |
 | `stats_count_nonzero` | Nombre de x_i ≠ 0. |
@@ -98,7 +101,7 @@ entre eux. Un axe de taille 0 est refusé par `check_reduce`
 
 ## Moyennes et moments
 
-`weights` reçoit les effectifs (`NULL` pour des données brutes). Pour des données en classes, `t` contient les centres des classes.
+`weights` reçoit les effectifs (`NULL` pour des données brutes). Pour des données en classes, `tensor` contient les centres des classes.
 
 | Fonction | Formule ou résultat |
 | --- | --- |
@@ -126,30 +129,69 @@ entre eux. Un axe de taille 0 est refusé par `check_reduce`
 
 ## Position
 
-`method` vaut `linear`, `lower` (`x[⌊h⌋]`), `higher` (`x[⌈h⌉]`), `midpoint` (leur moyenne) ou `nearest` (le plus proche). Les formules portent sur les données triées.
+`method` est un `interp_t` : `INTERP_LINEAR`, `INTERP_LOWER` (`x[⌊h⌋]`), `INTERP_HIGHER` (`x[⌈h⌉]`), `INTERP_MIDPOINT` (leur moyenne) ou `INTERP_NEAREST` (le plus proche, les `.5` vers le haut). Les formules portent sur les données triées.
 
 | Fonction | Formule ou résultat |
 | --- | --- |
 | `stats_quantile` | h = (n − 1) q ; linéaire : x[⌊h⌋] + (h − ⌊h⌋)(x[⌊h⌋+1] − x[⌊h⌋]), q dans [0, 1]. |
-| `stats_percentile` | Quantile de p / 100. |
-| `stats_quartile` | Quantile de n / 4, n de 0 à 4. |
+| `stats_percentile` | Quantile de p / 100, p dans [0, 100]. |
+| `stats_quartile` | Quantile de n / 4, n = 1, 2 ou 3. |
 | `stats_iqr` | Écart interquartile Q3 − Q1. |
 | `stats_outlier_bounds` | Bornes Q1 − k·IQR et Q3 + k·IQR, k = tukey_factor (1,5 d'usage). |
 
+### Percentile
+
+`stats_percentile` (`percentile.c`) est la seule fonction de calcul : `stats_quantile`,
+`stats_quartile`, `stats_median`, `stats_iqr`, `stats_outlier_bounds` et
+`stats_robust_scale` l'appellent avec le bon `p` (`quantile.c`, `iqr.c`). Son premier
+paramètre `caller` nomme la fonction appelante dans les messages d'erreur (`NULL` :
+`stats_percentile`).
+
+1. `check_percentile` vérifie le tenseur (non vide), `p` (de 0 à 100, `NaN` refusé),
+   la méthode et l'axe, puis normalise l'axe.
+2. Le rang `h = (n − 1) · p / 100` donne `low = ⌊h⌋`, `high = ⌈h⌉`, `mid = ⌊h + 0,5⌋` et
+   la fraction `h − low`. Ils ne dépendent pas de la ligne : ils sont calculés une fois.
+3. Chaque ligne est lue **avec les strides** (pas de copie contiguë, contrairement à
+   `stats_axis_last`) : le numéro de ligne `r` est décomposé en base mixte sur les
+   dimensions autres que l'axe, ce qui donne la position de départ, puis `strides[axis]`
+   donne le pas. Une vue, une transposée ou un tenseur diffusé (stride 0) fonctionnent.
+4. Les `n` valeurs sont converties en `double`, triées (`qsort`, `stats_cmp_f64`), puis
+   la méthode choisit `x[low]`, `x[high]`, `x[mid]`, leur moyenne ou l'interpolation.
+5. Le résultat est écrit dans un tenseur créé par `tensor_new`.
+
+Le dtype du résultat dépend de la méthode : `lower`, `higher` et `nearest` rendent une
+valeur existante et gardent le dtype de la source ; `linear` et `midpoint` rendent un
+flottant (`float64` pour `int64`, au moins `float32` sinon).
+
+Limites connues (voir `ISSUES.md`) :
+
+- les valeurs passent par un `double` : un `int64` au-delà de 2^53 perd de la précision,
+  et un `int32` avec `linear` ou `midpoint` sort en `float32` ;
+- un `NaN` se range après tous les nombres : le percentile 100 d'une ligne qui en contient
+  un vaut `NaN`, les autres percentiles l'ignorent (NumPy propage le `NaN`) ;
+- `stats_quantile` calcule `q × 100` : l'erreur d'arrondi peut décaler `high` d'une case
+  pour la méthode `higher` quand `h` devrait tomber sur un entier.
+
 ## Dispersion et forme
 
-`center` vaut `mean`, `median`, `mode` ou `value` (le centre `c` est alors `value`).
+`center` est un `center_t` : `CENTER_MEAN`, `CENTER_MEDIAN`, `CENTER_MODE` ou `CENTER_CUSTOM_VALUE` (le centre `c` est alors `value`).
 
 | Fonction | Formule ou résultat |
 | --- | --- |
 | `stats_var` | Variance Σ (x_i − x̄)² / (n − ddof). |
 | `stats_std` | Écart-type √var. |
 | `stats_squared_deviation` | Σ (x_i − c)² / (n − ddof). |
-| `stats_mean_absolute_deviation` | Σ abs(x_i − c) / n. |
-| `stats_median_absolute_deviation` | Médiane des abs(x_i − c). |
+| `stats_mean_absolute_deviation` | Σ abs(x_i − c) / n (`deviation.c`). |
+| `stats_median_absolute_deviation` | Médiane des abs(x_i − c), sans facteur d'échelle (`deviation.c`). |
 | `stats_coefficient_of_variation` | σ / x̄. |
 | `stats_skew` | Asymétrie m_3 / m_2^1,5, avec m_k = Σ (x_i − x̄)^k / n. |
 | `stats_kurtosis` | Aplatissement m_4 / m_2² − 3. |
+
+Les deux écarts absolus partagent une fonction `static` (`sub_center`) qui valide les
+arguments, calcule le centre avec `keepdim = true` (moyenne, médiane ou mode) et rend
+`x − c` par `tensor_sub_broadcast` (ou `tensor_sub_scalar` pour une valeur donnée). La
+version moyenne somme `abs(x − c)` et divise par `n` ; la version médiane prend le
+percentile 50 de `abs(x − c)`. `CENTER_MEAN` demande un tenseur flottant (`stats_mean`).
 
 ## Cumuls, tri et comptage
 
@@ -177,7 +219,7 @@ entre eux. Un axe de taille 0 est refusé par `check_reduce`
 | `stats_corrcoef` | R_jk = C_jk / √(C_jj C_kk). |
 | `stats_zscore` | (x_i − x̄) / σ. |
 | `stats_zscore_value` | (x − x̄) / σ pour une valeur x donnée. |
-| `stats_robust_scale` | (x_i − médiane) / IQR. |
+| `stats_robust_scale` | (x_i − médiane) / IQR (`iqr.c`). Un IQR nul donne `inf` ou `NaN`. |
 | `stats_mean_scale` | (x_i − x̄) / (max − min). |
 | `stats_minmax_scale` | (x_i − min) / (max − min). |
 | `stats_normalize` | x_i / (Σ abs(x_j)^p)^(1/p). |
