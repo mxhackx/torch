@@ -1,6 +1,7 @@
 /**
  * @file
- * @brief Macros-fonctions et fonctions inline des opérations élément par élément.
+ * @brief Macros-fonctions et fonctions inline : dtypes, tenseur utilisable,
+ * opérations élément par élément.
  *
  * Les six fonctions inline (binary, unary, cmp ; entier et flottant) calculent
  * une opération à partir de sa constante ; PICK_OP_FUNC choisit la bonne selon
@@ -8,6 +9,135 @@
  */
 #ifndef TENSOR_MACROS_H
     #define TENSOR_MACROS_H
+
+    /** @brief Famille de chaque dtype (définie dans dtype_kind.c). */
+    extern const dtype_kind_t dt_kinds[DT_COUNT];
+    /** @brief Taille de chaque dtype (définie dans dtype.c). */
+    extern const size_t dt_sizes[DT_COUNT];
+    /** @brief Nom de chaque dtype (défini dans dtype.c). */
+    extern char *const dt_names[DT_COUNT];
+    /** @brief Table de promotion (définie dans dtype.c). */
+    extern const dtype_t dt_promo[DT_COUNT][DT_COUNT];
+
+    /**
+     * @brief Indique si une valeur est un dtype.
+     *
+     * @param caller Nom de la fonction appelante pour le message d'erreur, ou NULL.
+     * @param d Valeur d'un dtype.
+     * @return Non nul si valide.
+     */
+    static inline int dtype_is_valid(const char *caller, int d)
+    {
+        if (d < 0 || d >= DT_COUNT){
+            if (!caller){
+                set_error("dtype_is_valid: %d dtype is invalid", d);
+                return (0);
+            }
+            set_error("%s: %d dtype is invalid", caller, d);
+            return (0);
+        }
+        return (1);
+    }
+
+    /**
+     * @brief Indique si un dtype est flottant.
+     *
+     * @param d Valeur d'un dtype.
+     * @return Non nul si flottant.
+     */
+    static inline int dtype_is_float(int d)
+    {
+        return dtype_is_valid("dtype_is_float", d) && dt_kinds[d] == KIND_FLOAT;
+    }
+
+    /**
+     * @brief Indique si un dtype est entier.
+     *
+     * @param d Valeur d'un dtype.
+     * @return Non nul si entier.
+     */
+    static inline int dtype_is_int(int d)
+    {
+        return dtype_is_valid("dtype_is_int", d) && dt_kinds[d] == KIND_INT;
+    }
+
+    /**
+     * @brief Indique si un dtype est booléen.
+     *
+     * @param d Valeur d'un dtype.
+     * @return Non nul si booléen.
+     */
+    static inline int dtype_is_bool(int d)
+    {
+        return dtype_is_valid("dtype_is_bool", d) && dt_kinds[d] == KIND_BOOL;
+    }
+
+    /**
+     * @brief Donne la famille d'un dtype.
+     *
+     * @param d Valeur d'un dtype.
+     * @return KIND_BOOL, KIND_INT ou KIND_FLOAT, ou -1 si le dtype est invalide.
+     */
+    static inline int dtype_kind(int d)
+    {
+        if (!dtype_is_valid("dtype_kind", d))
+            return (-1);
+        return dt_kinds[d];
+    }
+
+    /**
+     * @brief Retourne la taille d'un élément.
+     *
+     * @param d Valeur d'un dtype.
+     * @return La taille en octets, ou 0 si le dtype est invalide.
+     */
+    static inline size_t dtype_size(int d)
+    {
+        if (!dtype_is_valid("dtype_size", d))
+            return 0;
+        return dt_sizes[d];
+    }
+
+    /**
+     * @brief Retourne le nom d'un dtype.
+     *
+     * @param d Valeur d'un dtype.
+     * @return Le nom, ou NULL si le dtype est invalide.
+     */
+    static inline const char *dtype_name(int d)
+    {
+        if (!dtype_is_valid("dtype_name", d))
+            return NULL;
+        return dt_names[d];
+    }
+
+    /**
+     * @brief Donne le type du résultat entre deux dtypes.
+     *
+     * @param a Premier dtype.
+     * @param b Second dtype.
+     * @return Le dtype promu, ou -1 si un dtype est invalide.
+     */
+    static inline int dtype_promote(int a, int b)
+    {
+        if (!dtype_is_valid("dtype_promote", a) || !dtype_is_valid("dtype_promote", b))
+            return -1;
+        return dt_promo[a][b];
+    }
+
+    /**
+     * @brief Indique si une conversion suit la promotion.
+     *
+     * @param from Dtype d'origine.
+     * @param to Dtype visé.
+     * @return Non nul si la conversion est permise.
+     */
+    static inline int dtype_can_cast(int from, int to)
+    {
+        if (!dtype_is_valid("dtype_can_cast", from) || !dtype_is_valid("dtype_can_cast", to))
+            return (0);
+        return dtype_promote(from, to) == to;
+    }
 
     /**
      * @brief Contrôle qu'un tenseur est utilisable : non NULL et valid à true.
@@ -112,9 +242,9 @@
     static inline int64_t binary_i(tensor_op_t op, int64_t x, int64_t y)
     {
         switch (op){
-        #define BINARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_i; }
-        #include "binary_op_list.def"
-        #undef BINARY_OP
+            #define BINARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_i; }
+            #include "binary_op_list.def"
+            #undef BINARY_OP
         default:
             return 0;
         }
@@ -131,9 +261,9 @@
     static inline double binary_f(tensor_op_t op, double x, double y)
     {
         switch (op){
-        #define BINARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_f; }
-        #include "binary_op_list.def"
-        #undef BINARY_OP
+            #define BINARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_f; }
+            #include "binary_op_list.def"
+            #undef BINARY_OP
         default:
             return 0;
         }
@@ -151,9 +281,9 @@
     {
         (void)y;
         switch (op){
-        #define UNARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_i; }
-        #include "unary_op_list.def"
-        #undef UNARY_OP
+            #define UNARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_i; }
+            #include "unary_op_list.def"
+            #undef UNARY_OP
         default:
             return 0;
         }
@@ -171,9 +301,9 @@
     {
         (void)y;
         switch (op){
-        #define UNARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_f; }
-        #include "unary_op_list.def"
-        #undef UNARY_OP
+            #define UNARY_OP(enu, name, expr_i, expr_f) case enu: { return expr_f; }
+            #include "unary_op_list.def"
+            #undef UNARY_OP
         default:
             return 0;
         }
@@ -192,9 +322,9 @@
         int c = x < y ? -1 : x == y ? 0 : 1;
 
         switch (op){
-        #define COMPARE_OP(enu, name, expr) case enu: { int x = c, y = 0; return expr; }
-        #include "compare_list.def"
-        #undef COMPARE_OP
+            #define COMPARE_OP(enu, name, expr) case enu: { int x = c, y = 0; return expr; }
+            #include "compare_list.def"
+            #undef COMPARE_OP
         default:
             return 0;
         }
@@ -217,9 +347,9 @@
             return op == CMP_NE;
         c = x < y ? -1 : x == y ? 0 : 1;
         switch (op){
-        #define COMPARE_OP(enu, name, expr) case enu: { int x = c, y = 0; return expr; }
-        #include "compare_list.def"
-        #undef COMPARE_OP
+            #define COMPARE_OP(enu, name, expr) case enu: { int x = c, y = 0; return expr; }
+            #include "compare_list.def"
+            #undef COMPARE_OP
         default:
             return 0;
         }

@@ -15,6 +15,11 @@ X(DT_INT32, int32_t, int32, KIND_INT)
 L'énumération et les tables de tailles, de familles et de noms sont générées à
 partir de cette liste.
 
+Les tables vivent dans `dtype.c` et `dtype_kind.c`. Les fonctions `dtype_*`
+(`dtype_size`, `dtype_name`, `dtype_kind`, `dtype_is_*`, `dtype_promote`,
+`dtype_can_cast`) sont des `static inline` de `api/src/tensor/include/macros.h` :
+elles lisent ces tables sans coût d'appel et restent internes à la bibliothèque.
+
 ## Promotion
 
 `dtype_promote` donne le type d'un résultat entre deux types. L'ordre est :

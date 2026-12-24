@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Tailles, noms et promotion des dtypes.
+ * @brief Tables des tailles, noms et promotions de dtypes (fonctions dtype_* dans macros.h).
  */
 #include "main.h"
 
@@ -27,56 +27,3 @@ const dtype_t dt_promo[DT_COUNT][DT_COUNT] = {
     {DT_FLOAT32, DT_FLOAT32, DT_FLOAT32, DT_FLOAT32, DT_FLOAT32, DT_FLOAT64},
     {DT_FLOAT64, DT_FLOAT64, DT_FLOAT64, DT_FLOAT64, DT_FLOAT64, DT_FLOAT64}
 };
-
-/**
- * @brief Retourne la taille d'un élément.
- *
- * @param d Valeur d'un dtype.
- * @return La taille en octets, ou 0 si le dtype est invalide.
- */
-size_t dtype_size(int d)
-{
-    if (!dtype_is_valid("dtype_size", d))
-        return 0;
-    return dt_sizes[d];
-}
-
-/**
- * @brief Retourne le nom d'un dtype.
- *
- * @param d Valeur d'un dtype.
- * @return Le nom, ou NULL si le dtype est invalide.
- */
-const char *dtype_name(int d)
-{
-    if (!dtype_is_valid("dtype_name", d))
-        return NULL;
-    return dt_names[d];
-}
-
-/**
- * @brief Donne le type du résultat entre deux dtypes.
- *
- * @param a Premier dtype.
- * @param b Second dtype.
- * @return Le dtype promu, ou -1 si un dtype est invalide.
- */
-int dtype_promote(int a, int b)
-{
-    if (!dtype_is_valid("dtype_promote", a) || !dtype_is_valid("dtype_promote", b))
-        return -1;
-    return dt_promo[a][b];
-}
-
-/**
- * @brief Indique si une conversion suit la promotion.
- *
- * @param from Dtype d'origine.
- * @param to Dtype visé.
- * @return Non nul si la conversion est permise.
- */
-int dtype_can_cast(int from, int to){
-    if (!dtype_is_valid("dtype_can_cast", from) || !dtype_is_valid("dtype_can_cast", to))
-        return (0);
-    return dtype_promote(from, to) == to;
-}

@@ -5,17 +5,8 @@
 #ifndef TENSOR_PROTO_H
     #define TENSOR_PROTO_H
     #include "struct.h"
-int dtype_is_valid(const char *caller, int d);
-int dtype_is_float(int d);
-int dtype_is_int(int d);
-int dtype_is_bool(int d);
 
-size_t dtype_size(int d);
-const char *dtype_name(int d);
 void *free_and_return_null(void *data);
-int dtype_promote(int a, int b);
-int dtype_can_cast(int from, int to);
-int dtype_kind(int d);
 bool check_tensor_layout(const tensor_t *tensor);
 int apply_op(const char *caller, const void *va, const void *vb, dtype_t da, dtype_t db, dtype_t promoted, tensor_op_t op, void *out, dtype_t out_dtype, op_kind_t op_type);
 size_t tensor_byte_offset(const tensor_t *tensor, const uint64_t *indices);
