@@ -72,7 +72,9 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | stats | `percentile.c` | `stats_percentile`, seule dans son fichier (plus de 60 lignes) |
 | stats | `quantile.c` | `stats_quantile`, `stats_quartile`, `stats_median` |
 | stats | `iqr.c` | `stats_iqr`, `stats_outlier_bounds`, `stats_robust_scale` |
+| stats | `center.c` | `stats_sub_center` : x − c diffusé sur l'axe |
 | stats | `deviation.c` | écarts absolus moyen et médian autour d'un centre |
+| stats | `var.c` | `stats_squared_deviation`, `stats_var`, `stats_std` |
 | tensor | `broadcast_op.c` | opération binaire avec diffusion |
 | tensor | `operations_scalar.c`, `operations_broadcast.c` | `tensor_<op>_scalar` et `tensor_<op>_broadcast`, générées |
 | tensor | `scalar.c`, `check_scalar.c` | opération entre un tenseur et un scalaire, et ses vérifications |

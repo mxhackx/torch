@@ -178,20 +178,25 @@ Limites connues (voir `ISSUES.md`) :
 
 | Fonction | Formule ou résultat |
 | --- | --- |
-| `stats_var` | Variance Σ (x_i − x̄)² / (n − ddof). |
-| `stats_std` | Écart-type √var. |
-| `stats_squared_deviation` | Σ (x_i − c)² / (n − ddof). |
+| `stats_var` | Variance Σ (x_i − x̄)² / (n − ddof) (`var.c`). |
+| `stats_std` | Écart-type √var (`var.c`). |
+| `stats_squared_deviation` | Σ (x_i − c)² / (n − ddof) (`var.c`). |
 | `stats_mean_absolute_deviation` | Σ abs(x_i − c) / n (`deviation.c`). |
 | `stats_median_absolute_deviation` | Médiane des abs(x_i − c), sans facteur d'échelle (`deviation.c`). |
 | `stats_coefficient_of_variation` | σ / x̄. |
 | `stats_skew` | Asymétrie m_3 / m_2^1,5, avec m_k = Σ (x_i − x̄)^k / n. |
 | `stats_kurtosis` | Aplatissement m_4 / m_2² − 3. |
 
-Les deux écarts absolus partagent une fonction `static` (`sub_center`) qui valide les
+Les écarts partagent `stats_sub_center` (`center.c`, interne) qui valide les
 arguments, calcule le centre avec `keepdim = true` (moyenne, médiane ou mode) et rend
 `x − c` par `tensor_sub_broadcast` (ou `tensor_sub_scalar` pour une valeur donnée). La
 version moyenne somme `abs(x − c)` et divise par `n` ; la version médiane prend le
 percentile 50 de `abs(x − c)`. `CENTER_MEAN` demande un tenseur flottant (`stats_mean`).
+
+`stats_squared_deviation` élève `x − c` au carré, somme, puis divise par `n − ddof` ;
+`ddof ≥ n` est une erreur. `stats_var` est le cas `CENTER_MEAN`, `stats_std` en prend la
+racine. `caller` (premier paramètre de `stats_var` et `stats_squared_deviation`, NULL permis)
+nomme la fonction dans les messages d'erreur. Le résultat est en float64.
 
 ## Cumuls, tri et comptage
 

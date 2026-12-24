@@ -3,7 +3,6 @@
  * @brief Valeur la plus fréquente d'un tenseur, le long d'un axe.
  */
 #include "main.h"
-#include "include/proto.h"
 
 /**
  * @brief Cherche la plus longue série de valeurs égales dans une ligne triée.

@@ -107,14 +107,17 @@ API bool stats_outlier_bounds(const tensor_t *tensor, double tukey_factor,
                               int axis, tensor_t **lower, tensor_t **upper);
 
 /* Dispersion et forme de la distribution */
-/** @brief Variance Σ (x_i − x̄)² / (n − ddof). */
-API tensor_t *stats_var(const tensor_t *tensor, int64_t ddof, int axis,
-                        bool keepdim);
+/** @brief Interne : x − c, c = centre diffusé sur l'axe (valide tenseur, axe, centre). */
+tensor_t *stats_sub_center(const char *caller, const tensor_t *tensor,
+                           center_t center, double value, int *axis);
+/** @brief Variance Σ (x_i − x̄)² / (n − ddof). caller (ou NULL) nomme la fonction dans les erreurs. */
+API tensor_t *stats_var(const char *caller, const tensor_t *tensor, int64_t ddof,
+                        int axis, bool keepdim);
 /** @brief Écart-type √var. */
 API tensor_t *stats_std(const tensor_t *tensor, int64_t ddof, int axis,
                         bool keepdim);
-/** @brief Σ (x_i − c)² / (n − ddof). */
-API tensor_t *stats_squared_deviation(const tensor_t *tensor, int64_t ddof,
+/** @brief Σ (x_i − c)² / (n − ddof). caller (ou NULL) nomme la fonction dans les erreurs. */
+API tensor_t *stats_squared_deviation(const char *caller, const tensor_t *tensor, int64_t ddof,
                                       center_t center, double value,
                                       int axis, bool keepdim);
 /** @brief Σ abs(x_i − c) / n. */

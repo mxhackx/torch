@@ -13,6 +13,7 @@
     #include <string.h>
     #include <inttypes.h>
     #include <math.h>
+    #include <float.h>
 /** @brief Exporte un symbole de la bibliothèque. */
     #define API __attribute__((visibility("default")))
 /** @brief Fait vérifier un format printf par le compilateur. */
