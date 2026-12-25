@@ -13,7 +13,10 @@ dans `random`.
 **État : une partie des fonctions est écrite** (`stats_prod`, `stats_mean`,
 `stats_average`, `stats_mode`, `stats_any`, `stats_all`, le tri, les percentiles
 et quantiles, `stats_median`, `stats_iqr`, `stats_outlier_bounds`,
-`stats_robust_scale` et les deux écarts absolus). Les autres sont prototypées :
+`stats_robust_scale`, `stats_var`, `stats_std`, `stats_squared_deviation`, les deux écarts absolus,
+`stats_coefficient_of_variation`, `stats_ptp`, `stats_count_nonzero`, les trois échelles et
+`stats_zscore`, `stats_zscore_value`, `stats_class_centers`, `stats_se_mean`, `stats_se_freq`
+et la transformée de Fisher). Les autres sont prototypées :
 les formules et les comportements ci-dessous sont la spécification à suivre,
 proche de NumPy et SciPy.
 
@@ -222,8 +225,8 @@ nomme la fonction dans les messages d'erreur. Le résultat est en float64.
 | `stats_pearson` | Corrélation cov(x, y) / (σ_x σ_y). |
 | `stats_cov_matrix` | C_jk = cov(variable j, variable k) ; rowvar : une variable par ligne. |
 | `stats_corrcoef` | R_jk = C_jk / √(C_jj C_kk). |
-| `stats_zscore` | (x_i − x̄) / σ. |
-| `stats_zscore_value` | (x − x̄) / σ pour une valeur x donnée. |
+| `stats_zscore` | (x_i − x̄) / σ (`scale.c`). Un écart-type nul donne `NaN` ou `inf`. |
+| `stats_zscore_value` | (x − x̄) / σ pour une valeur `value`, tenseur diffusé contre la moyenne (`scale.c`). |
 | `stats_robust_scale` | (x_i − médiane) / IQR (`iqr.c`). Un IQR nul donne `inf` ou `NaN`. |
 | `stats_mean_scale` | (x_i − x̄) / (max − min). |
 | `stats_minmax_scale` | (x_i − min) / (max − min). |
@@ -235,7 +238,7 @@ nomme la fonction dans les messages d'erreur. Le résultat est en float64.
 
 | Fonction | Formule ou résultat |
 | --- | --- |
-| `stats_se_mean` | std / √n, multiplié par √((N − n) / (N − 1)) si population = N > 0. |
+| `stats_se_mean` | std / √n, multiplié par √((N − n) / (N − 1)) si population = N > 0 (`se.c`). `N < n` ou `n = 0` : erreur et `NaN`. |
 | `stats_se_freq` | √(p(1 − p) / n), même correction que stats_se_mean. |
 | `stats_ci_mean` | mean ± c · se ; c = quantile normal si sigma_known, sinon Student à n − 1 ddl. |
 | `stats_ci_freq` | freq ± z · se ; conservative remplace p par 0,5. |
@@ -251,5 +254,5 @@ nomme la fonction dans les messages d'erreur. Le résultat est en float64.
 | `stats_test_corr` | Test rho = rho0 : (atanh r − atanh rho0) · √(n − 3), loi normale. |
 | `stats_ci_corr` | tanh(atanh r ± z / √(n − 3)). |
 | `stats_critical_r` | Plus petit r significatif : t / √(n − 2 + t²). |
-| `stats_fisher_z` | ½ ln((1 + r) / (1 − r)). |
+| `stats_fisher_z` | ½ ln((1 + r) / (1 − r)) = atanh(r) (`fisher.c`). \|r\| > 1 : erreur et `NaN`. |
 | `stats_fisher_z_inverse` | tanh(z). |

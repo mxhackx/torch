@@ -217,6 +217,9 @@
     #define IS_PICK(op) ((op) == REDUCE_MAX || (op) == REDUCE_MIN \
         || (op) == REDUCE_ARGMAX || (op) == REDUCE_ARGMIN)
 
+    #define IS_CMP(op) ((op) == REDUCE_EQUAL || (op) == REDUCE_NE \
+        || (op) == REDUCE_GREATER || (op) == REDUCE_LESS)
+    
     /** @brief Vrai pour les réductions qui testent les éléments (any, all). */
     #define IS_TRUTH(op) ((op) == REDUCE_ANY || (op) == REDUCE_ALL)
 

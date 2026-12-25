@@ -148,6 +148,47 @@ static const char *line_start(const tensor_t *tensor, int axis, uint64_t indices
 }
 
 /**
+ * @brief Compte, sur une ligne, les éléments qui vérifient la comparaison avec value.
+ *
+ * @param first Premier élément de la ligne.
+ * @param step Pas entre deux éléments, en octets.
+ * @param count Nombre d'éléments.
+ * @param tensor Tenseur source (dtype de lecture).
+ * @param op REDUCE_EQUAL, NE, GREATER ou LESS.
+ * @param out Destination de l'effectif.
+ * @param out_dtype Dtype de la destination.
+ * @param value Valeur comparée.
+ */
+static void cmp_line(const char *first, size_t step, uint64_t count,
+    const tensor_t *tensor, tensor_reduce_t op, char *out, dtype_t out_dtype, double value)
+{
+    int64_t total = 0;
+    double elmt;
+
+    for (uint64_t k = 0; k < count; k++){
+        elmt = READ_AS(double, first + k * step, tensor->dtype);
+
+        switch (op){
+            case REDUCE_EQUAL:
+                total += elmt == value ? 1 : 0;
+                break;
+            case REDUCE_GREATER:
+                total += elmt > value ? 1 : 0;
+                break;
+            case REDUCE_LESS:
+                total += elmt < value ? 1 : 0;
+                break;
+            case REDUCE_NE:
+                total += elmt != value ? 1 : 0;
+                break;
+            default:
+                break;
+        }
+    }
+    tensor_store_value(out, out_dtype, total, total);
+}
+
+/**
  * @brief Réduit un tenseur le long d'un axe.
  *
  * @param caller Nom de la fonction publique.
@@ -155,10 +196,11 @@ static const char *line_start(const tensor_t *tensor, int axis, uint64_t indices
  * @param axis Axe réduit, négatif depuis la fin.
  * @param keepdim true pour garder l'axe avec une taille de 1.
  * @param op Réduction.
+ * @param value Valeur comparée, lue seulement pour REDUCE_EQUAL, NE, GREATER et LESS.
  * @return Un nouveau tenseur contigu, ou NULL en cas d'échec.
  */
 tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
-    bool keepdim, tensor_reduce_t op)
+    bool keepdim, tensor_reduce_t op, double value)
 {
     uint64_t shape[MAX_NDIM] = {0};
     uint8_t ndim = 0;
@@ -183,6 +225,8 @@ tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
             pick_line(first, step, tensor->shape[axis], tensor, op, dst, out->dtype);
         else if (IS_TRUTH(op))
             truth_line(first, step, tensor->shape[axis], tensor, op, dst, out->dtype);
+        else if (IS_CMP(op))
+            cmp_line(first, step, tensor->shape[axis], tensor, op, dst, out->dtype, value);
         else
             fold_line(first, step, tensor->shape[axis], tensor, op, dst, out->dtype);
     }

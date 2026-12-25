@@ -15,7 +15,7 @@
  */
 tensor_t *tensor_sum(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("tensor_sum", tensor, axis, keepdim, REDUCE_SUM);
+    return tensor_reduce("tensor_sum", tensor, axis, keepdim, REDUCE_SUM, 0.0);
 }
 
 /**
@@ -29,7 +29,7 @@ tensor_t *tensor_sum(const tensor_t *tensor, int axis, bool keepdim)
  */
 tensor_t *tensor_mean(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("tensor_mean", tensor, axis, keepdim, REDUCE_MEAN);
+    return tensor_reduce("tensor_mean", tensor, axis, keepdim, REDUCE_MEAN, 0.0);
 }
 
 /**
@@ -43,7 +43,7 @@ tensor_t *tensor_mean(const tensor_t *tensor, int axis, bool keepdim)
  */
 tensor_t *tensor_max(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("tensor_max", tensor, axis, keepdim, REDUCE_MAX);
+    return tensor_reduce("tensor_max", tensor, axis, keepdim, REDUCE_MAX, 0.0);
 }
 
 /**
@@ -57,5 +57,5 @@ tensor_t *tensor_max(const tensor_t *tensor, int axis, bool keepdim)
  */
 tensor_t *tensor_min(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("tensor_min", tensor, axis, keepdim, REDUCE_MIN);
+    return tensor_reduce("tensor_min", tensor, axis, keepdim, REDUCE_MIN, 0.0);
 }

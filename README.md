@@ -65,6 +65,8 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `stats_prod`, `stats_mean`, `stats_average`, `stats_mode`, `stats_any`, `stats_all`, `stats_sort`, `stats_argsort` | Produit, moyenne, moyenne pondérée, valeur la plus fréquente, au moins un / tous non nuls, tri et indices de tri, le long d'un axe |
 | `stats_percentile`, `stats_quantile`, `stats_quartile`, `stats_median`, `stats_iqr`, `stats_outlier_bounds`, `stats_robust_scale` | Percentiles (5 méthodes d'interpolation), quantiles, quartiles, médiane, écart interquartile, bornes de Tukey, mise à l'échelle robuste |
 | `stats_var`, `stats_std`, `stats_squared_deviation` | Variance, écart-type et somme des carrés des écarts autour d'un centre (`ddof`) |
+| `stats_coefficient_of_variation`, `stats_ptp`, `stats_count_nonzero`, `stats_zscore`, `stats_zscore_value`, `stats_mean_scale`, `stats_minmax_scale` | Coefficient de variation, étendue, comptage des valeurs non nulles, z-score et échelles |
+| `stats_se_mean`, `stats_se_freq`, `stats_class_centers`, `stats_fisher_z`, `stats_fisher_z_inverse` | Erreurs standard (population finie), centres de classes, transformée de Fisher |
 | `stats_mean_absolute_deviation`, `stats_median_absolute_deviation` | Écart absolu moyen ou médian autour d'une moyenne, d'une médiane, d'un mode ou d'une valeur |
 | `tensor_dot`, `tensor_matmul` | Produit scalaire, produit de matrices |
 | `tensor_expand`, `tensor_broadcast`, `tensor_broadcast_to`, `tensor_broadcast_shape` | Diffusion |

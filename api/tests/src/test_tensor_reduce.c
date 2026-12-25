@@ -147,11 +147,11 @@ Test(tensor_reduce, prod_on_each_axis)
     const int64_t axis1[2] = {27, 98};
     const int64_t empty_prod[1] = {1};
 
-    expect_i64(tensor_reduce("test", t, 0, false, REDUCE_PROD), 3, axis0);
-    expect_i64(tensor_reduce("test", t, -1, false, REDUCE_PROD), 2, axis1);
+    expect_i64(tensor_reduce("test", t, 0, false, REDUCE_PROD, 0.0), 3, axis0);
+    expect_i64(tensor_reduce("test", t, -1, false, REDUCE_PROD, 0.0), 2, axis1);
     tensor_release(t);
     t = tensor_zeros(1, (const uint64_t[]){0}, DT_INT32);
-    expect_i64(tensor_reduce("test", t, 0, false, REDUCE_PROD), 1, empty_prod);
+    expect_i64(tensor_reduce("test", t, 0, false, REDUCE_PROD, 0.0), 1, empty_prod);
     tensor_release(t);
 }
 
@@ -160,14 +160,14 @@ Test(tensor_reduce, prod_float_and_invalid_reduction)
     const double v[3] = {1.5, -2.0, 4.0};
     const uint64_t shape[1] = {3};
     tensor_t *t = tensor_from_data(v, sizeof(v), 1, shape, DT_FLOAT64);
-    tensor_t *p = tensor_reduce("test", t, 0, false, REDUCE_PROD);
+    tensor_t *p = tensor_reduce("test", t, 0, false, REDUCE_PROD, 0.0);
 
     cr_assert_not_null(p, "%s", last_error());
     cr_assert_eq(p->dtype, DT_FLOAT64);
     cr_assert_float_eq(*(const double *)tensor_const_data(p), -12.0, 1e-12);
     clear_error();
-    cr_assert_null(tensor_reduce("test", t, 0, false, REDUCE_COUNT));
-    cr_assert_str_eq(last_error(), "test: invalid reduction 9");
+    cr_assert_null(tensor_reduce("test", t, 0, false, REDUCE_COUNT, 0.0));
+    cr_assert(strstr(last_error(), "test: invalid reduction"), "%s", last_error());
     tensor_release(p);
     tensor_release(t);
 }
@@ -180,7 +180,7 @@ Test(tensor_reduce, sum_and_prod_of_bool_give_int64)
     tensor_t *t = tensor_from_data(v, sizeof(v), 2, shape23, DT_BOOL);
 
     expect_i64(tensor_sum(t, 1, false), 2, count);
-    expect_i64(tensor_reduce("test", t, 1, false, REDUCE_PROD), 2, all);
+    expect_i64(tensor_reduce("test", t, 1, false, REDUCE_PROD, 0.0), 2, all);
     tensor_release(t);
 }
 
@@ -192,7 +192,7 @@ Test(tensor_reduce, empty_axis_with_non_empty_result)
     tensor_t *t = tensor_empty(2, shape, DT_INT32);
 
     expect_i64(tensor_sum(t, 0, false), 3, zeros);
-    expect_i64(tensor_reduce("test", t, 0, false, REDUCE_PROD), 3, ones);
+    expect_i64(tensor_reduce("test", t, 0, false, REDUCE_PROD, 0.0), 3, ones);
     cr_assert_null(tensor_argmin(t, 0, false));
     cr_assert_str_eq(last_error(), "tensor_argmin: axis 0 is empty");
     tensor_release(t);
@@ -210,5 +210,20 @@ Test(tensor_reduce, mean_of_empty_axis_is_nan)
     d = tensor_const_data(m);
     cr_assert(isnan(d[0]) && isnan(d[1]));
     tensor_release(m);
+    tensor_release(t);
+}
+
+Test(tensor_reduce, comparison_counts)
+{
+    tensor_t *t = ints();
+    const int64_t equal[2] = {0, 2};
+    const int64_t greater[2] = {2, 2};
+    const int64_t less[2] = {1, 1};
+    const int64_t different[2] = {3, 1};
+
+    expect_i64(tensor_reduce("test", t, 1, false, REDUCE_EQUAL, 7.0), 2, equal);
+    expect_i64(tensor_reduce("test", t, 1, false, REDUCE_GREATER, 2.0), 2, greater);
+    expect_i64(tensor_reduce("test", t, 1, false, REDUCE_LESS, 3.0), 2, less);
+    expect_i64(tensor_reduce("test", t, 1, false, REDUCE_NE, 7.0), 2, different);
     tensor_release(t);
 }

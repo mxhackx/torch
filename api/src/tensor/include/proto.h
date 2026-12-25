@@ -32,7 +32,7 @@ dtype_t reduce_dtype(dtype_t dtype, tensor_reduce_t op);
 bool check_reduce(const char *caller, const tensor_t *tensor, int *axis,
     tensor_reduce_t op);
 tensor_t *tensor_reduce(const char *caller, const tensor_t *tensor, int axis,
-    bool keepdim, tensor_reduce_t op);
+    bool keepdim, tensor_reduce_t op, double value);
 int64_t to_int(double f);
 bool check_shape_args(const char *caller, uint8_t ndim, const uint64_t *shape, dtype_t dtype);
 bool tensor_position(const char *caller, const tensor_t *t, const int64_t *indices,
@@ -310,8 +310,8 @@ API tensor_t *tensor_where(const tensor_t *cond, const tensor_t *a,
 
 /**
  * @name Opérations avec un scalaire et avec diffusion (n° 30-33, 58)
- * Générées depuis binary_op_list.def : tensor_<nom>_scalar (tenseur, valeur,
- * dtype) et tensor_<nom>_broadcast (a, b), pour add, sub, mul, div, mod et pow.
+ * Générées depuis binary_op_list.def : tensor_\<nom\>_scalar (tenseur, valeur,
+ * dtype) et tensor_\<nom\>_broadcast (a, b), pour add, sub, mul, div, mod et pow.
  * @{
  */
     #define BINARY_OP(enu, name, op_i, op_f) \

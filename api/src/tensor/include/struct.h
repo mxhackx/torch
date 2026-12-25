@@ -75,6 +75,10 @@ typedef enum tensor_reduce {
     REDUCE_PROD,
     REDUCE_ANY,
     REDUCE_ALL,
+    REDUCE_EQUAL,
+    REDUCE_NE,
+    REDUCE_GREATER,
+    REDUCE_LESS,
     REDUCE_COUNT
 } tensor_reduce_t;
 

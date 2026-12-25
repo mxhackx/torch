@@ -81,3 +81,27 @@ tensor_t *stats_std(const tensor_t *tensor, int64_t ddof, int axis, bool keepdim
     tensor_release(var);
     return std;
 }
+
+/**
+ * @brief Coefficient de variation σ / x̄ le long d'un axe (écart-type de population).
+ *
+ * @param tensor Tenseur source flottant, non vide.
+ * @param axis Axe réduit, négatif depuis la fin.
+ * @param keepdim true pour garder l'axe avec une taille de 1.
+ * @return Un nouveau tenseur float64, ou NULL en cas d'échec.
+ * @note Une moyenne nulle donne NaN ou inf.
+ */
+tensor_t *stats_coefficient_of_variation(const tensor_t *tensor, int axis, bool keepdim)
+{
+    tensor_t *std = stats_std(tensor, 0, axis, keepdim);
+    tensor_t *mean;
+    tensor_t *out;
+
+    if (!std)
+        return NULL;
+    mean = stats_mean(tensor, axis, keepdim);
+    out = mean ? tensor_div(std, mean) : NULL;
+    tensor_release(mean);
+    tensor_release(std);
+    return out;
+}

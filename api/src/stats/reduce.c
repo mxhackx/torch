@@ -15,7 +15,7 @@
  */
 tensor_t *stats_prod(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("stats_prod", tensor, axis, keepdim, REDUCE_PROD);
+    return tensor_reduce("stats_prod", tensor, axis, keepdim, REDUCE_PROD, 0.0);
 }
 
 /**
@@ -29,7 +29,7 @@ tensor_t *stats_prod(const tensor_t *tensor, int axis, bool keepdim)
  */
 tensor_t *stats_mean(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("stats_mean", tensor, axis, keepdim, REDUCE_MEAN);
+    return tensor_reduce("stats_mean", tensor, axis, keepdim, REDUCE_MEAN, 0.0);
 }
 
 /**
@@ -55,9 +55,9 @@ static bool weighted_sums(const char *caller, const tensor_t *tensor,
     if (product)
         spread = tensor_broadcast_to(weights, product->ndim, product->shape);
     if (spread)
-        *num = tensor_reduce(caller, product, axis, keepdim, REDUCE_SUM);
+        *num = tensor_reduce(caller, product, axis, keepdim, REDUCE_SUM, 0.0);
     if (*num)
-        *den = tensor_reduce(caller, spread, axis, keepdim, REDUCE_SUM);
+        *den = tensor_reduce(caller, spread, axis, keepdim, REDUCE_SUM, 0.0);
     tensor_release(spread);
     tensor_release(product);
     if (!*den){
@@ -148,7 +148,7 @@ tensor_t *stats_average(const tensor_t *tensor, const tensor_t *weights,
  */
 tensor_t *stats_any(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("stats_any", tensor, axis, keepdim, REDUCE_ANY);
+    return tensor_reduce("stats_any", tensor, axis, keepdim, REDUCE_ANY, 0.0);
 }
 
 /**
@@ -162,5 +162,5 @@ tensor_t *stats_any(const tensor_t *tensor, int axis, bool keepdim)
  */
 tensor_t *stats_all(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("stats_all", tensor, axis, keepdim, REDUCE_ALL);
+    return tensor_reduce("stats_all", tensor, axis, keepdim, REDUCE_ALL, 0.0);
 }

@@ -16,7 +16,7 @@ dtype_t reduce_dtype(dtype_t dtype, tensor_reduce_t op)
 {
     if (op == REDUCE_ANY || op == REDUCE_ALL)
         return DT_BOOL;
-    if (op == REDUCE_ARGMAX || op == REDUCE_ARGMIN)
+    if (op == REDUCE_ARGMAX || op == REDUCE_ARGMIN || op == REDUCE_EQUAL || op == REDUCE_LESS || op == REDUCE_GREATER || op == REDUCE_NE)
         return DT_INT64;
     if ((op == REDUCE_SUM || op == REDUCE_PROD) && !dtype_is_float(dtype))
         return DT_INT64;

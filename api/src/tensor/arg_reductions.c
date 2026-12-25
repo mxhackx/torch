@@ -15,7 +15,7 @@
  */
 tensor_t *tensor_argmax(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("tensor_argmax", tensor, axis, keepdim, REDUCE_ARGMAX);
+    return tensor_reduce("tensor_argmax", tensor, axis, keepdim, REDUCE_ARGMAX, 0.0);
 }
 
 /**
@@ -29,5 +29,5 @@ tensor_t *tensor_argmax(const tensor_t *tensor, int axis, bool keepdim)
  */
 tensor_t *tensor_argmin(const tensor_t *tensor, int axis, bool keepdim)
 {
-    return tensor_reduce("tensor_argmin", tensor, axis, keepdim, REDUCE_ARGMIN);
+    return tensor_reduce("tensor_argmin", tensor, axis, keepdim, REDUCE_ARGMIN, 0.0);
 }
