@@ -305,6 +305,24 @@ tensor_t *stats_axis_back(const tensor_t *last, int axis);
 /** @brief x − c, c = centre diffusé sur l'axe (valide tenseur, axe, centre). */
 tensor_t *stats_sub_center(const char *caller, const tensor_t *tensor,
                            center_t center, double value, int *axis);
+/** @brief Interne : tenseur utilisable et axe dans [-ndim, ndim[, l'axe est normalisé en positif. */
+bool stats_check_axis(const char *caller, const tensor_t *tensor, int *axis);
+/** @brief Interne : Σ t·w et Σ w, poids diffusés vers la shape du produit (num et den à libérer). */
+bool stats_weighted_sums(const char *caller, const tensor_t *tensor,
+                         const tensor_t *weights, int axis, bool keepdim,
+                         tensor_t **num, tensor_t **den);
+/** @brief Interne : moyenne pondérée, ou simple si weights est NULL ; caller nomme la fonction dans les erreurs. */
+tensor_t *stats_weighted_mean(const char *caller, const tensor_t *tensor,
+                              const tensor_t *weights, int axis, bool keepdim);
+/** @brief Interne : tensor converti en float64 s'il ne l'est pas ; le consomme. */
+tensor_t *stats_to_float(tensor_t *tensor);
+/** @brief Interne : stats_moment dont caller nomme la fonction dans les erreurs. */
+tensor_t *stats_moment_as(const char *caller, const tensor_t *tensor,
+                          const tensor_t *weights, int64_t order,
+                          center_t center, double value, int axis,
+                          bool keepdim);
+/** @brief Interne : vrai si un élément du tenseur flottant est nul. */
+bool stats_has_zero(const tensor_t *tensor);
 /** @} */
 
 #endif

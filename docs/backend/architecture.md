@@ -72,10 +72,15 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | stats | `percentile.c` | `stats_percentile`, seule dans son fichier (plus de 60 lignes) |
 | stats | `quantile.c` | `stats_quantile`, `stats_quartile`, `stats_median` |
 | stats | `iqr.c` | `stats_iqr`, `stats_outlier_bounds`, `stats_robust_scale` |
+| stats | `axis.c`, `weights.c` | `stats_check_axis` (tenseur utilisable et axe valide, normalisé) ; `stats_weighted_mean`, sommes pondérées diffusées et conversions partagées par les moyennes |
 | stats | `center.c` | `stats_sub_center` : x − c diffusé sur l'axe |
 | stats | `deviation.c` | écarts absolus moyen et médian autour d'un centre |
 | stats | `fisher.c`, `se.c` | transformée de Fisher ; erreurs standard `stats_se_mean` et `stats_se_freq` |
 | stats | `scale.c`, `ptp.c`, `classes.c` | `zscore`, `zscore_value`, `mean_scale`, `minmax_scale` ; `ptp`, `count_nonzero` ; `class_centers` |
+| stats | `moment.c` | `stats_moment` (via `stats_moment_as`, qui nomme l'appelant), `stats_skew`, `stats_kurtosis` |
+| stats | `cumulative.c` | `stats_cumsum`, `stats_cumprod`, `stats_cummax`, `stats_cummin`, `stats_cumsum_desc`, tous sur un seul parcours `cumulate` |
+| stats | `correlation.c` | `stats_cov`, `stats_pearson`, `stats_linregress` sur deux vecteurs 1D |
+| stats | `cov.c` | `stats_gmean`, `stats_hmean`, `stats_qmean`, `stats_weighted_var` (à renommer `means.c`) |
 | stats | `var.c` | `stats_squared_deviation`, `stats_var`, `stats_std`, `stats_coefficient_of_variation` |
 | tensor | `broadcast_op.c` | opération binaire avec diffusion |
 | tensor | `operations_scalar.c`, `operations_broadcast.c` | `tensor_<op>_scalar` et `tensor_<op>_broadcast`, générées |

@@ -68,6 +68,9 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `stats_coefficient_of_variation`, `stats_ptp`, `stats_count_nonzero`, `stats_zscore`, `stats_zscore_value`, `stats_mean_scale`, `stats_minmax_scale` | Coefficient de variation, étendue, comptage des valeurs non nulles, z-score et échelles |
 | `stats_se_mean`, `stats_se_freq`, `stats_class_centers`, `stats_fisher_z`, `stats_fisher_z_inverse` | Erreurs standard (population finie), centres de classes, transformée de Fisher |
 | `stats_mean_absolute_deviation`, `stats_median_absolute_deviation` | Écart absolu moyen ou médian autour d'une moyenne, d'une médiane, d'un mode ou d'une valeur |
+| `stats_gmean`, `stats_hmean`, `stats_qmean`, `stats_weighted_var`, `stats_moment`, `stats_skew`, `stats_kurtosis` | Moyennes géométrique, harmonique et quadratique (pondérées), variance pondérée, moments, asymétrie et aplatissement |
+| `stats_cumsum`, `stats_cumprod`, `stats_cummax`, `stats_cummin`, `stats_cumsum_desc` | Cumuls le long d'un axe |
+| `stats_cov`, `stats_pearson`, `stats_linregress` | Covariance, corrélation de Pearson et régression linéaire de deux vecteurs |
 | `tensor_dot`, `tensor_matmul` | Produit scalaire, produit de matrices |
 | `tensor_expand`, `tensor_broadcast`, `tensor_broadcast_to`, `tensor_broadcast_shape` | Diffusion |
 | `tensor_contiguous`, `tensor_make_contiguous`, `tensor_cast`, `tensor_allclose` | Copie contiguë, conversion, égalité approchée |

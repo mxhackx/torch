@@ -96,6 +96,20 @@ Test(stats_reduce, average_of_integers_is_a_float_and_keepdim)
     tensor_release(t);
 }
 
+Test(stats_reduce, average_without_weights_is_the_plain_mean)
+{
+    tensor_t *m = matrix();
+    tensor_t *plain = stats_mean(m, 1, false);
+    tensor_t *avg = stats_average(m, NULL, 1, false);
+
+    cr_assert_not_null(avg, "%s", last_error());
+    cr_assert_eq(tensor_numel(avg), tensor_numel(plain));
+    cr_assert_arr_eq(tensor_const_data(avg), tensor_const_data(plain), tensor_numel(avg) * sizeof(double));
+    tensor_release(avg);
+    tensor_release(plain);
+    tensor_release(m);
+}
+
 Test(stats_reduce, average_errors)
 {
     tensor_t *m = matrix();
@@ -105,14 +119,12 @@ Test(stats_reduce, average_errors)
     tensor_t *z = tensor_from_data(zeros, sizeof(zeros), 2, shape23, DT_FLOAT64);
     tensor_t *w4 = tensor_from_data(bad, sizeof(bad), 1, s4, DT_FLOAT64);
 
-    cr_assert_null(stats_average(m, NULL, 0, false));
-    cr_assert_str_eq(last_error(), "stats_average: weights is NULL");
     cr_assert_null(stats_average(m, z, 1, false));
     cr_assert_str_eq(last_error(), "stats_average: weights sum to zero");
     cr_assert_null(stats_average(m, w4, 1, false));
     cr_assert_not_null(strstr(last_error(), "incompatible"));
     cr_assert_null(stats_average(m, z, 2, false));
-    cr_assert_not_null(strstr(last_error(), "stats_average: axis 2"));
+    cr_assert_not_null(strstr(last_error(), "stats_average: invalid axis got 2"));
     cr_assert_null(stats_average(NULL, z, 0, false));
     tensor_release(w4);
     tensor_release(z);

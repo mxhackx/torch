@@ -57,8 +57,13 @@ En cas d'erreur : `set_error` avec le nom de la fonction et la cause, puis
 
 ### Moyenne pondérée
 
-`stats_average` calcule `sum(t * w) / sum(w)` le long de l'axe, en quatre
-étapes (`reduce.c`) :
+`stats_average` appelle `stats_weighted_mean` (`weights.c`), que partagent `stats_gmean`,
+`stats_hmean`, `stats_qmean` et `stats_weighted_var` : chacune transforme les données
+(`ln x`, `1/x`, `x²`), prend la moyenne pondérée, puis inverse la transformation.
+
+Avec `weights == NULL`, c'est la moyenne simple (`tensor_mean`, après conversion en
+`float64` d'un tenseur entier). Sinon, `stats_weighted_mean` calcule `sum(t * w) / sum(w)`
+le long de l'axe, en quatre étapes :
 
 1. `tensor_mul_broadcast(t, w)` : les poids peuvent avoir une shape plus
    petite, alignée à droite (`(3)` pour `(n, 3)`) ; un poids par ligne doit
@@ -256,3 +261,20 @@ nomme la fonction dans les messages d'erreur. Le résultat est en float64.
 | `stats_critical_r` | Plus petit r significatif : t / √(n − 2 + t²). |
 | `stats_fisher_z` | ½ ln((1 + r) / (1 − r)) = atanh(r) (`fisher.c`). \|r\| > 1 : erreur et `NaN`. |
 | `stats_fisher_z_inverse` | tanh(z). |
+
+## Moments, cumuls et corrélation
+
+- **Moments** (`moment.c`) : `stats_moment` calcule `(x − c)^order` puis le
+  passe à `stats_weighted_mean`. Avec des poids et `CENTER_MEAN`, `c` est la
+  moyenne pondérée ; sinon `stats_sub_center` fournit le centre. `stats_skew`
+  et `stats_kurtosis` combinent `m_2` et `m_3` ou `m_4` (sans poids). Une ligne
+  constante donne NaN (0/0).
+- **Cumuls** (`cumulative.c`) : l'axe est mis en dernier (`stats_axis_last`),
+  chaque ligne est parcourue une fois, puis l'ordre d'origine est rétabli. Somme
+  et produit rendent float64 (source flottante) ou int64 (source entière, repli
+  modulo 2^64) ; maximum et minimum gardent le dtype de la source. Un NaN
+  rencontré reste maximum ou minimum. `stats_cumsum_desc` parcourt à l'envers.
+- **Corrélation** (`correlation.c`) : `stats_cov`, `stats_pearson` et
+  `stats_linregress` prennent deux vecteurs 1D de même longueur, centrés en
+  float64. `stats_cov` refuse `ddof` hors de `[0, n[`. `stats_pearson` donne NaN
+  si un vecteur est constant ; `stats_linregress` refuse un `x` constant.

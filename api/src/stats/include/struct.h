@@ -44,4 +44,12 @@ typedef enum center {
     CENTER_COUNT /**< Nombre de centres : sert à valider. */
 } center_t;
 
+/** @brief Opération d'un cumul le long d'un axe. */
+typedef enum cum {
+    CUM_SUM = 0, /**< y_i = x_1 + … + x_i. */
+    CUM_PROD, /**< y_i = x_1 · … · x_i. */
+    CUM_MAX, /**< Maximum des i premiers éléments. */
+    CUM_MIN /**< Minimum des i premiers éléments. */
+} cum_t;
+
 #endif

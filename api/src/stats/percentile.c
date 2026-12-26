@@ -40,7 +40,7 @@ static dtype_t perc_dtype(dtype_t dtype, interp_t method)
  */
 static bool check_percentile(const char *caller, const tensor_t *tensor, double p, interp_t method, int *axis)
 {
-    if (!tensor_usable(caller, tensor))
+    if (!stats_check_axis(caller, tensor, axis))
         return false;
     if (tensor_is_empty(tensor)){
         set_error("%s: tensor is empty", caller);
@@ -54,12 +54,6 @@ static bool check_percentile(const char *caller, const tensor_t *tensor, double 
         set_error("%s: invalid method", caller);
         return false;
     }
-    if (*axis < -tensor->ndim || *axis >= tensor->ndim){
-        set_error("%s: invalid axis got %d must be between [%d, %d[", caller, *axis, -tensor->ndim, tensor->ndim);
-        return false;
-    }
-    if (*axis < 0)
-        *axis += tensor->ndim;
     return true;
 }
 

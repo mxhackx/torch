@@ -22,18 +22,12 @@ tensor_t *stats_sub_center(const char *caller, const tensor_t *tensor, center_t 
     tensor_t *t_center = NULL;
     tensor_t *out;
 
-    if (!tensor_usable(caller, tensor))
+    if (!stats_check_axis(caller, tensor, axis))
         return NULL;
     if (tensor_is_empty(tensor)){
         set_error("%s: tensor is empty", caller);
         return NULL;
     }
-    if (*axis >= tensor->ndim || *axis < -tensor->ndim){
-        set_error("%s: invalid axis got %d must be between [%d, %d[", caller, *axis, -tensor->ndim, tensor->ndim);
-        return NULL;
-    }
-    if (*axis < 0)
-        *axis += tensor->ndim;
     if ((unsigned)center >= CENTER_COUNT){
         set_error("%s: invalid center", caller);
         return NULL;
