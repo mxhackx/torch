@@ -12,6 +12,8 @@ calculent les mêmes données ; la colonne « contrôle » vérifie que le résu
 est identique.
 """
 import argparse
+import datetime
+import platform
 import importlib.util
 import os
 import statistics
@@ -71,6 +73,27 @@ def run_python(op, check, repeat):
     return statistics.median(times), check(result)
 
 
+def cpu_name():
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or "inconnu"
+
+
+def environment(args):
+    """Décrit la machine et les réglages, pour savoir d'où viennent les mesures."""
+    gcc = subprocess.run(["gcc", "--version"], capture_output=True, text=True).stdout
+    return (f"- Date : {datetime.date.today()}\n"
+            f"- Processeur : {cpu_name()} ({os.cpu_count()} cœurs logiques, un seul utilisé)\n"
+            f"- Compilateur : {gcc.splitlines()[0]}, bibliothèque en `-O2` (Makefile de `api/`)\n"
+            f"- Python {platform.python_version()}, NumPy {np.__version__}\n"
+            f"- Mesures : médiane de {args.repeat} exécutions, chrono autour de l'opération seule\n")
+
+
 def fmt(ms):
     return "-" if ms is None else f"{ms:,.2f}".replace(",", " ")
 
@@ -120,7 +143,10 @@ def main():
     print(table + "\n" + note)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
-            f.write("# Comparaison libtorch, NumPy et Matrix\n\n" + table + "\n" + note)
+            f.write("# Comparaison libtorch, NumPy et Matrix\n\n"
+                    "Généré par `make bench-save` (voir [README](README.md)).\n\n"
+                    "## Environnement\n\n" + environment(args) + "\n"
+                    "## Résultats\n\n" + table + "\n" + note)
 
 
 if __name__ == "__main__":

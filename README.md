@@ -152,11 +152,11 @@ sont identiques. Exemple (un seul cœur, `-O2`, médiane de 3 mesures,
 
 | dtype | Python pur | NumPy | libtorch |
 | --- | ---: | ---: | ---: |
-| int32 | non mesuré (> 1 min) | 2 520 ms | 1 600 ms |
-| float64 | non mesuré (> 1 min) | 1 380 ms | 1 450 ms |
+| int32 | non mesuré (trop lent) | 653 ms | 607 ms |
+| float64 | non mesuré (trop lent) | 586 ms | 717 ms |
 
-`add` et `dot` sont en revanche 10 à 30 fois plus lents que NumPy : ils passent
-par le moteur générique élément par élément. Voir [bench/README.md](bench/README.md).
+`add` et `dot` sont en revanche 7 à 50 fois plus lents que NumPy : ils passent
+par le moteur générique élément par élément. Résultats complets : [bench/resultats.md](bench/resultats.md).
 
 ## Tests
 
