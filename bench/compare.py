@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Compare libtorch (C), NumPy et la classe Matrix (Python pur), fonction par fonction.
+
+Chaque dossier de bench/ (matmul/, dot/, add/...) contient :
+  bench.c  programme C : ./bench n [f64] -> "ms=<temps> checksum=<contrôle>"
+  case.py  NAME, SIZES, prepare(n, dtype) -> {"numpy": (op, contrôle), "matrix": ...}
+
+Usage : python3 compare.py [fonction ...] [--dtypes int32 float64] [--repeat 3]
+                           [--sizes N ...] [--out resultats.md]
+Sans nom de fonction, tous les dossiers sont comparés. Les trois versions
+calculent les mêmes données ; la colonne « contrôle » vérifie que le résultat
+est identique.
+"""
+import argparse
+import importlib.util
+import os
+import statistics
+import subprocess
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+API = os.path.join(HERE, "..", "api")
+sys.path.insert(0, HERE)
+
+
+def load_cases(names):
+    """Importe case.py de chaque dossier qui en possède un."""
+    cases = []
+    for name in sorted(os.listdir(HERE)):
+        path = os.path.join(HERE, name, "case.py")
+        if not os.path.isfile(path) or (names and name not in names):
+            continue
+        spec = importlib.util.spec_from_file_location(f"case_{name}", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.DIR = os.path.join(HERE, name)
+        cases.append(module)
+    return cases
+
+
+def build_c(case):
+    """Compile bench.c du dossier contre api/libtorch.so."""
+    exe = os.path.join(case.DIR, "bench")
+    subprocess.run(["make", "-C", API], check=True, capture_output=True)
+    subprocess.run(
+        ["gcc", "-std=c11", "-O2", os.path.join(case.DIR, "bench.c"),
+         "-I" + API, "-I" + os.path.join(API, "include"),
+         "-I" + os.path.join(API, "src", "tensor", "include"),
+         "-L" + API, "-ltorch", "-o", exe],
+        check=True)
+    return exe
+
+
+def run_c(exe, n, dtype):
+    env = dict(os.environ, LD_LIBRARY_PATH=API)
+    args = [exe, str(n)] + (["f64"] if dtype == "float64" else [])
+    out = subprocess.run(args, env=env, check=True, capture_output=True, text=True).stdout
+    return float(out.split("ms=")[1].split()[0]), int(out.split("checksum=")[1])
+
+
+def run_python(op, check, repeat):
+    """Médiane de `repeat` mesures de op(), et contrôle du dernier résultat."""
+    times, result = [], None
+    for _ in range(repeat):
+        start = time.perf_counter()
+        result = op()
+        times.append((time.perf_counter() - start) * 1000)
+    return statistics.median(times), check(result)
+
+
+def fmt(ms):
+    return "-" if ms is None else f"{ms:,.2f}".replace(",", " ")
+
+
+def ratio(other, c_ms):
+    return "-" if other is None else f"{other / c_ms:.2f}x"
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("functions", nargs="*", help="dossiers à comparer (défaut : tous)")
+    p.add_argument("--sizes", type=int, nargs="+", help="remplace SIZES de chaque cas")
+    p.add_argument("--dtypes", nargs="+", default=["int32", "float64"],
+                   choices=["int32", "float64"])
+    p.add_argument("--repeat", type=int, default=3)
+    p.add_argument("--out", help="écrit aussi le tableau dans ce fichier")
+    args = p.parse_args()
+
+    cases = load_cases(set(args.functions))
+    if not cases:
+        sys.exit("aucun cas trouvé")
+    rows = ["| fonction | dtype | n | Python Matrix (ms) | NumPy (ms) | libtorch C (ms) "
+            "| NumPy ÷ C | Matrix ÷ C | contrôle |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |"]
+    for case in cases:
+        exe = build_c(case)
+        for dtype in args.dtypes:
+            for n in args.sizes or case.SIZES:
+                c_runs = [run_c(exe, n, dtype) for _ in range(args.repeat)]
+                c_ms = statistics.median(ms for ms, _ in c_runs)
+                sums = {c_runs[0][1]}
+                times = {}
+                for version, (op, check) in case.prepare(n, dtype).items():
+                    times[version], total = run_python(op, check, args.repeat)
+                    sums.add(total)
+                np_ms, mx_ms = times.get("numpy"), times.get("matrix")
+                rows.append(
+                    f"| {case.NAME} | {dtype} | {n:,} | {fmt(mx_ms)} | {fmt(np_ms)} "
+                    f"| {fmt(c_ms)} | {ratio(np_ms, c_ms)} | {ratio(mx_ms, c_ms)} "
+                    f"| {'ok' if len(sums) == 1 else 'DIFFÈRENT'} |".replace(",", " "))
+                print(rows[-1], file=sys.stderr, flush=True)
+
+    note = (f"\nMédiane de {args.repeat} mesures, un seul cœur. « NumPy ÷ C » et "
+            "« Matrix ÷ C » > 1 : le C est plus rapide. « - » : trop lent pour être "
+            f"mesuré. NumPy {np.__version__}.\n")
+    table = "\n".join(rows)
+    print(table + "\n" + note)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.write("# Comparaison libtorch, NumPy et Matrix\n\n" + table + "\n" + note)
+
+
+if __name__ == "__main__":
+    main()
