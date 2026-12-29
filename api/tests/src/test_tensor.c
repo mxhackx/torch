@@ -144,7 +144,7 @@ Test(tensor_release, keeps_a_shared_storage)
 
 /* ------------------------------------------------------- tensor_is_valid */
 
-Test(tensor_usable, flag_is_set_by_constructors)
+Test(tensor_numel, is_set_by_constructors)
 {
     const uint64_t shape[2] = {2, 3};
     const uint64_t strides[2] = {3, 1};
@@ -152,11 +152,11 @@ Test(tensor_usable, flag_is_set_by_constructors)
     tensor_t *view = tensor_view(t, 2, shape, strides, 0);
     tensor_t *clone = tensor_clone(t);
 
-    cr_assert(t->valid);
+    cr_assert_eq(t->numel, 6);
     cr_assert_not_null(view);
-    cr_assert(view->valid);
+    cr_assert_eq(view->numel, 6);
     cr_assert_not_null(clone);
-    cr_assert(clone->valid);
+    cr_assert_eq(clone->numel, 6);
     tensor_release(clone);
     tensor_release(view);
     tensor_release(t);
@@ -168,9 +168,6 @@ Test(tensor_usable, error_messages)
     tensor_t *t = new_i32(1, shape);
 
     CHECK_ERROR(tensor_usable("test", NULL), false, "test: tensor is NULL");
-    t->valid = false;
-    CHECK_ERROR(tensor_usable("test", t), false, "test: tensor is not valid");
-    t->valid = true;
     cr_assert(tensor_usable("test", t));
     tensor_release(t);
 }
@@ -256,15 +253,14 @@ Test(tensor_numel, shapes)
 
 Test(tensor_numel, errors)
 {
-    tensor_t t = {.ndim = MAX_NDIM + 1};
+    const uint64_t shape[2] = {UINT64_MAX / 2, 3};
+    const uint64_t strides[2] = {0, 0};
+    tensor_t *t = new_i32(1, (const uint64_t[]){1});
 
     CHECK_ERROR(tensor_numel(NULL), 0, "tensor_numel: tensor is NULL");
-    CHECK_ERROR(tensor_numel(&t), 0,
-        "tensor_numel: ndim 9 is greater than 8");
-    t.ndim = 2;
-    t.shape[0] = SIZE_MAX / 2;
-    t.shape[1] = 3;
-    CHECK_ERROR(tensor_numel(&t), 0, "tensor_numel: numel overflow");
+    cr_assert_null(tensor_view(t, 2, shape, strides, 0));
+    cr_assert_not_null(strstr(last_error(), "overflows"));
+    tensor_release(t);
 }
 
 Test(tensor_shape, values)

@@ -467,18 +467,6 @@ Test(tensor_get, empty_tensors)
  * The layout checks themselves are tested in tensor_is_valid::error_messages;
  * here a tensor marked invalid must be refused. */
 
-Test(tensor_get, invalid_flag_is_refused)
-{
-    const int64_t first[1] = {0};
-    tensor_t *t = arange_1d(4);
-
-    t->valid = false;
-    check_refused(t, first, 1);
-    cr_assert_str_eq(last_error(), "tensor_get: tensor is not valid");
-    t->valid = true;
-    tensor_release(t);
-}
-
 Test(tensor_get, invalid_ndim)
 {
     const int64_t indices[MAX_NDIM + 1] = {0};

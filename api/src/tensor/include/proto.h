@@ -305,8 +305,7 @@ API tensor_t *tensor_square(const tensor_t *tensor);
 API tensor_t *tensor_maximum(const tensor_t *a, const tensor_t *b);
 API tensor_t *tensor_minimum(const tensor_t *a, const tensor_t *b);
 API tensor_t *tensor_clamp(const tensor_t *tensor, double min, double max);
-API tensor_t *tensor_where(const tensor_t *cond, const tensor_t *a,
-                           const tensor_t *b);
+API tensor_t *tensor_where(const tensor_t *cond, const tensor_t *a, const tensor_t *b);
 
 /**
  * @name Opérations avec un scalaire et avec diffusion (n° 30-33, 58)

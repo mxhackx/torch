@@ -31,6 +31,8 @@ static bool compute_layout(tensor_t *tensor, const uint64_t *shape,
     }
     if (numel > SIZE_MAX / *nbytes)
         return false;
+    tensor->numel = empty ? 0 : numel;
+    tensor->contiguous = true;
     *nbytes = empty ? 0 : *nbytes * numel;
     return true;
 }
@@ -72,6 +74,5 @@ tensor_t *tensor_new(uint8_t ndim, const uint64_t *shape,
         set_error("tensor_new: cannot allocate %zu bytes", nbytes);
         return free_and_return_null(tensor);
     }
-    tensor->valid = true;
     return tensor;
 }

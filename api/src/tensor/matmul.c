@@ -5,45 +5,106 @@
 #include "main.h"
 
 /**
- * @brief Calcule un élément du produit : somme des a[k] * b[k].
+ * @brief Décrit un opérande comme une matrice.
  *
- * @param a Tenseur de gauche, 1 ou 2 dimensions.
- * @param b Tenseur de droite, 1 ou 2 dimensions.
- * @param row Ligne de a.
- * @param col Colonne de b.
- * @param out Adresse du résultat.
- * @param dtype Type du résultat.
+ * @param t Vecteur ou matrice.
+ * @param is_left true pour l'opérande de gauche (un vecteur devient une ligne),
+ * false pour celui de droite (un vecteur devient une colonne).
+ * @param m Reçoit {lignes, colonnes, pas entre lignes, pas entre colonnes},
+ * les pas en éléments.
  */
-static void product(const tensor_t *a, const tensor_t *b, uint64_t row,
-    uint64_t col, char *out, dtype_t dtype)
+static void layout(const tensor_t *t, bool is_left, uint64_t m[4])
 {
-    uint64_t inner = a->shape[a->ndim - 1];
-    uint64_t sum_i = 0;
-    double sum_f = 0;
-    int64_t i;
-    int64_t j;
-    double x;
-    double y;
-
-    for (uint64_t k = 0; k < inner; k++){
-        size_t pa = a->offset + k * a->strides[a->ndim - 1]
-            + (a->ndim == 2 ? row * a->strides[0] : 0);
-        size_t pb = b->offset + k * b->strides[0]
-            + (b->ndim == 2 ? col * b->strides[1] : 0);
-
-        const char *ea = (const char *)storage_const_data(a->storage)
-            + pa * dtype_size(a->dtype);
-        const char *eb = (const char *)storage_const_data(b->storage)
-            + pb * dtype_size(b->dtype);
-
-        i = READ_INT(ea, a->dtype);
-        j = READ_INT(eb, b->dtype);
-        x = READ_AS(double, ea, a->dtype);
-        y = READ_AS(double, eb, b->dtype);
-        sum_i += (uint64_t)i * (uint64_t)j;
-        sum_f += x * y;
+    if (t->ndim == 2){
+        m[0] = t->shape[0];
+        m[1] = t->shape[1];
+        m[2] = t->strides[0];
+        m[3] = t->strides[1];
+    } else if (is_left){
+        m[0] = 1;
+        m[1] = t->shape[0];
+        m[2] = 0;
+        m[3] = t->strides[0];
+    } else {
+        m[0] = t->shape[0];
+        m[1] = 1;
+        m[2] = t->strides[0];
+        m[3] = 0;
     }
-    tensor_store_value(out, dtype, (int64_t)sum_i, sum_f);
+}
+
+/**
+ * @brief Copie un opérande dans un tableau contigu, ligne par ligne.
+ *
+ * @param t Opérande valide.
+ * @param m Sa disposition (voir layout).
+ * @param as_float true : tableau de double, false : tableau de int64_t.
+ * @param dst Tableau de m[0] * m[1] éléments de 8 octets.
+ * @note Le switch sur le dtype est payé une fois par élément, pas à chaque
+ * multiplication.
+ */
+static void unpack(const tensor_t *t, const uint64_t m[4], bool as_float, void *dst)
+{
+    const char *base = (const char *)storage_const_data(t->storage);
+    size_t size = dtype_size(t->dtype);
+
+    for (uint64_t r = 0; r < m[0]; r++)
+        for (uint64_t c = 0; c < m[1]; c++){
+            const char *e = base
+                + (t->offset + r * m[2] + c * m[3]) * size;
+
+            if (as_float)
+                ((double *)dst)[r * m[1] + c] = READ_AS(double, e, t->dtype);
+            else
+                ((int64_t *)dst)[r * m[1] + c] = READ_AS(int64_t, e, t->dtype);
+        }
+}
+
+/**
+ * @brief Produit de deux tableaux d'entiers, ordre i, k, j.
+ *
+ * @param a Tableau rows x inner.
+ * @param b Tableau inner x cols.
+ * @param c Tableau rows x cols, à zéro au départ.
+ * @param dims {rows, inner, cols}.
+ * @note Les sommes bouclent modulo 2^64 (uint64_t), sans comportement indéfini.
+ */
+static void kernel_int(const int64_t *a, const int64_t *b, uint64_t *c,
+    const uint64_t dims[3])
+{
+    for (uint64_t i = 0; i < dims[0]; i++)
+        for (uint64_t k = 0; k < dims[1]; k++){
+            uint64_t aik = (uint64_t)a[i * dims[1] + k];
+            const int64_t *row_b = b + k * dims[2];
+            uint64_t *row_c = c + i * dims[2];
+
+            for (uint64_t j = 0; j < dims[2]; j++)
+                row_c[j] += aik * (uint64_t)row_b[j];
+        }
+}
+
+/**
+ * @brief Produit de deux tableaux de flottants, ordre i, k, j.
+ *
+ * @param a Tableau rows x inner.
+ * @param b Tableau inner x cols.
+ * @param c Tableau rows x cols, à zéro au départ.
+ * @param dims {rows, inner, cols}.
+ * @note Pour un élément donné, les termes s'ajoutent dans l'ordre croissant
+ * de k, comme avec une boucle j, i, k : le résultat est identique.
+ */
+static void kernel_float(const double *a, const double *b, double *c,
+    const uint64_t dims[3])
+{
+    for (uint64_t i = 0; i < dims[0]; i++)
+        for (uint64_t k = 0; k < dims[1]; k++){
+            double aik = a[i * dims[1] + k];
+            const double *row_b = b + k * dims[2];
+            double *row_c = c + i * dims[2];
+
+            for (uint64_t j = 0; j < dims[2]; j++)
+                row_c[j] += aik * row_b[j];
+        }
 }
 
 /**
@@ -53,30 +114,57 @@ static void product(const tensor_t *a, const tensor_t *b, uint64_t row,
  * @param a Tenseur de gauche valide.
  * @param b Tenseur de droite valide.
  * @return Le produit, ou NULL en cas d'échec.
+ * @note Les opérandes sont copiés dans des tableaux contigus de 8 octets par
+ * élément (mémoire temporaire), puis multipliés dans l'ordre i, k, j pour
+ * lire b ligne par ligne.
  */
 static tensor_t *multiply(const char *caller, const tensor_t *a, const tensor_t *b)
 {
-    uint64_t rows = a->ndim == 2 ? a->shape[0] : 1;
-    uint64_t cols = b->ndim == 2 ? b->shape[1] : 1;
+    uint64_t ma[4];
+    uint64_t mb[4];
+    uint64_t dims[3];
     uint64_t shape[2] = {0};
     uint8_t ndim = 0;
     tensor_t *out;
+    bool as_float;
+    uint64_t *buf;
+    uint64_t *res;
 
-    if (a->shape[a->ndim - 1] != b->shape[0]){
+    layout(a, true, ma);
+    layout(b, false, mb);
+    if (ma[1] != mb[0]){
         set_error("%s: inner sizes differ (%" PRIu64 " and %" PRIu64 ")",
-            caller, a->shape[a->ndim - 1], b->shape[0]);
+            caller, ma[1], mb[0]);
         return NULL;
     }
+    dims[0] = ma[0];
+    dims[1] = ma[1];
+    dims[2] = mb[1];
     if (a->ndim == 2)
-        shape[ndim++] = rows;
+        shape[ndim++] = ma[0];
     if (b->ndim == 2)
-        shape[ndim++] = cols;
+        shape[ndim++] = mb[1];
     out = tensor_new(ndim, shape, dtype_promote(a->dtype, b->dtype));
-    if (!out)
+    if (!out || !out->numel)
+        return out;
+    as_float = dtype_is_float(out->dtype);
+    buf = calloc(ma[0] * ma[1] + mb[0] * mb[1] + out->numel, 8);
+    if (!buf){
+        set_error("%s: cannot allocate the work arrays", caller);
+        tensor_release(out);
         return NULL;
-    for (size_t n = 0; n < tensor_numel(out); n++)
-        product(a, b, n / cols, n % cols, (char *)storage_data(out->storage)
-            + n * dtype_size(out->dtype), out->dtype);
+    }
+    res = buf + ma[0] * ma[1] + mb[0] * mb[1];
+    unpack(a, ma, as_float, buf);
+    unpack(b, mb, as_float, buf + ma[0] * ma[1]);
+    if (as_float)
+        kernel_float((double *)buf, (double *)(buf + ma[0] * ma[1]), (double *)res, dims);
+    else
+        kernel_int((int64_t *)buf, (int64_t *)(buf + ma[0] * ma[1]), res, dims);
+    for (size_t n = 0; n < out->numel; n++)
+        tensor_store_value((char *)storage_data(out->storage) + n * dtype_size(out->dtype),
+            out->dtype, (int64_t)res[n], ((double *)res)[n]);
+    free(buf);
     return out;
 }
 

@@ -18,9 +18,14 @@ static bool compute_view_extent(tensor_t *view, const uint64_t *shape,
     const uint64_t *strides, uint8_t ndim, size_t *nelems)
 {
     uint64_t dim = 0;
+    uint64_t numel = 1;
+    uint64_t expected = 1;
     bool empty = false;
+    bool contiguous = true;
 
     *nelems = 0;
+    view->numel = 0;
+    view->contiguous = true;
     for (int i = ndim - 1; i >= 0; i--){
         if (__builtin_mul_overflow(shape[i] == 0 ? 0 : shape[i] - 1,
             strides[i], &dim)){
@@ -31,6 +36,10 @@ static bool compute_view_extent(tensor_t *view, const uint64_t *shape,
         empty = empty || shape[i] == 0;
         view->shape[i] = shape[i];
         view->strides[i] = strides[i];
+        if (__builtin_mul_overflow(numel, shape[i] == 0 ? 1 : shape[i], &numel)){
+            set_error("compute_view_extent: numel overflows at shape[%d]", i);
+            return false;
+        }
         if (__builtin_add_overflow(*nelems, dim, nelems)){
             set_error("compute_view_extent: extent overflows");
             return false;
@@ -40,6 +49,12 @@ static bool compute_view_extent(tensor_t *view, const uint64_t *shape,
         *nelems = 0;
         return true;
     }
+    for (int i = ndim - 1; i >= 0; i--){
+        contiguous = contiguous && strides[i] == expected;
+        expected *= shape[i];
+    }
+    view->numel = numel;
+    view->contiguous = contiguous;
     return !__builtin_add_overflow(*nelems, 1, nelems);
 }
 
@@ -96,6 +111,5 @@ tensor_t *tensor_view(const tensor_t *tensor, uint8_t ndim,
     view->offset = first;
     view->storage = tensor->storage;
     storage_retain(tensor->storage);
-    view->valid = true;
     return view;
 }

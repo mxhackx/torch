@@ -20,3 +20,6 @@ __pycache__/
 
 # Documents sous droit d'auteur
 /stats.pdf
+
+# Exécutables de bench/ (compilés par compare.py)
+bench/*/bench

@@ -140,14 +140,14 @@
     }
 
     /**
-     * @brief Contrôle qu'un tenseur est utilisable : non NULL et valid à true.
+     * @brief Contrôle qu'un tenseur est utilisable : non NULL.
      *
      * @param caller Nom de la fonction appelante, pour le message d'erreur
      * (NULL accepté : le message commence alors par tensor_usable).
      * @param tensor Tenseur à contrôler.
      * @return true si tensor est utilisable, false sinon (un message est écrit).
-     * @note Ne relit ni shape, ni strides, ni storage : le champ valid est posé
-     * à la création, seule la bibliothèque écrit ces champs.
+     * @note Ne relit ni shape, ni strides, ni storage : tensor_t est opaque et
+     * seule la bibliothèque en crée, après avoir validé la forme.
      */
     static inline bool tensor_usable(const char *caller, const tensor_t *tensor)
     {
@@ -155,10 +155,6 @@
             caller = "tensor_usable";
         if (!tensor){
             set_error("%s: tensor is NULL", caller);
-            return false;
-        }
-        if (!tensor->valid){
-            set_error("%s: tensor is not valid", caller);
             return false;
         }
         return true;

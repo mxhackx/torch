@@ -4,9 +4,11 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 
 **Documentation : https://mxhackx.github.io/torch/**
 
-> Projet en cours de développement. On peut créer un tenseur, le décrire, lire
-> et écrire ses éléments, en créer des vues, calculer et comparer élément par élément,
-> et construire des matrices identité et diagonales.
+> Projet en cours de développement. Tenseurs jusqu'à 8 dimensions (vues, diffusion,
+> opérations élément par élément, réductions, produit de matrices), algèbre
+> linéaire de base et une grande partie des statistiques (47 fonctions :
+> moyennes, quantiles, moments, corrélation, régression). Le générateur
+> aléatoire, les pertes et l'autograd sont en cours.
 
 ## Fonctionnalités présentes
 
@@ -24,7 +26,7 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 - `linalg_diag` : vecteur vers matrice diagonale, ou matrice vers sa diagonale (avec décalage `k`).
 - `linalg_diagonal` : diagonale `k` de chaque matrice d'un batch.
 
-Les autres fonctions de `linalg` (produits, normes, inverse, décompositions)
+Les autres fonctions de `linalg` (normes, inverse, décompositions)
 sont prévues mais pas encore écrites.
 
 ### Types d'éléments
@@ -141,6 +143,21 @@ elements: 6
 shape: 2x3
 ```
 
+## Performances
+
+`bench/compare.py` compare libtorch, NumPy et une classe `Matrix` en Python pur,
+fonction par fonction (`matmul`, `dot`, `add`), et vérifie que les résultats
+sont identiques. Exemple (un seul cœur, `-O2`, médiane de 3 mesures,
+`matmul` 1000 x 1000) :
+
+| dtype | Python pur | NumPy | libtorch |
+| --- | ---: | ---: | ---: |
+| int32 | non mesuré (> 1 min) | 2 520 ms | 1 600 ms |
+| float64 | non mesuré (> 1 min) | 1 380 ms | 1 450 ms |
+
+`add` et `dot` sont en revanche 10 à 30 fois plus lents que NumPy : ils passent
+par le moteur générique élément par élément. Voir [bench/README.md](bench/README.md).
+
 ## Tests
 
 Les tests utilisent [Criterion](https://github.com/Snaipe/Criterion), avec
@@ -152,7 +169,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 350 tests passent.
+Les 434 tests passent (couverture : 93 % des lignes).
 
 ## Problèmes connus
 
@@ -170,8 +187,14 @@ api/
 ├── src/
 │   ├── error/      messages d'erreur
 │   ├── storage/    mémoire
-│   └── tensor/     tenseurs et dtypes
+│   ├── tensor/     tenseurs et dtypes
+│   ├── linalg/     algèbre linéaire
+│   ├── stats/      statistiques
+│   ├── random/     générateur aléatoire (en cours)
+│   ├── loss/       fonctions de perte (squelette)
+│   └── autograd/   graphe de calcul (squelette)
 └── tests/src/      tests
+bench/              comparaison avec NumPy et une classe Python pure
 docs/               documentation et site
 tools/              scripts du projet
 ```

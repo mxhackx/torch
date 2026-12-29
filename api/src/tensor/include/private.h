@@ -13,13 +13,15 @@
  * ne peut donc ni lire ni modifier ces champs, seulement passer par les
  * accesseurs. Les shape et strides ne changent pas après la création.
  */
+
 struct tensor {
     storage_t *storage; /**< Données. */
+    size_t offset; /**< Premier élément, en éléments. */
+    uint64_t numel; /**< Nombre d'éléments, 0 si vide, fixé à la création. */
+    dtype_t dtype; /**< Type des éléments. */
+    uint8_t ndim; /**< Nombre de dimensions. */
+    bool contiguous; /**< true si les éléments sont rangés d'un bloc, en ordre ligne ; fixé à la création. */
     uint64_t shape[MAX_NDIM]; /**< Taille de chaque dimension, ordre (z, y, x). */
     uint64_t strides[MAX_NDIM]; /**< Pas de chaque dimension, en éléments. */
-    uint8_t ndim; /**< Nombre de dimensions. */
-    size_t offset; /**< Premier élément, en éléments. */
-    dtype_t dtype; /**< Type des éléments. */
-    bool valid; /**< true une fois la forme et le storage validés à la création. */
 };
 #endif

@@ -94,3 +94,52 @@ Test(tensor_matmul, errors)
     tensor_release(x);
     tensor_release(a);
 }
+
+Test(tensor_matmul, float_and_mixed_dtypes)
+{
+    const double da[4] = {0.5, 1.5, -2.0, 4.0};
+    const int32_t ib[4] = {2, 0, 1, 3};
+    const uint64_t shape[2] = {2, 2};
+    tensor_t *a = tensor_from_data(da, sizeof(da), 2, shape, DT_FLOAT64);
+    tensor_t *b = tensor_from_data(ib, sizeof(ib), 2, shape, DT_INT32);
+    tensor_t *c = tensor_matmul(a, b);
+    const double expected[4] = {2.5, 4.5, 0.0, 12.0};
+
+    cr_assert_not_null(c, "%s", last_error());
+    cr_assert_eq(c->dtype, DT_FLOAT64);
+    cr_assert_arr_eq(tensor_const_data(c), expected, sizeof(expected));
+    tensor_release(c);
+    tensor_release(b);
+    tensor_release(a);
+}
+
+Test(tensor_matmul, empty_inner_dimension_gives_zeros)
+{
+    const uint64_t sa[2] = {2, 0};
+    const uint64_t sb[2] = {0, 3};
+    const int32_t zeros[6] = {0};
+    tensor_t *a = tensor_new(2, sa, DT_INT32);
+    tensor_t *b = tensor_new(2, sb, DT_INT32);
+
+    cr_assert_not_null(a, "%s", last_error());
+    cr_assert_not_null(b, "%s", last_error());
+    expect(tensor_matmul(a, b), 2, 6, zeros);
+    tensor_release(b);
+    tensor_release(a);
+}
+
+Test(tensor_matmul, integer_sum_wraps_without_error)
+{
+    const int64_t big[2] = {INT64_MAX, INT64_MAX};
+    const uint64_t n = 2;
+    tensor_t *x = tensor_from_data(big, sizeof(big), 1, &n, DT_INT64);
+    tensor_t *c = tensor_dot(x, x);
+    int64_t got = 0;
+    uint64_t expect_wrap = (uint64_t)INT64_MAX * (uint64_t)INT64_MAX * 2;
+
+    cr_assert_not_null(c, "%s", last_error());
+    memcpy(&got, tensor_const_data(c), sizeof(got));
+    cr_assert_eq((uint64_t)got, expect_wrap);
+    tensor_release(c);
+    tensor_release(x);
+}

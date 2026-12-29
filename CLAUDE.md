@@ -13,10 +13,16 @@ torch/
 │   ├── src/
 │   │   ├── error/      gestion des erreurs (set_error, last_error, clear_error)
 │   │   ├── storage/    mémoire et compteur de références
-│   │   └── tensor/     tenseurs et dtypes
+│   │   ├── tensor/     tenseurs et dtypes
+│   │   ├── linalg/     algèbre linéaire
+│   │   ├── stats/      statistiques
+│   │   ├── random/     générateur aléatoire (en cours)
+│   │   ├── loss/       fonctions de perte (squelette)
+│   │   └── autograd/   graphe de calcul (squelette)
 │   │       (chaque module a son dossier include/)
 │   ├── tests/src/      tests Criterion
 │   └── Makefile
+├── bench/              comparaison C / NumPy / Matrix (compare.py, un dossier par fonction)
 ├── docs/               documentation et site
 ├── tools/              scripts du projet (issues.py, compile_commands.py)
 ├── ISSUES.md           problèmes connus

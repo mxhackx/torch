@@ -60,18 +60,18 @@ vide (une dimension à 0) est valide si son storage ne contient aucun octet ; il
 n'a alors pas d'index maximal et les contrôles de strides sont sautés. `caller`
 est le nom de la fonction appelante : il préfixe le message d'erreur.
 
-**Champ `valid`.** Les constructeurs (`tensor_new`, `tensor_view`) posent
-`valid = true` une fois la forme et le storage contrôlés ; `tensor_clone` et
-`tensor_swap` le recopient. Les fonctions qui reçoivent un tenseur ne rappellent
-pas `tensor_is_valid` : elles appellent `tensor_usable(caller, tensor)`
-(`macros.h`), qui refuse un pointeur `NULL` ou un `valid` à `false`
-(`<caller>: tensor is NULL` ou `<caller>: tensor is not valid`) sans relire
-`shape` ni `strides`. Cela suppose que seule la bibliothèque écrit ces champs,
-ce que garantit le type opaque. `tensor_is_valid` reste le contrôle complet,
-utilisé par les tests de cohérence.
+**Champs fixés à la création.** `tensor_new` et `tensor_view` calculent une
+fois pour toutes `numel` (nombre d'éléments, 0 si vide) et `contiguous` (strides
+en ordre ligne). Un dépassement du produit des dimensions fait échouer la
+création. `tensor_numel` et `tensor_is_contiguous` ne font donc que lire ces
+champs, sans parcourir `shape` ni `strides`. `shape` et `strides` ne changent
+jamais après la création, sinon ces champs seraient périmés.
 
-**Limite :** `valid` est posé à la création et `tensor_release` libère la
-structure : le champ ne détecte donc pas un tenseur déjà libéré.
+Les fonctions qui reçoivent un tenseur n'appellent pas `tensor_is_valid` : elles
+appellent `tensor_usable(caller, tensor)` (`macros.h`), qui refuse un pointeur
+`NULL` (`<caller>: tensor is NULL`). Le type opaque garantit que seule la
+bibliothèque crée des tenseurs, donc qu'un pointeur non NULL est bien formé.
+`tensor_is_valid` reste le contrôle complet, utilisé par les tests de cohérence.
 
 ## Accès à un élément
 
@@ -152,8 +152,15 @@ storage. Deux exceptions :
   rendre : `check_reduce` les refuse avec `axis A is empty`.
 - La diffusion ne crée que des vues, avec un stride nul sur les dimensions
   répétées.
-- `matmul` et `dot` partagent un moteur naïf à trois boucles, sans découpage par
-  blocs : correct, mais lent sur de grandes matrices.
+- `matmul` et `dot` partagent un même moteur (`matmul.c`). Les deux opérandes
+  sont d'abord copiés dans des tableaux contigus de 8 octets par élément
+  (`int64_t` pour un résultat entier, `double` pour un flottant), ce qui règle
+  les strides une seule fois. Le produit se fait ensuite dans l'ordre `i, k, j` :
+  `b` et le résultat sont lus ligne par ligne, ce qui ménage le cache. Les sommes
+  entières bouclent modulo 2^64, et les sommes flottantes ajoutent les termes
+  dans l'ordre croissant de `k`. Le coût est un tampon temporaire de
+  `8 * (|a| + |b| + |résultat|)` octets. Il n'y a ni découpage par blocs ni
+  multithread (voir `bench/` pour les mesures).
 
 ## Limites actuelles
 

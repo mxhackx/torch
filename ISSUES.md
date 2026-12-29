@@ -3,7 +3,7 @@
 Afficher dans le terminal : `make issues` (à la racine).
 Les issues GitHub sont créées à partir de ce fichier à chaque push sur `main`
 (`make issues-preview` pour voir le résultat sans rien envoyer).
-Dernière vérification : 2026-12-24.
+Dernière vérification : 2026-12-29.
 
 ## Ouverts
 
@@ -13,7 +13,6 @@ Dernière vérification : 2026-12-24.
 | 5 | Conception | Les données d'un nouveau tenseur ne sont pas initialisées | [new.c:71](api/src/tensor/new.c#L71) | Appeler `storage_zero` après `storage_new`, ou le documenter comme voulu | Aucun : comportement à décider |
 | 6 | Mineur | Un compteur de références saturé est quand même décrémenté | [lifecycle.c:16](api/src/storage/lifecycle.c#L16), [lifecycle.c:49](api/src/storage/lifecycle.c#L49) | Dans `storage_release`, ignorer `SIZE_MAX` | Aucun : `storage::retain_saturates` ne teste que `storage_retain` |
 | 9 | Bug | Les accesseurs renvoient `(-1)` en cas d'erreur, sur des types non signés, un enum ou un pointeur : valeur ambiguë (255, `SIZE_MAX`…) | [getters.c:30](api/src/tensor/getters.c#L30), [getters.c:44](api/src/tensor/getters.c#L44), [getters.c:58](api/src/tensor/getters.c#L58), [getters.c:72](api/src/tensor/getters.c#L72), [metadata.c:17](api/src/tensor/metadata.c#L17) | Retourner `0` ou `NULL`, ou ajouter un paramètre de sortie et retourner `bool` | Aucun : les tests vérifient seulement le message |
-| 11 | Mineur | `tensor_is_contiguous` écrit une erreur pour un simple « non » | [contiguous.c:28](api/src/tensor/contiguous.c#L28) | Retirer le `set_error` : un « non » n'est pas une erreur | Aucun |
 | 15 | Conception | `tensor_data` ignore l'offset du tenseur (une vue pointe sur le début du storage), alors que `tensor_const_data` le prend en compte | [getters.c:17](api/src/tensor/getters.c#L17) | Ajouter l'offset comme dans `tensor_const_data`, ou documenter la différence | Aucun : comportement à décider |
 | 17 | Conception | `tensor_div` sur deux entiers tronque vers zéro et `tensor_mod` donne un reste de même signe que `a` (`fmod`) : PyTorch fait une division vraie (float32) et un reste de même signe que `b` | [binary_op_list.def:19](api/src/tensor/include/binary_op_list.def#L19), [binary_op_list.def:20](api/src/tensor/include/binary_op_list.def#L20) | Décider de la convention ; adapter `op_int_div`, `op_int_mod` et le calcul flottant | `tensor_binary_ops::div_and_mod_int32_truncate_toward_zero` documente le comportement actuel |
 | 19 | Mineur | `my_min` et `my_max` ne sont pas `static` (et `my_max` n'est jamais appelée) : noms génériques qui risquent d'entrer en conflit dans la bibliothèque | [diag.c:14](api/src/linalg/diag.c#L14), [diag.c:26](api/src/linalg/diag.c#L26) | Les passer en `static`, supprimer `my_max`, ou les mettre dans un fichier commun | Aucun |
@@ -44,6 +43,7 @@ Dernière vérification : 2026-12-24.
 | - | `dtype_promote` retournait 0 (aussi `DT_BOOL`) pour un dtype invalide | Retourne -1 |
 | 2 | Division par zéro quand une dimension vaut 1 | `check_tensor_layout` ignore les dimensions de taille 1 |
 | - | `storage_data` : header et définition différents | Prototypes alignés dans `storage/include/proto.h` |
+| 11 | `tensor_is_contiguous` écrivait une erreur pour un simple « non » | Le champ `contiguous` de `tensor_t` est fixé à la création : la fonction le lit et ne signale plus d'erreur |
 
 ## Tenir ce fichier à jour
 

@@ -141,27 +141,39 @@ Test(tensor_is_contiguous, new_tensors)
 Test(tensor_is_contiguous, transposed)
 {
     const uint64_t shape[2] = {2, 3};
+    const uint64_t view_shape[2] = {3, 2};
+    const uint64_t view_strides[2] = {1, 3};
     tensor_t *t = make(2, shape, DT_INT32);
+    tensor_t *view = tensor_view(t, 2, view_shape, view_strides, 0);
 
-    t->shape[0] = 3;
-    t->shape[1] = 2;
-    t->strides[0] = 1;
-    t->strides[1] = 3;
-    cr_assert_not(tensor_is_contiguous(t));
+    cr_assert_not_null(view, "%s", last_error());
+    cr_assert(tensor_is_contiguous(t));
+    cr_assert_not(tensor_is_contiguous(view));
+    tensor_release(view);
     tensor_release(t);
 }
 
 Test(tensor_is_contiguous, strided_and_expanded)
 {
     const uint64_t shape[1] = {10};
+    const uint64_t view_shape[1] = {5};
+    const uint64_t stride_two[1] = {2};
+    const uint64_t stride_zero[1] = {0};
+    const uint64_t stride_one[1] = {1};
     tensor_t *t = make(1, shape, DT_INT32);
+    tensor_t *strided = tensor_view(t, 1, view_shape, stride_two, 0);
+    tensor_t *expanded = tensor_view(t, 1, view_shape, stride_zero, 0);
+    tensor_t *prefix = tensor_view(t, 1, view_shape, stride_one, 0);
 
-    t->shape[0] = 5;
-    t->strides[0] = 2;
-    cr_assert_not(tensor_is_contiguous(t));
-    t->strides[0] = 0;
-    cr_assert_not(tensor_is_contiguous(t));
-    t->strides[0] = 1;
+    cr_assert_not_null(strided);
+    cr_assert_not_null(expanded);
+    cr_assert_not_null(prefix);
+    cr_assert_not(tensor_is_contiguous(strided));
+    cr_assert_not(tensor_is_contiguous(expanded));
+    cr_assert(tensor_is_contiguous(prefix));
+    tensor_release(strided);
+    tensor_release(expanded);
+    tensor_release(prefix);
     tensor_release(t);
 }
 
@@ -198,14 +210,3 @@ Test(tensor_data_accessors, invalid_tensor_is_reported)
     check_invalid_message("tensor_is_contiguous");
 }
 
-Test(tensor_data_accessors, invalid_tensor_is_refused)
-{
-    const uint64_t shape[1] = {4};
-    tensor_t *t = make(1, shape, DT_INT32);
-
-    t->valid = false;
-    cr_assert_null(tensor_data(t));
-    cr_assert_not(tensor_is_contiguous(t));
-    t->valid = true;
-    tensor_release(t);
-}

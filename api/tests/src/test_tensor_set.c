@@ -199,16 +199,6 @@ Test(tensor_set, empty_tensor)
 }
 
 /* tensor_t is opaque: an invalid tensor is one marked invalid. */
-Test(tensor_set, invalid_flag_is_refused)
-{
-    const uint64_t shape[1] = {4};
-    tensor_t *t = new_i32(1, shape);
-
-    t->valid = false;
-    check_refused(t, (int64_t[]){0}, 1, "tensor_set: tensor is not valid");
-    t->valid = true;
-    tensor_release(t);
-}
 
 Test(tensor_set, view_with_offset_and_stride)
 {

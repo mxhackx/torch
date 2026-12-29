@@ -1,6 +1,6 @@
 ---
 title: Architecture de libtorch : modules et choix C
-description: Découpage de libtorch en modules error, storage et tensor, visibilité des symboles, organisation des headers et système de build.
+description: Découpage de libtorch en modules error, storage, tensor, linalg et stats, visibilité des symboles, organisation des headers et système de build.
 ---
 # Architecture
 
@@ -12,6 +12,10 @@ description: Découpage de libtorch en modules error, storage et tensor, visibil
 | [storage](storage.md) | Zone mémoire partagée et compteur de références | error |
 | [tensor](tensor.md) | Interprétation de la mémoire : forme, strides, type | storage, error |
 | [linalg](linalg.md) | Algèbre linéaire : matrices et batch | tensor, storage, error |
+| [stats](stats.md) | Statistiques le long d'un axe : moyennes, quantiles, moments, corrélation | tensor, storage, error |
+| random | Générateur pseudo-aléatoire (en cours : `random_seed`) | tensor, error |
+| loss | Fonctions de perte (squelette : types et prototypes prévus) | tensor, stats |
+| autograd | Graphe de calcul et rétropropagation (squelette : nœud `autograd_node_t`) | tensor |
 
 Les [types d'éléments](dtype.md) font partie du module tensor.
 

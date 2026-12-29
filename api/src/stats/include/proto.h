@@ -15,6 +15,39 @@
  * utilisé).
  */
 
+/**
+ * @name Outils internes (sort_cmp.c, sort_rows.c, center.c, axis.c, weights.c, moment.c)
+ * @{
+ */
+int stats_cmp_i64(const void *a, const void *b);
+int stats_cmp_f64(const void *a, const void *b);
+int stats_cmp_pair_i(const void *a, const void *b);
+int stats_cmp_pair_f(const void *a, const void *b);
+tensor_t *stats_axis_last(const tensor_t *tensor, int axis);
+tensor_t *stats_axis_back(const tensor_t *last, int axis);
+/** @brief x − c, c = centre diffusé sur l'axe (valide tenseur, axe, centre). */
+tensor_t *stats_sub_center(const char *caller, const tensor_t *tensor,
+                           center_t center, double value, int *axis);
+/** @brief Interne : tenseur utilisable et axe dans [-ndim, ndim[, l'axe est normalisé en positif. */
+bool stats_check_axis(const char *caller, const tensor_t *tensor, int *axis);
+/** @brief Interne : Σ t·w et Σ w, poids diffusés vers la shape du produit (num et den à libérer). */
+bool stats_weighted_sums(const char *caller, const tensor_t *tensor,
+                         const tensor_t *weights, int axis, bool keepdim,
+                         tensor_t **num, tensor_t **den);
+/** @brief Interne : moyenne pondérée, ou simple si weights est NULL ; caller nomme la fonction dans les erreurs. */
+tensor_t *stats_weighted_mean(const char *caller, const tensor_t *tensor,
+                              const tensor_t *weights, int axis, bool keepdim);
+/** @brief Interne : tensor converti en float64 s'il ne l'est pas ; le consomme. */
+tensor_t *stats_to_float(tensor_t *tensor);
+/** @brief Interne : stats_moment dont caller nomme la fonction dans les erreurs. */
+tensor_t *stats_moment_as(const char *caller, const tensor_t *tensor,
+                          const tensor_t *weights, int64_t order,
+                          center_t center, double value, int axis,
+                          bool keepdim);
+/** @brief Interne : vrai si un élément du tenseur flottant est nul. */
+bool stats_has_zero(const tensor_t *tensor);
+/** @} */
+
 /* ====================================================================
  * IMPLÉMENTÉ
  * ==================================================================== */
@@ -113,29 +146,7 @@ API tensor_t *stats_mean_scale(const tensor_t *tensor, int axis);
 /** @brief (x_i − min) / (max − min). */
 API tensor_t *stats_minmax_scale(const tensor_t *tensor, int axis);
 
-/* ====================================================================
- * À IMPLÉMENTER, par complexité croissante
- * ==================================================================== */
-
-/*
- * Inférence (niveaux 4 et 5).
- * alternative = "two-sided", "less" ou "greater".
- * population = 0 : population infinie (tirage avec remise).
- * Moyennes et moments : weights = effectifs n_i, NULL si données brutes.
- * Données en classes : tensor = centres des classes.
- */
-
-/* Niveau 1 : formules scalaires et dérivées directes de fonctions existantes */
-/** @brief x_i / (Σ abs(x_j)^p)^(1/p). */
-API tensor_t *stats_normalize(const tensor_t *tensor, double p, int axis);
-/** @brief Fréquences n_i / N. */
-API tensor_t *stats_relative_freq(const tensor_t *counts, int axis);
-/** @brief Hauteurs d'histogramme n_i / a_i. */
-API tensor_t *stats_density(const tensor_t *counts, const tensor_t *edges);
-/** @brief m + ln Σ exp(x_i − m), avec m = max (évite le débordement). */
-API tensor_t *stats_logsumexp(const tensor_t *tensor, int axis, bool keepdim);
-
-/* Niveau 2 : poids, moments, cumuls et couples de variables */
+/* Moyennes pondérées, moments, cumuls et couples de variables */
 /** @brief Moyenne géométrique exp(Σ w_i ln x_i / Σ w_i), x_i > 0. */
 API tensor_t *stats_gmean(const tensor_t *tensor, const tensor_t *weights,
                           int axis, bool keepdim);
@@ -166,15 +177,37 @@ API tensor_t *stats_cummax(const tensor_t *tensor, int axis);
 API tensor_t *stats_cummin(const tensor_t *tensor, int axis);
 /** @brief Effectifs cumulés décroissants n_i + n_(i+1) + … + n_dernier. */
 API tensor_t *stats_cumsum_desc(const tensor_t *counts, int axis);
-/** @brief Covariance Σ (x_i − x̄)(y_i − ȳ) / (n − ddof). */
+/** @brief Covariance Σ (x_i − x̄)(y_i − ȳ) / (n − ddof), deux vecteurs 1D, 0 ≤ ddof < n. */
 API tensor_t *stats_cov(const tensor_t *x, const tensor_t *y, int64_t ddof);
-/** @brief Corrélation cov(x, y) / (σ_x σ_y). */
+/** @brief Corrélation cov(x, y) / (σ_x σ_y), NaN si un vecteur est constant. */
 API tensor_t *stats_pearson(const tensor_t *x, const tensor_t *y);
-/** @brief slope = cov(x, y) / var(x), intercept = ȳ − slope · x̄. */
+/** @brief slope = cov(x, y) / var(x), intercept = ȳ − slope · x̄ ; refuse un x constant. */
 API bool stats_linregress(const tensor_t *x, const tensor_t *y,
                           double *slope, double *intercept);
 
-/* Niveau 3 : tri, comptage, classes et matrices */
+/* ====================================================================
+ * À IMPLÉMENTER, par complexité croissante
+ * ==================================================================== */
+
+/*
+ * Inférence (niveaux 3 et 4).
+ * alternative = "two-sided", "less" ou "greater".
+ * population = 0 : population infinie (tirage avec remise).
+ * Moyennes et moments : weights = effectifs n_i, NULL si données brutes.
+ * Données en classes : tensor = centres des classes.
+ */
+
+/* Niveau 1 : formules scalaires et dérivées directes de fonctions existantes */
+/** @brief x_i / (Σ abs(x_j)^p)^(1/p). */
+API tensor_t *stats_normalize(const tensor_t *tensor, double p, int axis);
+/** @brief Fréquences n_i / N. */
+API tensor_t *stats_relative_freq(const tensor_t *counts, int axis);
+/** @brief Hauteurs d'histogramme n_i / a_i. */
+API tensor_t *stats_density(const tensor_t *counts, const tensor_t *edges);
+/** @brief m + ln Σ exp(x_i − m), avec m = max (évite le débordement). */
+API tensor_t *stats_logsumexp(const tensor_t *tensor, int axis, bool keepdim);
+
+/* Niveau 2 : tri, comptage, classes et matrices */
 /** @brief Les k plus grands (largest) ou plus petits, avec leurs indices. */
 API bool stats_topk(const tensor_t *tensor, int64_t k, int axis, bool largest,
                     tensor_t **values, tensor_t **indices);
@@ -223,7 +256,7 @@ API bool stats_crosstab(const tensor_t *x, const tensor_t *y,
                         tensor_t **table, tensor_t **x_values,
                         tensor_t **y_values);
 
-/* Niveau 4 : intervalles de confiance et tests (demandent les lois normale et de Student) */
+/* Niveau 3 : intervalles de confiance et tests (demandent les lois normale et de Student) */
 /**
  * @brief mean ± c · se ; c = quantile normal si sigma_known, sinon Student à
  * n − 1 ddl.
@@ -275,7 +308,7 @@ API bool stats_ci_corr(double r, uint64_t n, double confidence,
 /** @brief Plus petit r significatif : t / √(n − 2 + t²). */
 API double stats_critical_r(uint64_t n, double alpha);
 
-/* Niveau 5 : chi-deux et fusion de classes */
+/* Niveau 4 : chi-deux et fusion de classes */
 /** @brief Σ (O − E)² / E, df = classes − 1 − estimated_params. */
 API bool stats_chi2_fit(const tensor_t *observed, const tensor_t *expected,
                         uint64_t estimated_params, double alpha,
@@ -291,38 +324,5 @@ API bool stats_merge_classes(const tensor_t *observed,
                              const tensor_t *expected, double min_expected,
                              tensor_t **merged_observed,
                              tensor_t **merged_expected);
-
-/**
- * @name Outils internes (sort_cmp.c, sort_rows.c, center.c)
- * @{
- */
-int stats_cmp_i64(const void *a, const void *b);
-int stats_cmp_f64(const void *a, const void *b);
-int stats_cmp_pair_i(const void *a, const void *b);
-int stats_cmp_pair_f(const void *a, const void *b);
-tensor_t *stats_axis_last(const tensor_t *tensor, int axis);
-tensor_t *stats_axis_back(const tensor_t *last, int axis);
-/** @brief x − c, c = centre diffusé sur l'axe (valide tenseur, axe, centre). */
-tensor_t *stats_sub_center(const char *caller, const tensor_t *tensor,
-                           center_t center, double value, int *axis);
-/** @brief Interne : tenseur utilisable et axe dans [-ndim, ndim[, l'axe est normalisé en positif. */
-bool stats_check_axis(const char *caller, const tensor_t *tensor, int *axis);
-/** @brief Interne : Σ t·w et Σ w, poids diffusés vers la shape du produit (num et den à libérer). */
-bool stats_weighted_sums(const char *caller, const tensor_t *tensor,
-                         const tensor_t *weights, int axis, bool keepdim,
-                         tensor_t **num, tensor_t **den);
-/** @brief Interne : moyenne pondérée, ou simple si weights est NULL ; caller nomme la fonction dans les erreurs. */
-tensor_t *stats_weighted_mean(const char *caller, const tensor_t *tensor,
-                              const tensor_t *weights, int axis, bool keepdim);
-/** @brief Interne : tensor converti en float64 s'il ne l'est pas ; le consomme. */
-tensor_t *stats_to_float(tensor_t *tensor);
-/** @brief Interne : stats_moment dont caller nomme la fonction dans les erreurs. */
-tensor_t *stats_moment_as(const char *caller, const tensor_t *tensor,
-                          const tensor_t *weights, int64_t order,
-                          center_t center, double value, int axis,
-                          bool keepdim);
-/** @brief Interne : vrai si un élément du tenseur flottant est nul. */
-bool stats_has_zero(const tensor_t *tensor);
-/** @} */
 
 #endif
