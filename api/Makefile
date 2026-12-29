@@ -21,13 +21,13 @@ $(LIB): $(OBJ)
 # A source in src/<module>/ sees src/<module>/include first, then include/.
 build/lib/%.o: ./%.c
 	@mkdir -p $(@D)
-	$(CC) $(CFLAGS) -O2 -fPIC -fvisibility=hidden -MMD -MP \
+	$(CC) $(CFLAGS) -O3 -fPIC -fvisibility=hidden -MMD -MP \
 		-I$(<D)/include -I./include -c $< -o $@
 
 # Tests are white-box: they see the private tensor_t definition and macros.
 build/test/%.o: ./%.c
 	@mkdir -p $(@D)
-	$(CC) $(CFLAGS) -g3 --coverage -fsanitize=address,undefined \
+	$(CC) $(CFLAGS) -O3 -g3 --coverage -fsanitize=address,undefined \
 		-MMD -MP -I$(<D)/include -I./include \
 		-include src/tensor/include/main.h -c $< -o $@
 

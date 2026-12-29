@@ -48,7 +48,7 @@ def build_c(case):
     exe = os.path.join(case.DIR, "bench")
     subprocess.run(["make", "-C", API], check=True, capture_output=True)
     subprocess.run(
-        ["gcc", "-std=c11", "-O2", os.path.join(case.DIR, "bench.c"),
+        ["gcc", "-std=c11", "-O3", os.path.join(case.DIR, "bench.c"),
          "-I" + API, "-I" + os.path.join(API, "include"),
          "-I" + os.path.join(API, "src", "tensor", "include"),
          "-L" + API, "-ltorch", "-o", exe],
@@ -89,7 +89,7 @@ def environment(args):
     gcc = subprocess.run(["gcc", "--version"], capture_output=True, text=True).stdout
     return (f"- Date : {datetime.date.today()}\n"
             f"- Processeur : {cpu_name()} ({os.cpu_count()} cœurs logiques, un seul utilisé)\n"
-            f"- Compilateur : {gcc.splitlines()[0]}, bibliothèque en `-O2` (Makefile de `api/`)\n"
+            f"- Compilateur : {gcc.splitlines()[0]}, bibliothèque en `-O3` (Makefile de `api/`)\n"
             f"- Python {platform.python_version()}, NumPy {np.__version__}\n"
             f"- Mesures : médiane de {args.repeat} exécutions, chrono autour de l'opération seule\n")
 

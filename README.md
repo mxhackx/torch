@@ -147,13 +147,13 @@ shape: 2x3
 
 `bench/compare.py` compare libtorch, NumPy et une classe `Matrix` en Python pur,
 fonction par fonction (`matmul`, `dot`, `add`), et vérifie que les résultats
-sont identiques. Exemple (un seul cœur, `-O2`, médiane de 3 mesures,
+sont identiques. Exemple (un seul cœur, `-O3`, médiane de 3 mesures,
 `matmul` 1000 x 1000) :
 
 | dtype | Python pur | NumPy | libtorch |
 | --- | ---: | ---: | ---: |
-| int32 | non mesuré (trop lent) | 653 ms | 607 ms |
-| float64 | non mesuré (trop lent) | 586 ms | 717 ms |
+| int32 | non mesuré (trop lent) | 670 ms | 548 ms |
+| float64 | non mesuré (trop lent) | 567 ms | 375 ms |
 
 `add` et `dot` sont en revanche 7 à 50 fois plus lents que NumPy : ils passent
 par le moteur générique élément par élément. Résultats complets : [bench/resultats.md](bench/resultats.md).
@@ -169,7 +169,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 434 tests passent (couverture : 93 % des lignes).
+Les 434 tests passent (couverture : 95 % des lignes).
 
 ## Problèmes connus
 

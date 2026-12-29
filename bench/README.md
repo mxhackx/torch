@@ -27,8 +27,9 @@ Les résultats complets sont dans [resultats.md](resultats.md), régénéré par
 `make bench-save`. Les temps absolus changent d'une exécution à l'autre (fréquence
 du processeur), mais les rapports restent stables.
 
-- `matmul` : libtorch est au niveau de NumPy, sans BLAS (de 0,7x à 1,1x selon le
-  dtype et la taille), et environ 80 à 100 fois plus rapide que la classe `Matrix`.
+- `matmul` : à partir de n=200, libtorch (`-O3`) est plus rapide que NumPy sans BLAS
+  (de 1,1x à 1,5x), et de 90 à 170 fois plus rapide que la classe `Matrix`.
+  À n=100, NumPy reste légèrement devant.
 - `add` et `dot` : libtorch est de 7 à 50 fois plus lent que NumPy, mais environ
   8 à 10 fois plus rapide que `Matrix`. Ces deux fonctions passent par le moteur
   générique élément par élément, non optimisé.
