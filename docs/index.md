@@ -25,6 +25,10 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 - [Types d'éléments](backend/dtype.md) : dtypes et promotion.
 - [Module error](backend/error.md) : messages d'erreur par thread.
 
+## Vision
+
+- [Langage tensoriel](langage.md) : le langage envisagé pour le frontend, dont libtorch serait le runtime.
+
 ## État du projet
 
 Le projet est en développement. Il permet de créer un tenseur, de le décrire,

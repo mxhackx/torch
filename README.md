@@ -148,7 +148,7 @@ shape: 2x3
 `bench/compare.py` compare libtorch, NumPy, une classe `Matrix` en Python pur et
 une version Python optimisée à la main (listes natives, `sum(map(mul, ...))`),
 fonction par fonction (`matmul`, `dot`, `add`), et vérifie que les résultats
-sont identiques. Exemple (un seul cœur, `-O3`, médiane de 3 mesures,
+sont identiques. Exemple (un seul cœur, `-O3 -flto`, médiane de 3 mesures,
 `matmul` 1000 x 1000) :
 
 | dtype | Python pur | NumPy | libtorch |

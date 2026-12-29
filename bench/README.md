@@ -29,7 +29,7 @@ Les résultats complets sont dans [resultats.md](resultats.md), régénéré par
 `make bench-save`. Les temps absolus changent d'une exécution à l'autre (fréquence
 du processeur), mais les rapports restent stables.
 
-- `matmul` : libtorch (`-O3`) est plus rapide que NumPy sans BLAS (de 1,1x à 1,5x),
+- `matmul` : libtorch (`-O3 -flto`) est plus rapide que NumPy sans BLAS (de 1,1x à 1,5x),
   de 33 à 73 fois plus rapide que le Python optimisé, et de 76 à 160 fois plus
   rapide que la classe `Matrix`.
 - Le Python optimisé est environ 2 à 2,5 fois plus rapide que `Matrix`, mais

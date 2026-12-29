@@ -16,12 +16,12 @@ TESTS   := unit_tests
 all: $(LIB)
 
 $(LIB): $(OBJ)
-	$(CC) -shared $(OBJ) -lm -o $@
+	$(CC) -O3 -flto -shared $(OBJ) -lm -o $@
 
 # A source in src/<module>/ sees src/<module>/include first, then include/.
 build/lib/%.o: ./%.c
 	@mkdir -p $(@D)
-	$(CC) $(CFLAGS) -O3 -fPIC -fvisibility=hidden -MMD -MP \
+	$(CC) $(CFLAGS) -O3 -flto -fPIC -fvisibility=hidden -MMD -MP \
 		-I$(<D)/include -I./include -c $< -o $@
 
 # Tests are white-box: they see the private tensor_t definition and macros.

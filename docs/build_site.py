@@ -30,6 +30,7 @@ PAGES = [
     ("backend/storage.md", "storage"),
     ("backend/dtype.md", "dtype"),
     ("backend/error.md", "error"),
+    ("langage.md", "Langage (vision)"),
 ]
 
 CSS = """
