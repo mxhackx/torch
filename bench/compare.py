@@ -3,7 +3,7 @@
 
 Chaque dossier de bench/ (matmul/, dot/, add/...) contient :
   bench.c  programme C : ./bench n [f64] -> "ms=<temps> checksum=<contrôle>"
-  case.py  NAME, SIZES, prepare(n, dtype) -> {"numpy": (op, contrôle), "matrix": ...}
+  case.py  NAME, SIZES, prepare(n, dtype) -> {"numpy" | "pyopt" | "matrix": (op, contrôle)}
 
 Usage : python3 compare.py [fonction ...] [--dtypes int32 float64] [--repeat 3]
                            [--sizes N ...] [--out resultats.md]
@@ -115,9 +115,9 @@ def main():
     cases = load_cases(set(args.functions))
     if not cases:
         sys.exit("aucun cas trouvé")
-    rows = ["| fonction | dtype | n | Python Matrix (ms) | NumPy (ms) | libtorch C (ms) "
-            "| NumPy ÷ C | Matrix ÷ C | contrôle |",
-            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |"]
+    rows = ["| fonction | dtype | n | Matrix (ms) | Python optimisé (ms) | NumPy (ms) "
+            "| libtorch C (ms) | NumPy ÷ C | Python opt. ÷ C | Matrix ÷ C | contrôle |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |"]
     for case in cases:
         exe = build_c(case)
         for dtype in args.dtypes:
@@ -129,15 +129,17 @@ def main():
                 for version, (op, check) in case.prepare(n, dtype).items():
                     times[version], total = run_python(op, check, args.repeat)
                     sums.add(total)
-                np_ms, mx_ms = times.get("numpy"), times.get("matrix")
+                np_ms, mx_ms, po_ms = (times.get("numpy"), times.get("matrix"),
+                                       times.get("pyopt"))
                 rows.append(
-                    f"| {case.NAME} | {dtype} | {n:,} | {fmt(mx_ms)} | {fmt(np_ms)} "
-                    f"| {fmt(c_ms)} | {ratio(np_ms, c_ms)} | {ratio(mx_ms, c_ms)} "
+                    f"| {case.NAME} | {dtype} | {n:,} | {fmt(mx_ms)} | {fmt(po_ms)} "
+                    f"| {fmt(np_ms)} | {fmt(c_ms)} | {ratio(np_ms, c_ms)} "
+                    f"| {ratio(po_ms, c_ms)} | {ratio(mx_ms, c_ms)} "
                     f"| {'ok' if len(sums) == 1 else 'DIFFÈRENT'} |".replace(",", " "))
                 print(rows[-1], file=sys.stderr, flush=True)
 
-    note = (f"\nMédiane de {args.repeat} mesures, un seul cœur. « NumPy ÷ C » et "
-            "« Matrix ÷ C » > 1 : le C est plus rapide. « - » : trop lent pour être "
+    note = (f"\nMédiane de {args.repeat} mesures, un seul cœur. « NumPy ÷ C », "
+            "« Python opt. ÷ C » et « Matrix ÷ C » > 1 : le C est plus rapide. « - » : trop lent pour être "
             f"mesuré. NumPy {np.__version__}.\n")
     table = "\n".join(rows)
     print(table + "\n" + note)

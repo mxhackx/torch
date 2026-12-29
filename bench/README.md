@@ -1,6 +1,8 @@
 # bench
 
-Compare libtorch (C) à NumPy et à la classe `Matrix` (Python pur, `matrix_py.py`).
+Compare libtorch (C) à NumPy, à la classe `Matrix` (Python pur, `matrix_py.py`) et à
+une version « Python optimisé » écrite pour l'occasion (listes natives, `b` transposée,
+`sum(map(operator.mul, ...))`, `list(map(operator.add, ...))`).
 
 ```sh
 make bench                                     # tous les cas (à la racine)
@@ -27,9 +29,13 @@ Les résultats complets sont dans [resultats.md](resultats.md), régénéré par
 `make bench-save`. Les temps absolus changent d'une exécution à l'autre (fréquence
 du processeur), mais les rapports restent stables.
 
-- `matmul` : à partir de n=200, libtorch (`-O3`) est plus rapide que NumPy sans BLAS
-  (de 1,1x à 1,5x), et de 90 à 170 fois plus rapide que la classe `Matrix`.
-  À n=100, NumPy reste légèrement devant.
-- `add` et `dot` : libtorch est de 7 à 50 fois plus lent que NumPy, mais environ
-  8 à 10 fois plus rapide que `Matrix`. Ces deux fonctions passent par le moteur
-  générique élément par élément, non optimisé.
+- `matmul` : libtorch (`-O3`) est plus rapide que NumPy sans BLAS (de 1,1x à 1,5x),
+  de 33 à 73 fois plus rapide que le Python optimisé, et de 76 à 160 fois plus
+  rapide que la classe `Matrix`.
+- Le Python optimisé est environ 2 à 2,5 fois plus rapide que `Matrix`, mais
+  Python ne peut pas se rapprocher du C : la boucle interne reste dans
+  l'interpréteur, et il n'y a pas de vectorisation.
+- `add` et `dot` : libtorch est de 5 à 50 fois plus lent que NumPy, et seulement
+  2 à 3 fois plus rapide que le Python optimisé (8 à 10 fois pour `Matrix`). Ces
+  deux fonctions passent par le moteur générique élément par élément, non
+  optimisé : c'est la prochaine marge de progrès.
