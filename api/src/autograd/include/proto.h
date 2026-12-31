@@ -71,6 +71,12 @@ API autograd_node_t *autograd_expand(autograd_node_t *a, uint8_t ndim, const uin
 API autograd_node_t *autograd_contiguous(autograd_node_t *a);
 API autograd_node_t *autograd_cast(autograd_node_t *a, dtype_t dtype);
 
+/* À IMPLÉMENTER : rétropropagation */
+/* Dérive depuis root (une perte scalaire) : remplit le grad des nœuds requires_grad */
+API bool autograd_backward(autograd_node_t *root);
+/* Efface le gradient d'un nœud, avant une nouvelle passe */
+API void autograd_zero_grad(autograd_node_t *node);
+
 /* Internes, sans API */
 
 /* Crée un nœud de op avec nparents parents (retenus), le prochain id et requires_grad déduit des parents */
@@ -91,22 +97,15 @@ autograd_node_t *autograd_reduce_op(const char *caller, autograd_op_t op, autogr
 /* Prochain identifiant de nœud, croissant, un compteur par thread */
 uint64_t autograd_next_id(void);
 
-/*
- * ============================ À IMPLÉMENTER ============================
- *
- * Rétropropagation :
- * API bool autograd_backward(autograd_node_t *root);
- * API void autograd_zero_grad(autograd_node_t *node);
- *
- * Internes de la rétropropagation (sans API) :
- * Ajoute contribution à node->grad (le crée à zéro s'il n'existe pas)
- * bool autograd_accumulate(autograd_node_t *node, const tensor_t *contribution);
- * Somme grad sur les axes diffusés pour retrouver la forme d'un parent
- * tensor_t *autograd_unbroadcast(const tensor_t *grad, uint8_t ndim, const uint64_t *shape);
- * Règle de rétropropagation de node : le switch sur node->op
- * bool autograd_apply_rule(autograd_node_t *node);
- * Nœuds atteignables depuis root avec requires_grad, triés par id décroissant
- * autograd_node_t **autograd_collect(autograd_node_t *root, size_t *count);
- */
+/* À IMPLÉMENTER : internes de la rétropropagation */
+
+/* Ajoute contribution à node->grad (le crée à zéro s'il n'existe pas) */
+bool autograd_accumulate(autograd_node_t *node, const tensor_t *contribution);
+/* Somme grad sur les axes diffusés pour retrouver la forme d'un parent */
+tensor_t *autograd_unbroadcast(const tensor_t *grad, uint8_t ndim, const uint64_t *shape);
+/* Règle de rétropropagation de node : le switch sur node->op */
+bool autograd_apply_rule(autograd_node_t *node);
+/* Nœuds atteignables depuis root avec requires_grad, triés par id décroissant */
+autograd_node_t **autograd_collect(autograd_node_t *root, size_t *count);
 
 #endif
