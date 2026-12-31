@@ -5,37 +5,90 @@
 #ifndef AUTOGRAD_PROTO_H
     #define AUTOGRAD_PROTO_H
     #include "struct.h"
+    #include "../../tensor/include/macros.h"
 
 /*
- * Principe : chaque opération crée un autograd_node_t qui garde ses parents
- * et sa règle backward. autograd_backward(racine) parcourt le graphe en ordre
- * topologique inverse et accumule les gradients dans node->grad.
- * Les nœuds sont comptés en références, comme tensor_t et storage_t.
- * Les pertes de loss/ appellent ces opérations pour être différentiables.
+ * Principe : chaque opération crée un autograd_node_t qui garde ses parents,
+ * son op et sa valeur. autograd_backward(racine) parcourt le graphe par id
+ * décroissant et ajoute la contribution de chaque nœud au gradient de ses
+ * parents, selon la règle de son op. Les nœuds sont comptés en références,
+ * comme tensor_t et storage_t. Les pertes de loss/ appellent ces opérations
+ * pour être différentiables.
+ *
+ * Les constantes (a * 2.0) sont des feuilles de rang 0 sans gradient : il n'y
+ * a donc pas d'opération « scalaire ». Toutes les opérations binaires
+ * diffusent leurs entrées (broadcast).
  */
 
-/*
- * ============================ À IMPLÉMENTER ============================
- *
- * Cycle de vie :
- * API autograd_node_t *autograd_leaf(tensor_t *value, bool requires_grad);
- * API autograd_node_t *autograd_retain(autograd_node_t *node);
- * API void autograd_release(autograd_node_t *node);
- *
- * Opérations (une par autograd_op_t) :
- * API autograd_node_t *autograd_add(autograd_node_t *a, autograd_node_t *b);
- * API autograd_node_t *autograd_sub(...);
- * API autograd_node_t *autograd_mul(...);
- * API autograd_node_t *autograd_div(...);
- * API autograd_node_t *autograd_matmul(...);
- *
- * Rétropropagation :
- * API int autograd_backward(autograd_node_t *root);
- * API void autograd_zero_grad(autograd_node_t *node);
- *
- * Questions ouvertes : gradient d'un résultat non scalaire (racine),
- * broadcast dans backward (réduire le gradient à la forme du parent),
- * mode « sans gradient » pour l'inférence.
- */
+/* Cycle de vie : feuilles, comptage de références, accès */
+API autograd_node_t *autograd_leaf(tensor_t *value, bool requires_grad);
+API autograd_node_t *autograd_constant(double value, dtype_t dtype);
+API autograd_node_t *autograd_retain(autograd_node_t *node);
+API void autograd_release(autograd_node_t *node);
+API tensor_t *autograd_value(const autograd_node_t *node);
+API tensor_t *autograd_grad(const autograd_node_t *node);
+
+/* Mode sans gradient : les opérations ne créent plus de graphe (inférence) */
+API bool autograd_set_grad_enabled(bool enabled);
+API bool autograd_is_grad_enabled(void);
+
+/* Opérations, une par autograd_op_t : celles de tensor qui se dérivent */
+
+/* Binaires élément par élément (diffusion) */
+API autograd_node_t *autograd_add(autograd_node_t *a, autograd_node_t *b);
+API autograd_node_t *autograd_sub(autograd_node_t *a, autograd_node_t *b);
+API autograd_node_t *autograd_mul(autograd_node_t *a, autograd_node_t *b);
+API autograd_node_t *autograd_div(autograd_node_t *a, autograd_node_t *b);
+API autograd_node_t *autograd_mod(autograd_node_t *a, autograd_node_t *b);
+API autograd_node_t *autograd_pow(autograd_node_t *a, autograd_node_t *b);
+API autograd_node_t *autograd_maximum(autograd_node_t *a, autograd_node_t *b);
+API autograd_node_t *autograd_minimum(autograd_node_t *a, autograd_node_t *b);
+
+/* Unaires élément par élément */
+API autograd_node_t *autograd_neg(autograd_node_t *a);
+API autograd_node_t *autograd_abs(autograd_node_t *a);
+API autograd_node_t *autograd_log(autograd_node_t *a);
+API autograd_node_t *autograd_exp(autograd_node_t *a);
+API autograd_node_t *autograd_sqrt(autograd_node_t *a);
+API autograd_node_t *autograd_square(autograd_node_t *a);
+API autograd_node_t *autograd_sign(autograd_node_t *a);
+
+/* Produits */
+API autograd_node_t *autograd_matmul(autograd_node_t *a, autograd_node_t *b);
+API autograd_node_t *autograd_dot(autograd_node_t *a, autograd_node_t *b);
+
+/* Réductions sur un axe */
+API autograd_node_t *autograd_sum(autograd_node_t *a, int axis, bool keepdim);
+API autograd_node_t *autograd_mean(autograd_node_t *a, int axis, bool keepdim);
+API autograd_node_t *autograd_max(autograd_node_t *a, int axis, bool keepdim);
+API autograd_node_t *autograd_min(autograd_node_t *a, int axis, bool keepdim);
+
+/* Forme et vues : le gradient suit le chemin inverse */
+API autograd_node_t *autograd_transpose(autograd_node_t *a, uint8_t dim0, uint8_t dim1);
+API autograd_node_t *autograd_unsqueeze(autograd_node_t *a, uint8_t dim);
+API autograd_node_t *autograd_squeeze(autograd_node_t *a);
+API autograd_node_t *autograd_expand(autograd_node_t *a, uint8_t ndim, const uint64_t *shape);
+API autograd_node_t *autograd_contiguous(autograd_node_t *a);
+API autograd_node_t *autograd_cast(autograd_node_t *a, dtype_t dtype);
+
+/* Rétropropagation */
+API bool autograd_backward(autograd_node_t *root);
+API void autograd_zero_grad(autograd_node_t *node);
+
+/* Internes, sans API */
+
+/* Crée un nœud de op avec nparents parents (retenus), le prochain id et requires_grad déduit des parents */
+autograd_node_t *autograd_node_new(autograd_op_t op, tensor_t *value, uint8_t nparents,
+                                   autograd_node_t *const *parents);
+/* Prochain identifiant de nœud, croissant, un compteur par thread */
+uint64_t autograd_next_id(void);
+/* Ajoute contribution à node->grad (le crée à zéro s'il n'existe pas) */
+bool autograd_accumulate(autograd_node_t *node, const tensor_t *contribution);
+/* Somme grad sur les axes diffusés pour retrouver la forme d'un parent */
+tensor_t *autograd_unbroadcast(const tensor_t *grad, uint8_t ndim, const uint64_t *shape);
+/* Règle de rétropropagation de node : le switch sur node->op */
+bool autograd_apply_rule(autograd_node_t *node);
+/* Nœuds atteignables depuis root avec requires_grad, triés par id décroissant */
+autograd_node_t **autograd_collect(autograd_node_t *root, size_t *count);
 
 #endif

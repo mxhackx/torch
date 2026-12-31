@@ -29,6 +29,7 @@ PAGES = [
     ("backend/linalg.md", "linalg"),
     ("backend/stats.md", "stats"),
     ("backend/random.md", "random"),
+    ("backend/autograd.md", "autograd"),
     ("backend/storage.md", "storage"),
     ("backend/dtype.md", "dtype"),
     ("backend/error.md", "error"),

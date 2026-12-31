@@ -6,8 +6,11 @@
     #define AUTOGRAD_STRUCT_H
     #include "../../tensor/include/proto.h"
 
-/** @brief Nombre maximal de parents d'un nœud (opérations unaires ou binaires). */
-#define AUTOGRAD_MAX_PARENTS 2
+/** @brief Nombre maximal de parents d'un nœud. */
+#define AUTOGRAD_MAX_PARENTS 128
+
+/** @brief Nombre maximal d'axes mémorisés dans un nœud (reduce, transpose). */
+#define AUTOGRAD_MAX_AXES 4
 
 /** @brief Opération qui a produit un nœud. */
 typedef enum autograd_op {
@@ -16,37 +19,52 @@ typedef enum autograd_op {
     AG_SUB, /**< a - b. */
     AG_MUL, /**< a * b. */
     AG_DIV, /**< a / b. */
+    AG_MOD, /**< a % b (fmod). */
+    AG_POW, /**< a ^ b (une constante est une feuille de rang 0). */
+    AG_MAXIMUM, /**< max élément par élément de a et b. */
+    AG_MINIMUM, /**< min élément par élément de a et b. */
+    AG_NEG, /**< -a. */
+    AG_ABS, /**< |a|. */
+    AG_LOG, /**< log(a). */
+    AG_EXP, /**< exp(a). */
+    AG_SQRT, /**< sqrt(a). */
+    AG_SQUARE, /**< a * a. */
+    AG_SIGN, /**< signe de a (gradient nul). */
     AG_MATMUL, /**< a @ b. */
+    AG_DOT, /**< Produit scalaire de deux vecteurs. */
     AG_SUM, /**< Somme sur un axe. */
     AG_MEAN, /**< Moyenne sur un axe. */
-    AG_POW_SCALAR, /**< a ^ c, c constant. */
-    AG_EXP, /**< exp(a). */
-    AG_LOG, /**< log(a). */
+    AG_MAX, /**< Maximum sur un axe. */
+    AG_MIN, /**< Minimum sur un axe. */
+    AG_TRANSPOSE, /**< Échange de deux axes. */
+    AG_UNSQUEEZE, /**< Ajout d'un axe de taille 1. */
+    AG_SQUEEZE, /**< Retrait des axes de taille 1. */
+    AG_EXPAND, /**< Diffusion vers une forme. */
+    AG_CONTIGUOUS, /**< Copie contiguë. */
+    AG_CAST, /**< Changement de dtype. */
     AG_COUNT /**< Nombre d'opérations : sert à valider. */
 } autograd_op_t;
 
-struct autograd_node;
-
 /**
- * @brief Règle de rétropropagation d'un nœud.
- * @param node Nœud dont le gradient est déjà calculé (node->grad).
- * @return 0 si réussi, -1 sinon (set_error).
- * @note Elle ajoute la contribution de node à chaque parent qui a
- * requires_grad.
+ * @brief Nœud du graphe de calcul : une valeur, son gradient et ses parents.
+ * @note Les parents sont alloués avec le nœud, en un seul bloc :
+ * malloc(sizeof(autograd_node_t) + nparents * sizeof(autograd_node_t *)).
+ * Les champs sont rangés du plus gros au plus petit : l'en-tête fait 40
+ * octets, sans padding (parents[] doit commencer sur un multiple de 8,
+ * l'alignement d'un pointeur : les 4 octets restants servent aux axes).
  */
-typedef int (*autograd_backward_fn)(struct autograd_node *node);
-
-/** @brief Nœud du graphe de calcul : une valeur, son gradient et ses parents. */
 typedef struct autograd_node {
     tensor_t *value; /**< Résultat de l'opération (possédé par le nœud). */
     tensor_t *grad; /**< Gradient accumulé, NULL tant que backward n'a pas eu lieu. */
-    struct autograd_node *parents[AUTOGRAD_MAX_PARENTS]; /**< Entrées de l'opération. */
-    autograd_backward_fn backward; /**< Règle de rétropropagation, NULL pour une feuille. */
-    double scalar; /**< Constante de l'opération (exposant, axe...). */
+    uint64_t id; /**< Numéro de création : backward parcourt les ids décroissants. */
     uint32_t refcount; /**< Nombre de références au nœud. */
     autograd_op_t op; /**< Opération qui a créé le nœud. */
-    uint8_t nparents; /**< Nombre de parents utilisés, 0 à AUTOGRAD_MAX_PARENTS. */
+    bool keepdim; /**< Pour sum et mean : garder l'axe réduit (taille 1). */
     bool requires_grad; /**< true : le gradient de ce nœud est demandé. */
+    uint8_t nparents; /**< Nombre de parents, 0 à AUTOGRAD_MAX_PARENTS. */
+    uint8_t naxes; /**< Nombre d'axes utilisés dans axes, 0 à AUTOGRAD_MAX_AXES. */
+    uint8_t axes[AUTOGRAD_MAX_AXES]; /**< Axes de l'opération : réduit (sum...) ou échangés (transpose). */
+    struct autograd_node *parents[]; /**< Entrées de l'opération (nparents pointeurs). */
 } autograd_node_t;
 
 #endif

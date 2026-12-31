@@ -53,7 +53,7 @@ En cas d'erreur : `set_error` avec le nom de la fonction et la cause, puis
 | `stats_count_nonzero` | Nombre de x_i ≠ 0. |
 | `stats_any` | Vrai si au moins un x_i ≠ 0. |
 | `stats_all` | Vrai si tous les x_i ≠ 0. |
-| `stats_logsumexp` | m + ln Σ exp(x_i − m), avec m = max (évite le débordement). |
+| `stats_logsumexp` | m + ln Σ exp(x_i − m), avec m = max (évite le débordement). Sortie `float32` pour une entrée `float32`, sinon `float64`. Un NaN dans la ligne donne NaN ; une ligne de −inf donne −inf, un +inf donne +inf. |
 
 ### Moyenne pondérée
 
