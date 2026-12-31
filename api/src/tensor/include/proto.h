@@ -148,7 +148,7 @@ API const void *tensor_const_data(const tensor_t *tensor);
 /**
  * @name Opérations binaires élément par élément (n° 30-33, 58)
  * Générées depuis binary_op_list.def : tensor_add, tensor_sub, tensor_mul,
- * tensor_div, tensor_mod et tensor_pow, toutes de la forme (a, b).
+ * tensor_div, tensor_mod, tensor_pow, tensor_maximum et tensor_minimum, toutes de la forme (a, b).
  * @{
  */
     #define BINARY_OP(enu, name, op_i, op_f) \
@@ -164,7 +164,7 @@ API tensor_t *tensor_custom_binary_op(const tensor_t *a, const tensor_t *b,
 /**
  * @name Opérations unaires élément par élément (n° 59-63)
  * Générées depuis unary_op_list.def : tensor_neg, tensor_abs, tensor_log,
- * tensor_exp et tensor_sqrt, toutes de la forme (tensor).
+ * tensor_exp, tensor_sqrt, tensor_square et tensor_sign, toutes de la forme (tensor).
  * @{
  */
     #define UNARY_OP(enu, name, op_i, op_f) \
@@ -292,21 +292,6 @@ API bool tensor_allclose(const tensor_t *a, const tensor_t *b, double rtol, doub
 /** @brief Change le type des éléments (n° 71) */
 API tensor_t *tensor_cast(const tensor_t *tensor, dtype_t dtype);
 
-/* ============================================================
- * Fonctions à implémenter
- * ============================================================ */
-
-/** @brief Envoie le Tensor vers un autre device ou backend (n° 72) */
-//API tensor_t *tensor_to(const tensor_t *tensor, device_t device);
-/* Éléments par élément (sign et square passent par unary_op_list.def,
-   maximum et minimum par binary_op_list.def : prototypes générés) */
-API tensor_t *tensor_sign(const tensor_t *tensor);
-API tensor_t *tensor_square(const tensor_t *tensor);
-API tensor_t *tensor_maximum(const tensor_t *a, const tensor_t *b);
-API tensor_t *tensor_minimum(const tensor_t *a, const tensor_t *b);
-API tensor_t *tensor_clamp(const tensor_t *tensor, double min, double max);
-API tensor_t *tensor_where(const tensor_t *cond, const tensor_t *a, const tensor_t *b);
-
 /**
  * @name Opérations avec un scalaire et avec diffusion (n° 30-33, 58)
  * Générées depuis binary_op_list.def : tensor_\<nom\>_scalar (tenseur, valeur,
@@ -320,6 +305,16 @@ API tensor_t *tensor_##name##_broadcast(const tensor_t *a, const tensor_t *b);
     #include "binary_op_list.def"
     #undef BINARY_OP
 /** @} */
+
+
+/* ============================================================
+ * Fonctions à implémenter
+ * ================================
+
+/** @brief Envoie le Tensor vers un autre device ou backend (n° 72) */
+//API tensor_t *tensor_to(const tensor_t *tensor, device_t device);
+API tensor_t *tensor_clamp(const tensor_t *tensor, double min, double max);
+API tensor_t *tensor_where(const tensor_t *cond, const tensor_t *a, const tensor_t *b);
 
 /* En place */
 API bool tensor_add_(tensor_t *dst, const tensor_t *src, double alpha);

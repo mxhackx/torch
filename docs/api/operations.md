@@ -42,10 +42,10 @@ Le message affiché est `tensor_add: a or b is not valid`.
 
 | Famille | Fonctions | Forme |
 | --- | --- | --- |
-| Binaires | `tensor_add`, `tensor_sub`, `tensor_mul`, `tensor_div`, `tensor_mod`, `tensor_pow` | `(a, b)` |
-| Avec un nombre | `tensor_add_scalar`, `tensor_sub_scalar`, `tensor_mul_scalar`, `tensor_div_scalar`, `tensor_mod_scalar`, `tensor_pow_scalar` | `(tensor, value, dtype)` |
-| Avec diffusion | `tensor_add_broadcast`, `tensor_sub_broadcast`, `tensor_mul_broadcast`, `tensor_div_broadcast`, `tensor_mod_broadcast`, `tensor_pow_broadcast` | `(a, b)` |
-| Unaires | `tensor_neg`, `tensor_abs`, `tensor_log`, `tensor_exp`, `tensor_sqrt` | `(tensor)` |
+| Binaires | `tensor_add`, `tensor_sub`, `tensor_mul`, `tensor_div`, `tensor_mod`, `tensor_pow`, `tensor_maximum`, `tensor_minimum` | `(a, b)` |
+| Avec un nombre | `tensor_add_scalar`, `tensor_sub_scalar`, `tensor_mul_scalar`, `tensor_div_scalar`, `tensor_mod_scalar`, `tensor_pow_scalar`, `tensor_maximum_scalar`, `tensor_minimum_scalar` | `(tensor, value, dtype)` |
+| Avec diffusion | `tensor_add_broadcast`, `tensor_sub_broadcast`, `tensor_mul_broadcast`, `tensor_div_broadcast`, `tensor_mod_broadcast`, `tensor_pow_broadcast`, `tensor_maximum_broadcast`, `tensor_minimum_broadcast` | `(a, b)` |
+| Unaires | `tensor_neg`, `tensor_abs`, `tensor_log`, `tensor_exp`, `tensor_sqrt`, `tensor_square`, `tensor_sign` | `(tensor)` |
 | Comparaisons | `tensor_equal`, `tensor_not_equal`, `tensor_greater`, `tensor_less`, `tensor_greater_equal`, `tensor_less_equal` | `(a, b)` |
 | Personnalisées | `tensor_custom_binary_op`, `tensor_custom_unary_op` | `(a, b, fns)` et `(tensor, fns)` |
 
@@ -78,7 +78,7 @@ Signatures et détails : [Référence de l'API](reference.md).
 
 | Opération | Entrée `bool`, `uint8`, `int32`, `int64` | Entrée `float32` ou `float64` |
 | --- | --- | --- |
-| `tensor_neg`, `tensor_abs` | même dtype | même dtype |
+| `tensor_neg`, `tensor_abs`, `tensor_square`, `tensor_sign` | même dtype | même dtype |
 | `tensor_log`, `tensor_exp`, `tensor_sqrt` | `float32` | même dtype |
 
 ## Valeurs limites
@@ -96,6 +96,8 @@ Signatures et détails : [Référence de l'API](reference.md).
 | `tensor_pow` entier, exposant négatif | `0`, sauf pour une base de `1` ou de `-1` |
 | `log(0)` | `-inf` |
 | `log` ou `sqrt` d'un nombre négatif | `NaN` |
+| `tensor_maximum` ou `tensor_minimum` avec un `NaN` | `NaN` (il l'emporte) |
+| `tensor_sign` de `NaN`, de `0` | `NaN`, `0` |
 | `abs(INT64_MIN)` | `INT64_MIN` |
 | `tensor_neg` sur un `bool` | Aucun changement |
 

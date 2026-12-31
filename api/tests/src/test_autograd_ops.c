@@ -58,6 +58,8 @@ Test(autograd_binary, every_operation_matches_tensor_and_links_its_parents)
         {autograd_add, AG_ADD, tensor_add_broadcast}, {autograd_sub, AG_SUB, tensor_sub_broadcast},
         {autograd_mul, AG_MUL, tensor_mul_broadcast}, {autograd_div, AG_DIV, tensor_div_broadcast},
         {autograd_mod, AG_MOD, tensor_mod_broadcast}, {autograd_pow, AG_POW, tensor_pow_broadcast},
+        {autograd_maximum, AG_MAXIMUM, tensor_maximum_broadcast},
+        {autograd_minimum, AG_MINIMUM, tensor_minimum_broadcast},
     };
 
     for (size_t i = 0; i < sizeof(table) / sizeof(table[0]); i++){
@@ -90,7 +92,8 @@ Test(autograd_unary, every_operation_matches_tensor_and_links_its_parent)
     } table[] = {
         {autograd_neg, AG_NEG, tensor_neg}, {autograd_abs, AG_ABS, tensor_abs},
         {autograd_log, AG_LOG, tensor_log}, {autograd_exp, AG_EXP, tensor_exp},
-        {autograd_sqrt, AG_SQRT, tensor_sqrt}, {autograd_squeeze, AG_SQUEEZE, tensor_squeeze},
+        {autograd_sqrt, AG_SQRT, tensor_sqrt}, {autograd_square, AG_SQUARE, tensor_square},
+        {autograd_sign, AG_SIGN, tensor_sign}, {autograd_squeeze, AG_SQUEEZE, tensor_squeeze},
         {autograd_contiguous, AG_CONTIGUOUS, tensor_contiguous},
     };
 
@@ -213,6 +216,40 @@ Test(autograd_unary, null_operand_is_named_in_the_error)
     cr_assert_str_eq(last_error(), "autograd_sum: operand is NULL");
     cr_assert_null(autograd_transpose(NULL, 0, 1));
     cr_assert_null(autograd_cast(NULL, DT_FLOAT64));
+}
+
+Test(autograd_unary, sign_keeps_its_values)
+{
+    float v[3] = {-2.0f, 0.0f, 3.0f};
+    autograd_node_t *a = vec(v, 3, true);
+    autograd_node_t *z = autograd_sign(a);
+
+    cr_assert_eq(at(z, 0), -1.0f);
+    cr_assert_eq(at(z, 1), 0.0f);
+    cr_assert_eq(at(z, 2), 1.0f);
+    autograd_release(a);
+    autograd_release(z);
+}
+
+Test(autograd_binary, maximum_and_minimum_broadcast_a_constant)
+{
+    float v[3] = {-1.0f, 0.5f, 2.0f};
+    autograd_node_t *x = vec(v, 3, true);
+    autograd_node_t *zero = autograd_constant(0.0, DT_FLOAT32);
+    autograd_node_t *relu = autograd_maximum(x, zero);
+    autograd_node_t *cap = autograd_minimum(x, zero);
+
+    cr_assert_not_null(relu, "%s", last_error());
+    cr_assert_not_null(cap, "%s", last_error());
+    cr_assert_eq(at(relu, 0), 0.0f);
+    cr_assert_eq(at(relu, 2), 2.0f);
+    cr_assert_eq(at(cap, 0), -1.0f);
+    cr_assert_eq(at(cap, 2), 0.0f);
+    cr_assert(relu->requires_grad);
+    autograd_release(x);
+    autograd_release(zero);
+    autograd_release(relu);
+    autograd_release(cap);
 }
 
 Test(autograd_matmul, matches_tensor_matmul_and_dot)

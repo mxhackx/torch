@@ -105,7 +105,7 @@ l'offset : il fonctionne donc sur une vue sans toucher au reste du storage.
 ## Opérations élément par élément
 
 Les opérations binaires (`add`, `sub`, `mul`, `div`, `mod`, `pow`), unaires
-(`neg`, `abs`, `log`, `exp`, `sqrt`) et personnalisées sont décrites par des
+(`neg`, `abs`, `log`, `exp`, `sqrt`, `square`, `sign`) et personnalisées sont décrites par des
 listes X-macro et exécutées par deux moteurs, `tensor_elementwise` et
 `tensor_unary`. Voir [Opérations élément par élément](operations.md).
 

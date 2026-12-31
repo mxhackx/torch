@@ -8,10 +8,8 @@ description: Conception du module autograd de libtorch en C : graphe construit �
 
 Le module est en cours d'écriture. Sont en place : le nœud, les feuilles, le
 comptage de références, le compteur d'identifiants, le mode sans gradient et
-**23 opérations** qui construisent le graphe. La rétropropagation
+**27 opérations** qui construisent le graphe. La rétropropagation
 (`autograd_backward` et les règles de dérivation) vient ensuite.
-`maximum`, `minimum`, `square` et `sign` attendent les fonctions `tensor_*`
-du même nom, déclarées mais pas encore écrites (issue n° 20).
 
 ## Principe
 
@@ -112,8 +110,8 @@ portent tout le travail commun ; les opérations publiques tiennent en une ligne
 | Famille | Fonctions |
 | --- | --- |
 | arithmétique | `add`, `sub`, `mul`, `div`, `mod` |
-| puissance et produits | `pow`, `matmul`, `dot` |
-| fonctions | `neg`, `abs`, `log`, `exp`, `sqrt` |
+| puissance, extrema et produits | `pow`, `maximum`, `minimum`, `matmul`, `dot` |
+| fonctions | `neg`, `abs`, `log`, `exp`, `sqrt`, `square`, `sign` |
 | réductions | `sum`, `mean`, `max`, `min` |
 | forme | `transpose`, `unsqueeze`, `squeeze`, `expand`, `contiguous`, `cast` |
 
@@ -127,8 +125,8 @@ portent tout le travail commun ; les opérations publiques tiennent en une ligne
 | `state.c` | `autograd_next_id`, `autograd_set_grad_enabled`, `autograd_is_grad_enabled` |
 | `record.c` | `autograd_record`, `autograd_binary_op`, `autograd_unary_op`, `autograd_reduce_op` |
 | `arithmetic.c` | `add`, `sub`, `mul`, `div`, `mod` |
-| `binary.c` | `pow`, `matmul`, `dot` |
+| `binary.c` | `pow`, `maximum`, `minimum`, `matmul`, `dot` |
 | `elementwise.c` | `neg`, `abs`, `log`, `exp`, `sqrt` |
-| `unary.c` | `squeeze`, `contiguous` |
+| `unary.c` | `square`, `sign`, `squeeze`, `contiguous` |
 | `reductions.c` | `sum`, `mean`, `max`, `min` |
 | `shape.c` | `transpose`, `unsqueeze`, `expand`, `cast` |

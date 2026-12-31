@@ -55,10 +55,10 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_from_data` | Créer un tenseur à partir de données copiées |
 | `tensor_fill` | Remplir tous les éléments avec une valeur |
 | `tensor_clone` | Copie indépendante, même disposition que la source |
-| `tensor_add`, `tensor_sub`, `tensor_mul`, `tensor_div`, `tensor_mod`, `tensor_pow` | Opérations binaires élément par élément, dtype promu |
-| `tensor_add_scalar`, `tensor_sub_scalar`, `tensor_mul_scalar`, `tensor_div_scalar`, `tensor_mod_scalar`, `tensor_pow_scalar` | Un tenseur et un nombre (valeur et dtype), dtype promu |
-| `tensor_add_broadcast`, `tensor_sub_broadcast`, `tensor_mul_broadcast`, `tensor_div_broadcast`, `tensor_mod_broadcast`, `tensor_pow_broadcast` | Opérations binaires avec diffusion : `(2, 3)` avec `(3)` |
-| `tensor_neg`, `tensor_abs`, `tensor_log`, `tensor_exp`, `tensor_sqrt` | Opérations unaires élément par élément |
+| `tensor_add`, `tensor_sub`, `tensor_mul`, `tensor_div`, `tensor_mod`, `tensor_pow`, `tensor_maximum`, `tensor_minimum` | Opérations binaires élément par élément, dtype promu |
+| `tensor_add_scalar`, `tensor_sub_scalar`, `tensor_mul_scalar`, `tensor_div_scalar`, `tensor_mod_scalar`, `tensor_pow_scalar`, `tensor_maximum_scalar`, `tensor_minimum_scalar` | Un tenseur et un nombre (valeur et dtype), dtype promu |
+| `tensor_add_broadcast`, `tensor_sub_broadcast`, `tensor_mul_broadcast`, `tensor_div_broadcast`, `tensor_mod_broadcast`, `tensor_pow_broadcast`, `tensor_maximum_broadcast`, `tensor_minimum_broadcast` | Opérations binaires avec diffusion : `(2, 3)` avec `(3)` |
+| `tensor_neg`, `tensor_abs`, `tensor_log`, `tensor_exp`, `tensor_sqrt`, `tensor_square`, `tensor_sign` | Opérations unaires élément par élément |
 | `tensor_equal`, `tensor_not_equal`, `tensor_greater`, `tensor_less`, `tensor_greater_equal`, `tensor_less_equal` | Comparaisons élément par élément, résultat `bool` |
 | `tensor_custom_binary_op`, `tensor_custom_unary_op` | Opération élément par élément avec vos propres fonctions |
 | `tensor_reshape`, `tensor_transpose`, `tensor_permute` | Changer la shape ou l'ordre des dimensions |
@@ -173,7 +173,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 581 tests passent (couverture : 95 % des lignes).
+Les 590 tests passent (couverture : 95 % des lignes).
 
 ## Problèmes connus
 

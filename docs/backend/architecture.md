@@ -57,7 +57,7 @@ fonctions de plus de 60 lignes et les fonctions primordiales (`new`, `get`,
 | tensor | `elementwise.c` | moteur des opérations binaires, dtype promu |
 | tensor | `operations.c` | `tensor_add`, `sub`, `mul`, `div`, `mod`, `pow` (générées) |
 | tensor | `unary.c` | moteur des opérations unaires |
-| tensor | `unary_ops.c` | `tensor_neg`, `abs`, `log`, `exp`, `sqrt` (générées) |
+| tensor | `unary_ops.c` | `tensor_neg`, `abs`, `log`, `exp`, `sqrt`, `square`, `sign` (générées) |
 | tensor | `custom_ops.c` | opérations avec les fonctions de l'appelant |
 | tensor | `compare.c` | moteur et fonctions de comparaison (générées) |
 | tensor | `sharing.c` | position, vue, partage et chevauchement du storage |

@@ -19,6 +19,8 @@ BINARY_OP(OP_MUL, mul, (int64_t)((uint64_t)x * (uint64_t)y), x * y)
 BINARY_OP(OP_DIV, div, op_int_div(x, y), x / y)
 BINARY_OP(OP_MOD, mod, op_int_mod(x, y), fmod(x, y))
 BINARY_OP(OP_POW, pow, op_int_pow(x, y), pow(x, y))
+BINARY_OP(OP_MAXIMUM, maximum, x > y ? x : y, (x != x || y != y) ? NAN : (x > y ? x : y))
+BINARY_OP(OP_MINIMUM, minimum, x < y ? x : y, (x != x || y != y) ? NAN : (x < y ? x : y))
 BINARY_OP_CUSTOM(OP_CUSTOM_BINARY, custom_binary_op)
 /** @endcond */
 #ifdef BINARY_OP_CUSTOM_IS_EMPTY

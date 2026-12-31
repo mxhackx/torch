@@ -185,6 +185,8 @@ tensor_t *tensor_mul(const tensor_t *a, const tensor_t *b);
 tensor_t *tensor_div(const tensor_t *a, const tensor_t *b);
 tensor_t *tensor_mod(const tensor_t *a, const tensor_t *b);
 tensor_t *tensor_pow(const tensor_t *base, const tensor_t *exponent);
+tensor_t *tensor_maximum(const tensor_t *a, const tensor_t *b);
+tensor_t *tensor_minimum(const tensor_t *a, const tensor_t *b);
 ```
 
 Appliquent l'opération à `a` et `b` élément par élément et retournent un
@@ -234,12 +236,14 @@ tensor_t *tensor_abs(const tensor_t *tensor);
 tensor_t *tensor_log(const tensor_t *tensor);
 tensor_t *tensor_exp(const tensor_t *tensor);
 tensor_t *tensor_sqrt(const tensor_t *tensor);
+tensor_t *tensor_square(const tensor_t *tensor);
+tensor_t *tensor_sign(const tensor_t *tensor);
 ```
 
 Appliquent l'opération à chaque élément et retournent un nouveau tenseur
 contigu.
 
-- `tensor_neg` et `tensor_abs` gardent le dtype. `abs(INT64_MIN)` reste
+- `tensor_neg`, `tensor_abs`, `tensor_square` et `tensor_sign` gardent le dtype. `tensor_sign` donne -1, 0 ou 1 (`NaN` reste `NaN`). `abs(INT64_MIN)` reste
   `INT64_MIN`, et `tensor_neg` sur un booléen ne change rien.
 - `tensor_log`, `tensor_exp` et `tensor_sqrt` donnent un `float32` pour un
   entier ou un booléen, et gardent `float32` ou `float64` pour un flottant.
