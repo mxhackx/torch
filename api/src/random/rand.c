@@ -58,7 +58,7 @@ static void normal_pair(double *z0, double *z1)
     double u1 = ((random_next_u64() >> 11) + 1) * 0x1.0p-53;   /* ]0, 1] */
     double u2 = (random_next_u64() >> 11) * 0x1.0p-53;         /* [0, 1[ */
     double r = sqrt(-2.0 * log(u1));
-    double angle = 2 * RANDOM_TWO_PI * u2;
+    double angle = RANDOM_TWO_PI * u2;
 
     *z0 = r * cos(angle);
     *z1 = r * sin(angle);
@@ -103,7 +103,7 @@ tensor_t *random_randint(uint8_t ndim, const uint64_t *shape, int64_t low, int64
     uint64_t range;
 
     if (low >= high){
-        set_error("random_randint: low (%d) must be less than high (%d)", low, high);
+        set_error("random_randint: low (%" PRId64 ") must be less than high (%" PRId64 ")", low, high);
         return NULL;
     }
     tensor = tensor_new(ndim, shape, DT_INT64);
@@ -114,8 +114,9 @@ tensor_t *random_randint(uint8_t ndim, const uint64_t *shape, int64_t low, int64
     size = dtype_size(DT_INT64);
     numel = tensor_numel(tensor);
     for (size_t i = 0; i < numel; i++){
-        int64_t value = random_next_u64() % range;
-        value += (uint64_t)low;
+        uint64_t r = random_below(range);
+        int64_t value = (int64_t)(r + (uint64_t)low);
+
         tensor_store_value(data + i * size, DT_INT64, value, 0.0f);
     }
     return tensor;

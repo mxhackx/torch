@@ -16,7 +16,7 @@ torch/
 │   │   ├── tensor/     tenseurs et dtypes
 │   │   ├── linalg/     algèbre linéaire
 │   │   ├── stats/      statistiques
-│   │   ├── random/     générateur aléatoire (`random_shuffle` à venir)
+│   │   ├── random/     générateur aléatoire
 │   │   ├── loss/       fonctions de perte (squelette)
 │   │   └── autograd/   graphe de calcul (squelette)
 │   │       (chaque module a son dossier include/)

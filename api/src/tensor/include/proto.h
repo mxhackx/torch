@@ -321,9 +321,6 @@ API tensor_t *tensor_##name##_broadcast(const tensor_t *a, const tensor_t *b);
     #undef BINARY_OP
 /** @} */
 
-/* Aléatoire */
-API tensor_t *tensor_randn(uint8_t ndim, const uint64_t *shape, dtype_t dtype, uint64_t seed);
-
 /* En place */
 API bool tensor_add_(tensor_t *dst, const tensor_t *src, double alpha);
 API bool tensor_addcmul_(tensor_t *dst, const tensor_t *a, const tensor_t *b,

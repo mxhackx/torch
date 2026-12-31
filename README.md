@@ -8,7 +8,7 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 > opérations élément par élément, réductions, produit de matrices), algèbre
 > linéaire de base et une grande partie des statistiques (47 fonctions :
 > moyennes, quantiles, moments, corrélation, régression) et un générateur
-> aléatoire (xoshiro256**, 11 lois et tirages, `random_shuffle` à venir). Les
+> aléatoire (xoshiro256**, 12 lois et tirages, dont mélange et permutation). Les
 > pertes et l'autograd sont en cours.
 
 ## Fonctionnalités présentes
@@ -172,7 +172,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 508 tests passent (couverture : 95 % des lignes).
+Les 517 tests passent (couverture : 95 % des lignes).
 
 ## Problèmes connus
 

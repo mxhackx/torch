@@ -48,6 +48,7 @@ servent à tous les tirages :
 | `random_poisson` | Knuth par tranches de 30 (somme de lois de Poisson) : coût en O(lambda), d'où la borne à 1e7 |
 | `random_choice` | Fisher-Yates partiel sans remise ; sommes cumulées et recherche binaire avec remise et poids ; retraits successifs sans remise avec poids |
 | `random_permutation` | Fisher-Yates |
+| `random_shuffle` | Fisher-Yates sur les tranches, en place ; les positions viennent des strides, donc une vue non contiguë convient |
 
 ## Choix de conception
 
@@ -55,7 +56,6 @@ servent à tous les tirages :
   `permutation`) sont en `int64`, faute de paramètre `dtype`.
 - Les poids de `random_choice` sont normalisés et jamais modifiés : le module
   travaille sur une copie.
-- `random_shuffle` n'est pas encore écrite.
 
 ## Fichiers
 
@@ -67,3 +67,4 @@ servent à tous les tirages :
 | `discrete.c` | `random_bernoulli`, `random_binomial`, `random_poisson` |
 | `choice.c` | `random_choice` |
 | `permutation.c` | `random_permutation` |
+| `shuffle.c` | `random_shuffle` |
