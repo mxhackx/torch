@@ -8,6 +8,12 @@
 /* Générateur : un état par thread, reproductible avec random_seed */
 API void random_seed(uint64_t seed);
 
+/* Interne : entier brut de 64 bits, sert à tous les tirages (sans API) */
+uint64_t random_next_u64(void);
+/* Interne : réel uniforme sur [0, 1[ et entier uniforme sur [0, range[ sans biais (sans API) */
+double random_next_double(void);
+uint64_t random_below(uint64_t range);
+
 /* Tirages de tenseurs */
 API tensor_t *random_rand(uint8_t ndim, const uint64_t *shape, dtype_t dtype);
 API tensor_t *random_randn(uint8_t ndim, const uint64_t *shape, dtype_t dtype);

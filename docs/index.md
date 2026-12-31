@@ -12,6 +12,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 - [Démarrage rapide](api/index.md) : compiler et écrire un premier programme.
 - [Opérations sur les tenseurs](api/operations.md) : calcul, dtypes et fonctions personnalisées.
 - [Algèbre linéaire](api/linalg.md) : matrice identité et diagonale.
+- [Nombres aléatoires](api/random.md) : graine, lois de tirage, choix et permutation.
 - [Référence des fonctions](api/reference.md) : signatures et comportements.
 - [Gestion des erreurs](api/erreurs.md) : lire et comprendre les messages.
 
@@ -21,6 +22,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 - [Module tensor](backend/tensor.md) : forme, strides et vues.
 - [Opérations élément par élément](backend/operations.md) : X-macros et moteurs.
 - [Module linalg](backend/linalg.md) : matrices, batch et diagonale.
+- [Module random](backend/random.md) : xoshiro256**, état par thread et algorithmes de tirage.
 - [Module storage](backend/storage.md) : mémoire et compteur de références.
 - [Types d'éléments](backend/dtype.md) : dtypes et promotion.
 - [Module error](backend/error.md) : messages d'erreur par thread.

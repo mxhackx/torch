@@ -13,7 +13,7 @@ description: Découpage de libtorch en modules error, storage, tensor, linalg et
 | [tensor](tensor.md) | Interprétation de la mémoire : forme, strides, type | storage, error |
 | [linalg](linalg.md) | Algèbre linéaire : matrices et batch | tensor, storage, error |
 | [stats](stats.md) | Statistiques le long d'un axe : moyennes, quantiles, moments, corrélation | tensor, storage, error |
-| random | Générateur pseudo-aléatoire (en cours : `random_seed`) | tensor, error |
+| [random](random.md) | Générateur xoshiro256** et tirages de tenseurs | tensor, error |
 | loss | Fonctions de perte (squelette : types et prototypes prévus) | tensor, stats |
 | autograd | Graphe de calcul et rétropropagation (squelette : nœud `autograd_node_t`) | tensor |
 

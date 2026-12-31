@@ -7,8 +7,9 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 > Projet en cours de développement. Tenseurs jusqu'à 8 dimensions (vues, diffusion,
 > opérations élément par élément, réductions, produit de matrices), algèbre
 > linéaire de base et une grande partie des statistiques (47 fonctions :
-> moyennes, quantiles, moments, corrélation, régression). Le générateur
-> aléatoire, les pertes et l'autograd sont en cours.
+> moyennes, quantiles, moments, corrélation, régression) et un générateur
+> aléatoire (xoshiro256**, 11 lois et tirages, `random_shuffle` à venir). Les
+> pertes et l'autograd sont en cours.
 
 ## Fonctionnalités présentes
 
@@ -171,7 +172,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 434 tests passent (couverture : 95 % des lignes).
+Les 508 tests passent (couverture : 95 % des lignes).
 
 ## Problèmes connus
 
@@ -192,11 +193,12 @@ api/
 │   ├── tensor/     tenseurs et dtypes
 │   ├── linalg/     algèbre linéaire
 │   ├── stats/      statistiques
-│   ├── random/     générateur aléatoire (en cours)
+│   ├── random/     générateur aléatoire (xoshiro256**, tirages de tenseurs)
 │   ├── loss/       fonctions de perte (squelette)
 │   └── autograd/   graphe de calcul (squelette)
 └── tests/src/      tests
 bench/              comparaison avec NumPy et une classe Python pure
+roadmap/            feuille de route du projet
 docs/               documentation et site
 tools/              scripts du projet
 ```
