@@ -386,7 +386,7 @@ La bibliothèque compile et ses 434 tests passent (`-O3`, AddressSanitizer et UB
 | `dot` | `tensor_dot` | Résultat de rang 0 |
 | `mean`, `sum` | `tensor_mean`, `tensor_sum` | Un axe à la fois |
 
-- **Manquent :** autograd et pertes (types et prototypes seulement), `tensor_randn` (déclaré, non écrit : un appel échoue à l'édition de liens), `random_seed`, optimiseurs, sauvegarde.
+- **Manquent :** autograd et pertes (types et prototypes seulement), optimiseurs, sauvegarde. Le module `random` est complet (`random_randn` remplace l'ancien `tensor_randn`, retiré).
 - **Types disponibles :** `bool`, `uint8`, `int32`, `int64`, `float32`, `float64`.
 - **Device :** CPU seulement.
 - **À corriger avant le parallélisme :** compteur de références de `storage` non atomique.
