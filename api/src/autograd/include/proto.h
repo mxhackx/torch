@@ -34,7 +34,9 @@ API bool autograd_is_grad_enabled(void);
 
 /* Opérations, une par autograd_op_t : celles de tensor qui se dérivent */
 
-/* Binaires élément par élément (diffusion) */
+/* Binaires élément par élément (diffusion).
+ * maximum, minimum, square et sign attendent tensor_maximum, tensor_minimum,
+ * tensor_square et tensor_sign : déclarées, pas encore écrites (n° 20). */
 API autograd_node_t *autograd_add(autograd_node_t *a, autograd_node_t *b);
 API autograd_node_t *autograd_sub(autograd_node_t *a, autograd_node_t *b);
 API autograd_node_t *autograd_mul(autograd_node_t *a, autograd_node_t *b);
@@ -80,6 +82,18 @@ API void autograd_zero_grad(autograd_node_t *node);
 /* Crée un nœud de op avec nparents parents (retenus), le prochain id et requires_grad déduit des parents */
 autograd_node_t *autograd_node_new(autograd_op_t op, tensor_t *value, uint8_t nparents,
                                    autograd_node_t *const *parents);
+/* Enregistre value dans le graphe : nœud d'op avec ses parents, ou simple feuille en mode sans gradient */
+autograd_node_t *autograd_record(autograd_op_t op, tensor_t *value, uint8_t nparents,
+                                 autograd_node_t *const *parents);
+/* Opération à deux entrées : calcule fn(a, b) puis l'enregistre ; caller nomme la fonction dans les erreurs */
+autograd_node_t *autograd_binary_op(const char *caller, autograd_op_t op, autograd_binary_fn_t fn,
+                                    autograd_node_t *a, autograd_node_t *b);
+/* Opération à une entrée : calcule fn(a) puis l'enregistre */
+autograd_node_t *autograd_unary_op(const char *caller, autograd_op_t op, autograd_unary_fn_t fn,
+                                   autograd_node_t *a);
+/* Réduction sur un axe : normalise l'axe, calcule fn(a, axis, keepdim), puis l'enregistre avec axes et keepdim */
+autograd_node_t *autograd_reduce_op(const char *caller, autograd_op_t op, autograd_reduce_fn_t fn,
+                                    autograd_node_t *a, int axis, bool keepdim);
 /* Prochain identifiant de nœud, croissant, un compteur par thread */
 uint64_t autograd_next_id(void);
 /* Ajoute contribution à node->grad (le crée à zéro s'il n'existe pas) */

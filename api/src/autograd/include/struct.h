@@ -67,4 +67,13 @@ typedef struct autograd_node {
     struct autograd_node *parents[]; /**< Entrées de l'opération (nparents pointeurs). */
 } autograd_node_t;
 
+/** @brief Fonction de tensor à deux entrées (add, mul, matmul, dot...). */
+typedef tensor_t *(*autograd_binary_fn_t)(const tensor_t *, const tensor_t *);
+
+/** @brief Fonction de tensor à une entrée (neg, exp, log, squeeze...). */
+typedef tensor_t *(*autograd_unary_fn_t)(const tensor_t *);
+
+/** @brief Réduction de tensor sur un axe (sum, mean, max, min). */
+typedef tensor_t *(*autograd_reduce_fn_t)(const tensor_t *, int, bool);
+
 #endif

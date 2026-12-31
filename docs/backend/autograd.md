@@ -7,10 +7,11 @@ description: Conception du module autograd de libtorch en C : graphe construit �
 ## État
 
 Le module est en cours d'écriture. Sont en place : le nœud, les feuilles, le
-comptage de références, le compteur d'identifiants et le mode sans gradient.
-Les opérations différentiables et la rétropropagation viennent ensuite.
-`proto.h` liste les prototypes prévus (`autograd_add`, `autograd_matmul`,
-`autograd_backward`, etc.).
+comptage de références, le compteur d'identifiants, le mode sans gradient et
+**23 opérations** qui construisent le graphe. La rétropropagation
+(`autograd_backward` et les règles de dérivation) vient ensuite.
+`maximum`, `minimum`, `square` et `sign` attendent les fonctions `tensor_*`
+du même nom, déclarées mais pas encore écrites (issue n° 20).
 
 ## Principe
 
@@ -79,6 +80,43 @@ booléen reste possible pour une donnée (des classes, un masque).
   gradient et de les restaurer. Un nouveau thread repart avec le graphe
   activé. Le mode agit sur la création des nœuds, jamais sur `backward`.
 
+## Opérations
+
+Chaque opération calcule sa valeur avec la fonction `tensor_*` correspondante,
+puis range le résultat dans le graphe. Quatre fonctions internes (`record.c`)
+portent tout le travail commun ; les opérations publiques tiennent en une ligne.
+
+| Fonction interne | Rôle |
+| --- | --- |
+| `autograd_record` | décide : nœud d'opération, ou simple feuille |
+| `autograd_binary_op` | `fn(a, b)` puis `record`, 2 parents |
+| `autograd_unary_op` | `fn(a)` puis `record`, 1 parent |
+| `autograd_reduce_op` | normalise l'axe, `fn(a, axis, keepdim)` puis `record`, mémorise `axes[0]` et `keepdim` |
+
+- **Diffusion** : les opérations arithmétiques appellent les variantes
+  `tensor_*_broadcast`, car `tensor_add` et ses voisines exigent des formes
+  identiques. Une constante de rang 0 se diffuse donc sur n'importe quelle forme.
+- **Sans graphe** : si le mode gradient est coupé, ou si aucun parent n'a
+  `requires_grad`, le résultat est une **feuille** sans parents. Rien n'est
+  retenu, et les parents peuvent être libérés aussitôt (inférence).
+- **Axes** : `sum`, `mean`, `max` et `min` mémorisent l'axe normalisé (un axe
+  négatif compte depuis la fin) ; `transpose` en mémorise deux, `unsqueeze` un.
+  `expand` et `cast` relisent la forme et le dtype d'origine dans leur parent.
+- **Vues** : `transpose`, `unsqueeze`, `squeeze`, `expand` et `contiguous`
+  renvoient des vues qui partagent le `storage` du parent. Les opérations
+  en place sont interdites sur un tenseur du graphe, ce qui rend ce partage sûr.
+- **Erreurs** : un opérande `NULL` est nommé (`autograd_add: first operand is
+  NULL`). Si le calcul de `tensor` échoue, son message remonte tel quel et
+  aucun parent n'est retenu.
+
+| Famille | Fonctions |
+| --- | --- |
+| arithmétique | `add`, `sub`, `mul`, `div`, `mod` |
+| puissance et produits | `pow`, `matmul`, `dot` |
+| fonctions | `neg`, `abs`, `log`, `exp`, `sqrt` |
+| réductions | `sum`, `mean`, `max`, `min` |
+| forme | `transpose`, `unsqueeze`, `squeeze`, `expand`, `contiguous`, `cast` |
+
 ## Fichiers
 
 | Fichier | Contenu |
@@ -87,3 +125,10 @@ booléen reste possible pour une donnée (des classes, un masque).
 | `release.c` | `autograd_retain`, `autograd_release` |
 | `leaf.c` | `autograd_leaf`, `autograd_constant`, `autograd_value`, `autograd_grad` |
 | `state.c` | `autograd_next_id`, `autograd_set_grad_enabled`, `autograd_is_grad_enabled` |
+| `record.c` | `autograd_record`, `autograd_binary_op`, `autograd_unary_op`, `autograd_reduce_op` |
+| `arithmetic.c` | `add`, `sub`, `mul`, `div`, `mod` |
+| `binary.c` | `pow`, `matmul`, `dot` |
+| `elementwise.c` | `neg`, `abs`, `log`, `exp`, `sqrt` |
+| `unary.c` | `squeeze`, `contiguous` |
+| `reductions.c` | `sum`, `mean`, `max`, `min` |
+| `shape.c` | `transpose`, `unsqueeze`, `expand`, `cast` |

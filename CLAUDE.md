@@ -18,7 +18,7 @@ torch/
 │   │   ├── stats/      statistiques
 │   │   ├── random/     générateur aléatoire
 │   │   ├── loss/       fonctions de perte (squelette)
-│   │   └── autograd/   graphe de calcul (nœuds et feuilles ; opérations à venir)
+│   │   └── autograd/   graphe de calcul (nœuds, feuilles, opérations ; rétropropagation à venir)
 │   │       (chaque module a son dossier include/)
 │   ├── tests/src/      tests Criterion
 │   └── Makefile
