@@ -26,7 +26,8 @@ garde valeur et dérivée cohérentes. Les fichiers sont découpés par thème
 
 `include/activation_op_list.def` (X-macro `ACTIVATION_OP(genre, nom, ID)`) liste les
 9 activations et leur signature (`0`, `1`, `ROWS`). `autograd` la lit pour créer
-ses nœuds d'activation.
+ses nœuds d'activation, et `proto.h` en génère les 18 prototypes (`activation_<nom>`
+et `activation_<nom>_grad`).
 
 ## Produit jacobienne-vecteur
 

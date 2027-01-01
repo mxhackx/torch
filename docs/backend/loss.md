@@ -41,7 +41,8 @@ du gradient (`loss_scale`) et construisent le résultat (`loss_make`).
 
 `include/loss_op_list.def` (X-macro `LOSS_OP(genre, nom, ID)`) liste les 29 pertes
 et leur signature (`L0`, `L1`, `P0`, `TRI`...). `autograd` la lit pour créer ses
-nœuds de perte.
+nœuds de perte, et `proto.h` en génère les 58 prototypes (`loss_<nom>` et
+`loss_<nom>_grad`).
 
 ## Calcul en float64
 

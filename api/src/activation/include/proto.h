@@ -23,28 +23,29 @@
  *                                     n x n n'est jamais construite.
  */
 
-API tensor_t *activation_identity(const tensor_t *x);
-API tensor_t *activation_identity_grad(const tensor_t *x);
-API tensor_t *activation_relu(const tensor_t *x);
-API tensor_t *activation_relu_grad(const tensor_t *x);
-API tensor_t *activation_sigmoid(const tensor_t *x);
-API tensor_t *activation_sigmoid_grad(const tensor_t *x);
-API tensor_t *activation_tanh(const tensor_t *x);
-API tensor_t *activation_tanh_grad(const tensor_t *x);
-API tensor_t *activation_gelu(const tensor_t *x);
-API tensor_t *activation_gelu_grad(const tensor_t *x);
-/* alpha : pente pour x < 0, fini */
-API tensor_t *activation_leaky_relu(const tensor_t *x, double alpha);
-API tensor_t *activation_leaky_relu_grad(const tensor_t *x, double alpha);
-/* alpha : amplitude pour x < 0, finie */
-API tensor_t *activation_elu(const tensor_t *x, double alpha);
-API tensor_t *activation_elu_grad(const tensor_t *x, double alpha);
-
-/* La dernière dimension est celle des classes ; x est fini */
-API tensor_t *activation_softmax(const tensor_t *x);
-API tensor_t *activation_softmax_grad(const tensor_t *x, const tensor_t *upstream);
-API tensor_t *activation_log_softmax(const tensor_t *x);
-API tensor_t *activation_log_softmax_grad(const tensor_t *x, const tensor_t *upstream);
+/*
+ * Prototypes générés depuis activation_op_list.def : pour chaque ligne
+ * ACTIVATION_OP(genre, nom, ID), activation_<nom> et activation_<nom>_grad.
+ *   0     (x)
+ *   1     (x, alpha) : alpha fini (pente ou amplitude pour x < 0)
+ *   ROWS  (x) et _grad(x, upstream) : la dernière dimension est celle des classes,
+ *         x est fini, _grad retourne le produit jacobienne-vecteur
+ */
+    #define ACTIVATION_PROTO_0(n) \
+API tensor_t *activation_##n(const tensor_t *x); \
+API tensor_t *activation_##n##_grad(const tensor_t *x);
+    #define ACTIVATION_PROTO_1(n) \
+API tensor_t *activation_##n(const tensor_t *x, double alpha); \
+API tensor_t *activation_##n##_grad(const tensor_t *x, double alpha);
+    #define ACTIVATION_PROTO_ROWS(n) \
+API tensor_t *activation_##n(const tensor_t *x); \
+API tensor_t *activation_##n##_grad(const tensor_t *x, const tensor_t *upstream);
+    #define ACTIVATION_OP(kind, name, id) ACTIVATION_PROTO_##kind(name)
+    #include "activation_op_list.def"
+    #undef ACTIVATION_OP
+    #undef ACTIVATION_PROTO_0
+    #undef ACTIVATION_PROTO_1
+    #undef ACTIVATION_PROTO_ROWS
 
 /* Internes, sans API */
 

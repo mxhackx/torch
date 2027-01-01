@@ -18,104 +18,43 @@
  * la dérivée de la somme des termes.
  */
 
-/* Régression */
-API tensor_t *loss_mse(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_mse_grad(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_mae(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_mae_grad(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_huber(const tensor_t *pred, const tensor_t *target, double delta,
-                         reduction_t reduction);
-API tensor_t *loss_huber_grad(const tensor_t *pred, const tensor_t *target, double delta,
-                              reduction_t reduction);
-API tensor_t *loss_smooth_l1(const tensor_t *pred, const tensor_t *target, double beta,
-                             reduction_t reduction);
-API tensor_t *loss_smooth_l1_grad(const tensor_t *pred, const tensor_t *target, double beta,
-                                  reduction_t reduction);
-API tensor_t *loss_log_cosh(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_log_cosh_grad(const tensor_t *pred, const tensor_t *target,
-                                 reduction_t reduction);
-API tensor_t *loss_poisson(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_poisson_grad(const tensor_t *pred, const tensor_t *target,
-                                reduction_t reduction);
-API tensor_t *loss_mape(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_mape_grad(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_mspe(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_mspe_grad(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_msle(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_msle_grad(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_pinball(const tensor_t *pred, const tensor_t *target, double q,
-                           reduction_t reduction);
-API tensor_t *loss_pinball_grad(const tensor_t *pred, const tensor_t *target, double q,
-                                reduction_t reduction);
-API tensor_t *loss_weighted_mse(const tensor_t *pred, const tensor_t *target,
-                                const tensor_t *weight, reduction_t reduction);
-API tensor_t *loss_weighted_mse_grad(const tensor_t *pred, const tensor_t *target,
-                                     const tensor_t *weight, reduction_t reduction);
-API tensor_t *loss_rmse(const tensor_t *pred, const tensor_t *target);
-API tensor_t *loss_rmse_grad(const tensor_t *pred, const tensor_t *target);
-
-/* Binaire et marges */
-API tensor_t *loss_bce(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_bce_grad(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_bce_with_logits(const tensor_t *pred, const tensor_t *target,
-                                   reduction_t reduction);
-API tensor_t *loss_bce_with_logits_grad(const tensor_t *pred, const tensor_t *target,
-                                        reduction_t reduction);
-API tensor_t *loss_hinge(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_hinge_grad(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_squared_hinge(const tensor_t *pred, const tensor_t *target,
-                                 reduction_t reduction);
-API tensor_t *loss_squared_hinge_grad(const tensor_t *pred, const tensor_t *target,
-                                      reduction_t reduction);
-API tensor_t *loss_exponential(const tensor_t *pred, const tensor_t *target,
-                               reduction_t reduction);
-API tensor_t *loss_exponential_grad(const tensor_t *pred, const tensor_t *target,
-                                    reduction_t reduction);
-API tensor_t *loss_focal(const tensor_t *pred, const tensor_t *target, double alpha,
-                         double gamma, reduction_t reduction);
-API tensor_t *loss_focal_grad(const tensor_t *pred, const tensor_t *target, double alpha,
-                              double gamma, reduction_t reduction);
-
-/* Distributions : la dernière dimension est celle des classes, une ligne est un échantillon */
-API tensor_t *loss_kl_div(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_kl_div_grad(const tensor_t *pred, const tensor_t *target,
-                               reduction_t reduction);
-API tensor_t *loss_cce(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-API tensor_t *loss_cce_grad(const tensor_t *pred, const tensor_t *target, reduction_t reduction);
-
-/* Classes : pred (..., classes) et labels (...), des indices entiers de classe */
-API tensor_t *loss_cross_entropy(const tensor_t *pred, const tensor_t *labels,
-                                 reduction_t reduction);
-API tensor_t *loss_cross_entropy_grad(const tensor_t *pred, const tensor_t *labels,
-                                      reduction_t reduction);
-API tensor_t *loss_nll(const tensor_t *pred, const tensor_t *labels, reduction_t reduction);
-API tensor_t *loss_nll_grad(const tensor_t *pred, const tensor_t *labels, reduction_t reduction);
-API tensor_t *loss_sparse_cce(const tensor_t *pred, const tensor_t *labels,
-                              reduction_t reduction);
-API tensor_t *loss_sparse_cce_grad(const tensor_t *pred, const tensor_t *labels,
-                                   reduction_t reduction);
-API tensor_t *loss_brier(const tensor_t *pred, const tensor_t *labels, reduction_t reduction);
-API tensor_t *loss_brier_grad(const tensor_t *pred, const tensor_t *labels,
-                              reduction_t reduction);
-
-/* Vecteurs : tout le tenseur est un seul vecteur, le résultat est un scalaire */
-API tensor_t *loss_dice(const tensor_t *pred, const tensor_t *target, double epsilon);
-API tensor_t *loss_dice_grad(const tensor_t *pred, const tensor_t *target, double epsilon);
-API tensor_t *loss_wasserstein(const tensor_t *pred, const tensor_t *target);
-API tensor_t *loss_wasserstein_grad(const tensor_t *pred, const tensor_t *target);
-API tensor_t *loss_contrastive(const tensor_t *pred, const tensor_t *target, double label,
-                               double margin);
-API tensor_t *loss_contrastive_grad(const tensor_t *pred, const tensor_t *target, double label,
-                                    double margin);
-API tensor_t *loss_cosine_embedding(const tensor_t *pred, const tensor_t *target, int label,
-                                    double margin);
-API tensor_t *loss_cosine_embedding_grad(const tensor_t *pred, const tensor_t *target,
-                                         int label, double margin);
-/* Le gradient du triplet a la forme (3, n) : anchor, positive, negative */
-API tensor_t *loss_triplet(const tensor_t *anchor, const tensor_t *positive,
-                           const tensor_t *negative, double margin);
-API tensor_t *loss_triplet_grad(const tensor_t *anchor, const tensor_t *positive,
-                                const tensor_t *negative, double margin);
+/*
+ * Prototypes générés depuis loss_op_list.def : pour chaque ligne LOSS_OP(genre, nom, ID),
+ * loss_<nom> et loss_<nom>_grad, avec les paramètres du genre après pred et target :
+ *   L0 reduction ; L1 p, reduction ; L2 a, b, reduction ; LW weight, reduction ;
+ *   P0 rien ; P1 p ; P2 a, b ; COS label, margin ; TRI (anchor, positive, negative), margin.
+ * Les sans réduction (P0, P1, P2, COS, TRI) retournent un scalaire. Le gradient
+ * du triplet a la forme (3, n) : anchor, positive, negative.
+ */
+    #define LOSS_PROTO(n, args) \
+API tensor_t *loss_##n args; \
+API tensor_t *loss_##n##_grad args;
+    #define LOSS_ARGS_L0 (const tensor_t *pred, const tensor_t *target, reduction_t reduction)
+    #define LOSS_ARGS_L1 (const tensor_t *pred, const tensor_t *target, double p, \
+                          reduction_t reduction)
+    #define LOSS_ARGS_L2 (const tensor_t *pred, const tensor_t *target, double a, double b, \
+                          reduction_t reduction)
+    #define LOSS_ARGS_LW (const tensor_t *pred, const tensor_t *target, const tensor_t *weight, \
+                          reduction_t reduction)
+    #define LOSS_ARGS_P0 (const tensor_t *pred, const tensor_t *target)
+    #define LOSS_ARGS_P1 (const tensor_t *pred, const tensor_t *target, double p)
+    #define LOSS_ARGS_P2 (const tensor_t *pred, const tensor_t *target, double a, double b)
+    #define LOSS_ARGS_COS (const tensor_t *pred, const tensor_t *target, int label, double margin)
+    #define LOSS_ARGS_TRI (const tensor_t *anchor, const tensor_t *positive, \
+                           const tensor_t *negative, double margin)
+    #define LOSS_OP(kind, name, id) LOSS_PROTO(name, LOSS_ARGS_##kind)
+    #include "loss_op_list.def"
+    #undef LOSS_OP
+    #undef LOSS_PROTO
+    #undef LOSS_ARGS_L0
+    #undef LOSS_ARGS_L1
+    #undef LOSS_ARGS_L2
+    #undef LOSS_ARGS_LW
+    #undef LOSS_ARGS_P0
+    #undef LOSS_ARGS_P1
+    #undef LOSS_ARGS_P2
+    #undef LOSS_ARGS_COS
+    #undef LOSS_ARGS_TRI
 
 /* Internes, sans API */
 
