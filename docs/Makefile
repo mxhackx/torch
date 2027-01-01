@@ -6,6 +6,7 @@ export NAME
 all: site doxygen
 
 site:
+	python3 ../tools/apply_name.py
 	python3 build_site.py
 
 doxygen:

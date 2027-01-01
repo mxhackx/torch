@@ -34,7 +34,7 @@ torch/
 ├── docs/               documentation et site
 ├── project.mk          nom du projet (NAME), seul endroit à modifier pour le renommer
 ├── PROTOTYPES.h        tous les prototypes du projet, généré (tools/gen_protos.py)
-├── tools/              scripts du projet (issues.py, compile_commands.py, gen_protos.py)
+├── tools/              scripts du projet (issues.py, compile_commands.py, gen_protos.py, apply_name.py)
 ├── ISSUES.md           problèmes connus
 └── frontend/           environnement virtuel Python
 ```
@@ -109,7 +109,7 @@ Après chaque changement du code, vérifier :
 | `docs/Doxyfile` | Nouveau dossier de sources |
 | `.github/workflows/docs.yml` | Changement de la génération du site |
 | `PROTOTYPES.h` | Prototype ajouté, retiré ou modifié : `python3 tools/gen_protos.py` |
-| `project.mk` | Renommage du projet : changer `NAME` ; les Makefile, le site et le bench le suivent, le texte du README et de CLAUDE.md reste à corriger à la main |
+| `project.mk` | Renommage du projet : changer `NAME`, puis `python3 tools/apply_name.py` (répercute dans README, CLAUDE.md, docs, bench ; les Makefile le lisent seuls) |
 | `.gitignore` | Nouveau type de fichier généré (ex. `api/compile_commands.json`) |
 | `CLAUDE.md` | Nouvelle règle ou nouvelle structure |
 
