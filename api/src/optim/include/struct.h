@@ -21,7 +21,7 @@ typedef enum optim_family {
 
 /** @brief Optimiseur, généré depuis optim_op_list.def. */
 typedef enum optim_kind {
-    #define OPTIM_OP(family, name, id, nstate) OPTIM_##id,
+    #define OPTIM_OP(family, name, id, nstate, args) OPTIM_##id,
     #include "optim_op_list.def"
     #undef OPTIM_OP
     OPTIM_COUNT /**< Nombre d'optimiseurs : sert à valider. */
