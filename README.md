@@ -63,6 +63,7 @@ structure posée, leur code reste à écrire.
 - `linalg_eye` : matrice identité, carrée, rectangulaire ou en batch.
 - `linalg_diag` : vecteur vers matrice diagonale, ou matrice vers sa diagonale (avec décalage `k`).
 - `linalg_diagonal` : diagonale `k` de chaque matrice d'un batch.
+- `linalg_tril`, `linalg_triu` : parties triangulaires inférieure et supérieure (avec décalage `k`).
 
 Les autres fonctions de `linalg` (normes, inverse, décompositions, valeurs propres,
 SVD) sont déclarées mais pas encore écrites.
@@ -198,7 +199,7 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_numel` | Compter les éléments |
 | `tensor_is_empty` | Savoir si le tenseur est vide |
 | `tensor_is_valid` | Vérifier sa cohérence |
-| `linalg_eye`, `linalg_diag`, `linalg_diagonal` | Matrice identité, vecteur vers matrice diagonale et inversement |
+| `linalg_eye`, `linalg_diag`, `linalg_diagonal`, `linalg_tril`, `linalg_triu` | Matrice identité, diagonales, parties triangulaires |
 | `random_*` | Tirages de tenseurs (voir Aléatoire) |
 | `loss_*`, `activation_*` | Pertes, activations et leurs gradients (voir ci-dessus) |
 | `proba_*` | Probabilités, combinatoire et lois (voir Probabilités) |
@@ -284,7 +285,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 706 tests passent (couverture : 95 % des lignes).
+Les 724 tests passent (couverture : 95 % des lignes).
 
 ## Problèmes connus
 

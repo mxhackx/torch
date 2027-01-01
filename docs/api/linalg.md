@@ -1,5 +1,5 @@
 ---
-title: Algèbre linéaire avec libfrost : matrice identité et diagonale
+title: Algèbre linéaire avec libfrost : identité, diagonale et triangulaires
 description: Créer une matrice identité (carrée, rectangulaire ou en batch) et passer d'un vecteur à une matrice diagonale avec linalg_eye et linalg_diag, en C avec libfrost.
 ---
 # Algèbre linéaire
@@ -49,6 +49,8 @@ int main(void)
 | `linalg_eye(ndim, shape, dtype)` | Matrice identité : 1 sur la diagonale, 0 ailleurs |
 | `linalg_diag(tensor, k)` | Vecteur vers matrice diagonale, ou matrice vers sa diagonale `k` |
 | `linalg_diagonal(tensor, k)` | Diagonale `k` de chaque matrice d'un tenseur (batch) |
+| `linalg_tril(tensor, k)` | Partie triangulaire inférieure : garde la diagonale `k` et en dessous |
+| `linalg_triu(tensor, k)` | Partie triangulaire supérieure : garde la diagonale `k` et au-dessus |
 
 ### linalg_eye
 
@@ -92,6 +94,26 @@ tensor_t *linalg_diagonal(const tensor_t *tensor, int64_t k);
 - Exemple, matrice 3x4 `0..11` : `k = 0` donne `[0, 5, 10]`, `k = 1` donne
   `[1, 6, 11]`, `k = -1` donne `[4, 9]`.
 
+### linalg_tril et linalg_triu
+
+```c
+tensor_t *linalg_tril(const tensor_t *tensor, int64_t k);
+tensor_t *linalg_triu(const tensor_t *tensor, int64_t k);
+```
+
+- `tril` garde les éléments (i, j) tels que `j - i <= k`, `triu` ceux tels que
+  `j - i >= k` ; les autres valent 0.
+- Le résultat est un **nouveau tenseur** de même forme et de même dtype, l'entrée
+  n'est pas modifiée.
+- Avec plus de 2 dimensions, la règle s'applique à **chaque matrice** formée par
+  les deux dernières dimensions (batch).
+- Une matrice rectangulaire est acceptée ; `k` peut sortir de la matrice
+  (`k` très grand : `tril` garde tout, `triu` met tout à 0 ; `k` très négatif :
+  l'inverse). Les valeurs extrêmes de `int64_t` sont sûres.
+- Exemple, matrice 3x3 `0..8` : `tril(m, 0)` donne `[0 0 0; 3 4 0; 6 7 8]`, `triu(m, 1)`
+  donne `[0 1 2; 0 0 5; 0 0 0]`. Le masque causal d'un transformer est
+  `tril` d'une matrice de 1.
+
 ## Erreurs
 
 | Message | Cause |
@@ -101,6 +123,8 @@ tensor_t *linalg_diagonal(const tensor_t *tensor, int64_t k);
 | `linalg_diag: ndim must be 1 or 2` | 3 dimensions ou plus |
 | `linalg_diag: k is too large` | `n + \|k\|` dépasse la capacité d'un `uint64_t` |
 | `linalg_diagonal: ndim must be greater or equal to 2` | moins de 2 dimensions |
+| `linalg_tril: ndim must be greater or equal to 2` | moins de 2 dimensions (idem pour `linalg_triu`) |
+| `linalg_tril: ...` | tenseur `NULL` ou incohérent : message de `tensor_usable` (idem pour `linalg_triu`) |
 
 Les échecs d'allocation viennent de `tensor_zeros` et gardent son message.
 
