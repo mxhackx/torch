@@ -15,37 +15,10 @@
 /** @brief Opération qui a produit un nœud. */
 typedef enum autograd_op {
     AG_LEAF = 0, /**< Feuille : donnée ou paramètre, aucun parent. */
-    AG_ADD, /**< a + b. */
-    AG_SUB, /**< a - b. */
-    AG_MUL, /**< a * b. */
-    AG_DIV, /**< a / b. */
-    AG_MOD, /**< a % b (fmod). */
-    AG_POW, /**< a ^ b (une constante est une feuille de rang 0). */
-    AG_MAXIMUM, /**< max élément par élément de a et b. */
-    AG_MINIMUM, /**< min élément par élément de a et b. */
-    AG_NEG, /**< -a. */
-    AG_ABS, /**< |a|. */
-    AG_LOG, /**< log(a). */
-    AG_EXP, /**< exp(a). */
-    AG_SQRT, /**< sqrt(a). */
-    AG_SQUARE, /**< a * a. */
-    AG_SIGN, /**< signe de a (gradient nul). */
-    AG_MATMUL, /**< a @ b. */
-    AG_DOT, /**< Produit scalaire de deux vecteurs. */
-    AG_SUM, /**< Somme sur un axe. */
-    AG_MEAN, /**< Moyenne sur un axe. */
-    AG_MAX, /**< Maximum sur un axe. */
-    AG_MIN, /**< Minimum sur un axe. */
-    AG_TRANSPOSE, /**< Échange de deux axes. */
-    AG_UNSQUEEZE, /**< Ajout d'un axe de taille 1. */
-    AG_SQUEEZE, /**< Retrait des axes de taille 1. */
-    AG_EXPAND, /**< Diffusion vers une forme. */
-    AG_CONTIGUOUS, /**< Copie contiguë. */
-    AG_CAST, /**< Changement de dtype. */
-    /* Opérations fusionnées (activations et pertes), générées par fused_op_list.def */
-    #define FUSED_OP(kind, name, enu) AG_##enu,
-    #include "fused_op_list.def"
-    #undef FUSED_OP
+    /* Toutes les autres opérations, générées par ag_op_list.def */
+    #define AG_OP(kind, name, enu) AG_##enu,
+    #include "ag_op_list.def"
+    #undef AG_OP
     AG_COUNT /**< Nombre d'opérations : sert à valider. */
 } autograd_op_t;
 

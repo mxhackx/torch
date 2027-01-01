@@ -32,47 +32,20 @@ API tensor_t *autograd_grad(const autograd_node_t *node);
 API bool autograd_set_grad_enabled(bool enabled);
 API bool autograd_is_grad_enabled(void);
 
-/* Opérations, une par autograd_op_t : celles de tensor qui se dérivent */
-
-/* Binaires élément par élément (diffusion) */
-API autograd_node_t *autograd_add(autograd_node_t *a, autograd_node_t *b);
-API autograd_node_t *autograd_sub(autograd_node_t *a, autograd_node_t *b);
-API autograd_node_t *autograd_mul(autograd_node_t *a, autograd_node_t *b);
-API autograd_node_t *autograd_div(autograd_node_t *a, autograd_node_t *b);
-API autograd_node_t *autograd_mod(autograd_node_t *a, autograd_node_t *b);
-API autograd_node_t *autograd_pow(autograd_node_t *a, autograd_node_t *b);
-API autograd_node_t *autograd_maximum(autograd_node_t *a, autograd_node_t *b);
-API autograd_node_t *autograd_minimum(autograd_node_t *a, autograd_node_t *b);
-
-/* Unaires élément par élément */
-API autograd_node_t *autograd_neg(autograd_node_t *a);
-API autograd_node_t *autograd_abs(autograd_node_t *a);
-API autograd_node_t *autograd_log(autograd_node_t *a);
-API autograd_node_t *autograd_exp(autograd_node_t *a);
-API autograd_node_t *autograd_sqrt(autograd_node_t *a);
-API autograd_node_t *autograd_square(autograd_node_t *a);
-API autograd_node_t *autograd_sign(autograd_node_t *a);
-
-/* Produits */
-API autograd_node_t *autograd_matmul(autograd_node_t *a, autograd_node_t *b);
-API autograd_node_t *autograd_dot(autograd_node_t *a, autograd_node_t *b);
-
-/* Réductions sur un axe */
-API autograd_node_t *autograd_sum(autograd_node_t *a, int axis, bool keepdim);
-API autograd_node_t *autograd_mean(autograd_node_t *a, int axis, bool keepdim);
-API autograd_node_t *autograd_max(autograd_node_t *a, int axis, bool keepdim);
-API autograd_node_t *autograd_min(autograd_node_t *a, int axis, bool keepdim);
-
-/* Forme et vues : le gradient suit le chemin inverse */
-API autograd_node_t *autograd_transpose(autograd_node_t *a, uint8_t dim0, uint8_t dim1);
-API autograd_node_t *autograd_unsqueeze(autograd_node_t *a, uint8_t dim);
-API autograd_node_t *autograd_squeeze(autograd_node_t *a);
-API autograd_node_t *autograd_expand(autograd_node_t *a, uint8_t ndim, const uint64_t *shape);
-API autograd_node_t *autograd_contiguous(autograd_node_t *a);
-API autograd_node_t *autograd_cast(autograd_node_t *a, dtype_t dtype);
-
 /*
- * Activations et pertes (générées depuis fused_op_list.def). Chacune calcule sa
+ * Opérations, une par autograd_op_t, générées depuis ag_op_list.def.
+ *
+ * Opérations de base : celles de tensor qui se dérivent. Les binaires diffusent
+ * leurs entrées.
+ *   autograd_<nom>(a, b)                  BIN : add, sub, mul, div, mod, pow, maximum,
+ *                                         minimum, matmul, dot
+ *   autograd_<nom>(a)                     UN : neg, abs, log, exp, sqrt, square, sign,
+ *                                         squeeze, contiguous
+ *   autograd_<nom>(a, axis, keepdim)      RED : sum, mean, max, min
+ *   autograd_transpose(a, dim0, dim1), autograd_unsqueeze(a, dim),
+ *   autograd_expand(a, ndim, shape), autograd_cast(a, dtype)
+ *
+ * Activations et pertes. Chacune calcule sa
  * valeur avec activation_<nom> ou loss_<nom>, puis crée un nœud fusionné : la
  * rétropropagation appelle leur dérivée (activation_<nom>_grad, loss_<nom>_grad)
  * au lieu de descendre dans un graphe d'opérations.
@@ -83,36 +56,46 @@ API autograd_node_t *autograd_cast(autograd_node_t *a, dtype_t dtype);
  * (alpha, delta, margin...) deviennent des constantes de rang 0. Une cible ou un
  * poids ne reçoit jamais de gradient.
  */
-    #define FUSED_PROTO_ACT_0(n) API autograd_node_t *autograd_##n(autograd_node_t *x);
-    #define FUSED_PROTO_ACT_ROWS(n) FUSED_PROTO_ACT_0(n)
-    #define FUSED_PROTO_ACT_1(n) API autograd_node_t *autograd_##n(autograd_node_t *x, double alpha);
-    #define FUSED_PROTO_LOSS_L0(n) \
+    #define AG_PROTO_BIN(n) API autograd_node_t *autograd_##n(autograd_node_t *a, autograd_node_t *b);
+    #define AG_PROTO_UN(n) API autograd_node_t *autograd_##n(autograd_node_t *a);
+    #define AG_PROTO_RED(n) \
+API autograd_node_t *autograd_##n(autograd_node_t *a, int axis, bool keepdim);
+    #define AG_PROTO_TRANSPOSE(n) \
+API autograd_node_t *autograd_##n(autograd_node_t *a, uint8_t dim0, uint8_t dim1);
+    #define AG_PROTO_UNSQUEEZE(n) API autograd_node_t *autograd_##n(autograd_node_t *a, uint8_t dim);
+    #define AG_PROTO_EXPAND(n) \
+API autograd_node_t *autograd_##n(autograd_node_t *a, uint8_t ndim, const uint64_t *shape);
+    #define AG_PROTO_CAST(n) API autograd_node_t *autograd_##n(autograd_node_t *a, dtype_t dtype);
+    #define AG_PROTO_ACT_0(n) API autograd_node_t *autograd_##n(autograd_node_t *x);
+    #define AG_PROTO_ACT_ROWS(n) AG_PROTO_ACT_0(n)
+    #define AG_PROTO_ACT_1(n) API autograd_node_t *autograd_##n(autograd_node_t *x, double alpha);
+    #define AG_PROTO_LOSS_L0(n) \
 API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, int reduction);
-    #define FUSED_PROTO_LOSS_L1(n) \
+    #define AG_PROTO_LOSS_L1(n) \
 API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, double p, \
                                        int reduction);
-    #define FUSED_PROTO_LOSS_L2(n) \
+    #define AG_PROTO_LOSS_L2(n) \
 API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, double a, \
                                        double b, int reduction);
-    #define FUSED_PROTO_LOSS_LW(n) \
+    #define AG_PROTO_LOSS_LW(n) \
 API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, \
                                        autograd_node_t *weight, int reduction);
-    #define FUSED_PROTO_LOSS_P0(n) \
+    #define AG_PROTO_LOSS_P0(n) \
 API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target);
-    #define FUSED_PROTO_LOSS_P1(n) \
+    #define AG_PROTO_LOSS_P1(n) \
 API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, double p);
-    #define FUSED_PROTO_LOSS_P2(n) \
+    #define AG_PROTO_LOSS_P2(n) \
 API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, double a, \
                                        double b);
-    #define FUSED_PROTO_LOSS_COS(n) \
+    #define AG_PROTO_LOSS_COS(n) \
 API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, int label, \
                                        double margin);
-    #define FUSED_PROTO_LOSS_TRI(n) \
+    #define AG_PROTO_LOSS_TRI(n) \
 API autograd_node_t *autograd_loss_##n(autograd_node_t *anchor, autograd_node_t *positive, \
                                        autograd_node_t *negative, double margin);
-    #define FUSED_OP(kind, name, enu) FUSED_PROTO_##kind(name)
-    #include "fused_op_list.def"
-    #undef FUSED_OP
+    #define AG_OP(kind, name, enu) AG_PROTO_##kind(name)
+    #include "ag_op_list.def"
+    #undef AG_OP
 
 /* À IMPLÉMENTER : rétropropagation */
 /* Dérive depuis root (une perte scalaire) : remplit le grad des nœuds requires_grad */

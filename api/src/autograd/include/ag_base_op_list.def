@@ -1,0 +1,44 @@
+/**
+ * @file
+ * @brief Liste unique des opérations de base du graphe (X-macro).
+ *
+ * Chaque ligne `AG_OP(genre, nom, ENUM)` décrit une opération `autograd_<nom>`
+ * qui s'appuie sur `tensor_<nom>` (`tensor_<nom>_broadcast` pour l'arithmétique).
+ * ENUM donne la constante AG_<ENUM> de autograd_op_t. Le genre fixe la signature :
+ *
+ * - BIN : a, b ; UN : a ; RED : a, axis, keepdim ;
+ * - TRANSPOSE : a, dim0, dim1 ; UNSQUEEZE : a, dim ;
+ * - EXPAND : a, ndim, shape ; CAST : a, dtype.
+ *
+ * L'ordre est celui de autograd_op_t. Le fichier est inclus plusieurs fois :
+ * l'appelant définit AG_OP avant l'inclusion.
+ */
+/** @cond */
+AG_OP(BIN, add, ADD) /* a + b, avec diffusion */
+AG_OP(BIN, sub, SUB) /* a - b */
+AG_OP(BIN, mul, MUL) /* a * b */
+AG_OP(BIN, div, DIV) /* a / b */
+AG_OP(BIN, mod, MOD) /* a % b (fmod) */
+AG_OP(BIN, pow, POW) /* a ^ b (une constante est une feuille de rang 0) */
+AG_OP(BIN, maximum, MAXIMUM) /* max élément par élément */
+AG_OP(BIN, minimum, MINIMUM) /* min élément par élément */
+AG_OP(UN, neg, NEG) /* -a */
+AG_OP(UN, abs, ABS) /* |a| */
+AG_OP(UN, log, LOG) /* log(a) */
+AG_OP(UN, exp, EXP) /* exp(a) */
+AG_OP(UN, sqrt, SQRT) /* sqrt(a) */
+AG_OP(UN, square, SQUARE) /* a * a */
+AG_OP(UN, sign, SIGN) /* signe de a (gradient nul) */
+AG_OP(BIN, matmul, MATMUL) /* a @ b */
+AG_OP(BIN, dot, DOT) /* produit scalaire de deux vecteurs */
+AG_OP(RED, sum, SUM) /* somme sur un axe */
+AG_OP(RED, mean, MEAN) /* moyenne sur un axe */
+AG_OP(RED, max, MAX) /* maximum sur un axe */
+AG_OP(RED, min, MIN) /* minimum sur un axe */
+AG_OP(TRANSPOSE, transpose, TRANSPOSE) /* échange de deux axes */
+AG_OP(UNSQUEEZE, unsqueeze, UNSQUEEZE) /* ajout d'un axe de taille 1 */
+AG_OP(UN, squeeze, SQUEEZE) /* retrait des axes de taille 1 */
+AG_OP(EXPAND, expand, EXPAND) /* diffusion vers une forme */
+AG_OP(UN, contiguous, CONTIGUOUS) /* copie contiguë */
+AG_OP(CAST, cast, CAST) /* changement de dtype */
+/** @endcond */

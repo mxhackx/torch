@@ -116,6 +116,16 @@ portent tout le travail commun ; les opérations publiques tiennent en une ligne
 | réductions | `sum`, `mean`, `max`, `min` |
 | forme | `transpose`, `unsqueeze`, `squeeze`, `expand`, `contiguous`, `cast` |
 
+## Liste des opérations
+
+Toutes les opérations viennent d'une liste X-macro, `include/ag_op_list.def`, qui
+réunit `ag_base_op_list.def` (les 27 opérations de base) et `ag_fused_op_list.def`
+(les activations et les pertes). Chaque ligne est `AG_OP(genre, nom, ENUM)`.
+`struct.h` en tire les constantes `AG_<ENUM>` de `autograd_op_t` et `proto.h` les
+prototypes `autograd_<nom>`. Les fonctions des opérations de base restent écrites
+à la main (`arithmetic.c`, `binary.c`...) ; celles des activations et des pertes
+sont générées.
+
 ## Activations et pertes fusionnées
 
 Une activation ou une perte n'est pas décomposée en opérations du graphe : elle
@@ -127,8 +137,8 @@ l'inverse.
 Chaque module tient sa propre liste : `activation/include/activation_op_list.def`
 (`ACTIVATION_OP`) et `loss/include/loss_op_list.def` (`LOSS_OP`). Ajouter une
 activation ou une perte se fait dans la liste de son module. `autograd` les
-fusionne dans `include/fused_op_list.def`, qui les réécrit en
-`FUSED_OP(genre, nom, ENUM)` (le genre reçoit le préfixe `ACT_` ou `LOSS_`). Cette
+fusionne dans `include/ag_fused_op_list.def`, qui les réécrit en
+`AG_OP(genre, nom, ENUM)` (le genre reçoit le préfixe `ACT_` ou `LOSS_`). Cette
 liste génère, selon le fichier qui l'inclut :
 
 | Fichier | Génère |
@@ -173,6 +183,6 @@ Le **genre** fixe la signature et les parents (`ACT_0`, `ACT_1`, `ACT_ROWS`,
 | `reductions.c` | `sum`, `mean`, `max`, `min` |
 | `shape.c` | `transpose`, `unsqueeze`, `expand`, `cast` |
 | `fused.c` | `autograd_fused`, `autograd_check_operands` |
-| `activations.c` | les activations, générées par `fused_op_list.def` |
-| `losses.c` | les pertes, générées par `fused_op_list.def` |
+| `activations.c` | les activations, générées par `ag_fused_op_list.def` |
+| `losses.c` | les pertes, générées par `ag_fused_op_list.def` |
 | `rules.c` | les règles de rétropropagation fusionnées et `autograd_fused_rule` |

@@ -1,0 +1,11 @@
+/**
+ * @file
+ * @brief Liste unique de toutes les opérations du graphe (X-macro).
+ *
+ * Réunit les opérations de base (ag_base_op_list.def) puis les activations et les
+ * pertes (ag_fused_op_list.def). Chaque ligne est `AG_OP(genre, nom, ENUM)` ; l'ordre
+ * est celui de autograd_op_t après AG_LEAF. L'appelant définit AG_OP avant
+ * l'inclusion.
+ */
+#include "ag_base_op_list.def"
+#include "ag_fused_op_list.def"

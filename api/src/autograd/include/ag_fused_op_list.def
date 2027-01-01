@@ -3,7 +3,7 @@
  * @brief Liste unique des opérations fusionnées : activations et pertes (X-macro).
  *
  * Fusionne activation/include/activation_op_list.def et loss/include/loss_op_list.def
- * en lignes `FUSED_OP(genre, nom, ENUM)` : ajouter une activation ou une perte se
+ * en lignes `AG_OP(genre, nom, ENUM)` : ajouter une activation ou une perte se
  * fait dans la liste de son module, autograd la reprend seul. ENUM donne la
  * constante AG_<ENUM> de autograd_op_t. Le genre fixe la signature de la fonction
  * du graphe, ses parents et sa règle de rétropropagation :
@@ -21,10 +21,10 @@
  *
  * Les réels sont des constantes de rang 0, parents après les nœuds ; la réduction
  * est mémorisée dans axes[0]. Le fichier est inclus plusieurs fois : l'appelant
- * définit FUSED_OP avant l'inclusion.
+ * définit AG_OP avant l'inclusion.
  */
-#define ACTIVATION_OP(kind, name, id) FUSED_OP(ACT_##kind, name, id)
-#define LOSS_OP(kind, name, id) FUSED_OP(LOSS_##kind, name, LOSS_##id)
+#define ACTIVATION_OP(kind, name, id) AG_OP(ACT_##kind, name, id)
+#define LOSS_OP(kind, name, id) AG_OP(LOSS_##kind, name, LOSS_##id)
 #include "../../activation/include/activation_op_list.def"
 #include "../../loss/include/loss_op_list.def"
 #undef ACTIVATION_OP
