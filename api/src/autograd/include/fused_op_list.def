@@ -2,10 +2,11 @@
  * @file
  * @brief Liste unique des opérations fusionnées : activations et pertes (X-macro).
  *
- * Chaque ligne `FUSED_OP(genre, nom, ENUM)` décrit une opération dont la valeur
- * et la dérivée viennent d'un autre module (activation_<nom>, loss_<nom>).
- * ENUM donne la constante AG_<ENUM> de autograd_op_t. Le genre fixe la
- * signature de la fonction du graphe, ses parents et sa règle de rétropropagation :
+ * Fusionne activation/include/activation_op_list.def et loss/include/loss_op_list.def
+ * en lignes `FUSED_OP(genre, nom, ENUM)` : ajouter une activation ou une perte se
+ * fait dans la liste de son module, autograd la reprend seul. ENUM donne la
+ * constante AG_<ENUM> de autograd_op_t. Le genre fixe la signature de la fonction
+ * du graphe, ses parents et sa règle de rétropropagation :
  *
  * - ACT_0 : x ; ACT_1 : x et alpha ; ACT_ROWS : x, sur la dernière dimension ;
  * - LOSS_L0 : pred, target, reduction ;
@@ -22,43 +23,9 @@
  * est mémorisée dans axes[0]. Le fichier est inclus plusieurs fois : l'appelant
  * définit FUSED_OP avant l'inclusion.
  */
-/** @cond */
-FUSED_OP(ACT_0, identity, IDENTITY)
-FUSED_OP(ACT_0, relu, RELU)
-FUSED_OP(ACT_0, sigmoid, SIGMOID)
-FUSED_OP(ACT_0, tanh, TANH)
-FUSED_OP(ACT_0, gelu, GELU)
-FUSED_OP(ACT_1, leaky_relu, LEAKY_RELU)
-FUSED_OP(ACT_1, elu, ELU)
-FUSED_OP(ACT_ROWS, softmax, SOFTMAX)
-FUSED_OP(ACT_ROWS, log_softmax, LOG_SOFTMAX)
-FUSED_OP(LOSS_L0, mse, LOSS_MSE)
-FUSED_OP(LOSS_L0, mae, LOSS_MAE)
-FUSED_OP(LOSS_L0, log_cosh, LOSS_LOG_COSH)
-FUSED_OP(LOSS_L0, poisson, LOSS_POISSON)
-FUSED_OP(LOSS_L0, mape, LOSS_MAPE)
-FUSED_OP(LOSS_L0, mspe, LOSS_MSPE)
-FUSED_OP(LOSS_L0, msle, LOSS_MSLE)
-FUSED_OP(LOSS_L0, bce, LOSS_BCE)
-FUSED_OP(LOSS_L0, bce_with_logits, LOSS_BCE_WITH_LOGITS)
-FUSED_OP(LOSS_L0, hinge, LOSS_HINGE)
-FUSED_OP(LOSS_L0, squared_hinge, LOSS_SQUARED_HINGE)
-FUSED_OP(LOSS_L0, exponential, LOSS_EXPONENTIAL)
-FUSED_OP(LOSS_L0, kl_div, LOSS_KL_DIV)
-FUSED_OP(LOSS_L0, cce, LOSS_CCE)
-FUSED_OP(LOSS_L0, cross_entropy, LOSS_CROSS_ENTROPY)
-FUSED_OP(LOSS_L0, nll, LOSS_NLL)
-FUSED_OP(LOSS_L0, sparse_cce, LOSS_SPARSE_CCE)
-FUSED_OP(LOSS_L0, brier, LOSS_BRIER)
-FUSED_OP(LOSS_L1, huber, LOSS_HUBER)
-FUSED_OP(LOSS_L1, smooth_l1, LOSS_SMOOTH_L1)
-FUSED_OP(LOSS_L1, pinball, LOSS_PINBALL)
-FUSED_OP(LOSS_L2, focal, LOSS_FOCAL)
-FUSED_OP(LOSS_LW, weighted_mse, LOSS_WEIGHTED_MSE)
-FUSED_OP(LOSS_P0, rmse, LOSS_RMSE)
-FUSED_OP(LOSS_P0, wasserstein, LOSS_WASSERSTEIN)
-FUSED_OP(LOSS_P1, dice, LOSS_DICE)
-FUSED_OP(LOSS_P2, contrastive, LOSS_CONTRASTIVE)
-FUSED_OP(LOSS_COS, cosine_embedding, LOSS_COSINE_EMBEDDING)
-FUSED_OP(LOSS_TRI, triplet, LOSS_TRIPLET)
-/** @endcond */
+#define ACTIVATION_OP(kind, name, id) FUSED_OP(ACT_##kind, name, id)
+#define LOSS_OP(kind, name, id) FUSED_OP(LOSS_##kind, name, LOSS_##id)
+#include "../../activation/include/activation_op_list.def"
+#include "../../loss/include/loss_op_list.def"
+#undef ACTIVATION_OP
+#undef LOSS_OP

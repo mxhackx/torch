@@ -1,0 +1,52 @@
+/**
+ * @file
+ * @brief Liste unique des pertes (X-macro).
+ *
+ * Chaque ligne `LOSS_OP(genre, nom, ID)` décrit une perte : `loss_<nom>(...)` pour
+ * la valeur et `loss_<nom>_grad(...)` pour son gradient par rapport à pred. ID est
+ * le nom en majuscules. Le genre fixe la signature après pred et target :
+ *
+ * - `L0` : reduction ;
+ * - `L1` : un réel, reduction ;
+ * - `L2` : deux réels, reduction ;
+ * - `LW` : un tenseur de poids, reduction ;
+ * - `P0` : rien, sans réduction ;
+ * - `P1` : un réel, sans réduction ;
+ * - `P2` : deux réels, sans réduction ;
+ * - `COS` : une étiquette entière et une marge ;
+ * - `TRI` : triplet (anchor, positive, negative) et une marge.
+ *
+ * Le fichier est inclus plusieurs fois : l'appelant définit LOSS_OP avant
+ * l'inclusion et le retire ensuite.
+ */
+/** @cond */
+LOSS_OP(L0, mse, MSE)
+LOSS_OP(L0, mae, MAE)
+LOSS_OP(L0, log_cosh, LOG_COSH)
+LOSS_OP(L0, poisson, POISSON)
+LOSS_OP(L0, mape, MAPE)
+LOSS_OP(L0, mspe, MSPE)
+LOSS_OP(L0, msle, MSLE)
+LOSS_OP(L0, bce, BCE)
+LOSS_OP(L0, bce_with_logits, BCE_WITH_LOGITS)
+LOSS_OP(L0, hinge, HINGE)
+LOSS_OP(L0, squared_hinge, SQUARED_HINGE)
+LOSS_OP(L0, exponential, EXPONENTIAL)
+LOSS_OP(L0, kl_div, KL_DIV)
+LOSS_OP(L0, cce, CCE)
+LOSS_OP(L0, cross_entropy, CROSS_ENTROPY)
+LOSS_OP(L0, nll, NLL)
+LOSS_OP(L0, sparse_cce, SPARSE_CCE)
+LOSS_OP(L0, brier, BRIER)
+LOSS_OP(L1, huber, HUBER)
+LOSS_OP(L1, smooth_l1, SMOOTH_L1)
+LOSS_OP(L1, pinball, PINBALL)
+LOSS_OP(L2, focal, FOCAL)
+LOSS_OP(LW, weighted_mse, WEIGHTED_MSE)
+LOSS_OP(P0, rmse, RMSE)
+LOSS_OP(P0, wasserstein, WASSERSTEIN)
+LOSS_OP(P1, dice, DICE)
+LOSS_OP(P2, contrastive, CONTRASTIVE)
+LOSS_OP(COS, cosine_embedding, COSINE_EMBEDDING)
+LOSS_OP(TRI, triplet, TRIPLET)
+/** @endcond */

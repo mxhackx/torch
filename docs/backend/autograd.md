@@ -124,8 +124,12 @@ devient **un seul nœud**, dont la valeur vient de `activation_<nom>` ou
 `loss_<nom>_grad`. `autograd` dépend donc de `activation` et de `loss`, jamais
 l'inverse.
 
-La liste `include/fused_op_list.def` (X-macro) décrit les 38 opérations :
-`FUSED_OP(genre, nom, ENUM)`. Elle génère, selon le fichier qui l'inclut :
+Chaque module tient sa propre liste : `activation/include/activation_op_list.def`
+(`ACTIVATION_OP`) et `loss/include/loss_op_list.def` (`LOSS_OP`). Ajouter une
+activation ou une perte se fait dans la liste de son module. `autograd` les
+fusionne dans `include/fused_op_list.def`, qui les réécrit en
+`FUSED_OP(genre, nom, ENUM)` (le genre reçoit le préfixe `ACT_` ou `LOSS_`). Cette
+liste génère, selon le fichier qui l'inclut :
 
 | Fichier | Génère |
 | --- | --- |

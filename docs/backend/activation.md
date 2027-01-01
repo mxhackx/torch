@@ -22,6 +22,12 @@ les deux fonctions jumelles d'une activation appellent le même terme, ce qui
 garde valeur et dérivée cohérentes. Les fichiers sont découpés par thème
 (`linear.c`, `smooth.c`, `gelu.c`, `leaky.c`, `softmax.c`, `log_softmax.c`).
 
+## Liste des activations
+
+`include/activation_op_list.def` (X-macro `ACTIVATION_OP(genre, nom, ID)`) liste les
+9 activations et leur signature (`0`, `1`, `ROWS`). `autograd` la lit pour créer
+ses nœuds d'activation.
+
 ## Produit jacobienne-vecteur
 
 La dérivée de softmax est une jacobienne n × n par ligne. La construire coûte

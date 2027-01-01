@@ -1,0 +1,27 @@
+/**
+ * @file
+ * @brief Liste unique des activations (X-macro).
+ *
+ * Chaque ligne `ACTIVATION_OP(genre, nom, ID)` décrit une activation :
+ * `activation_<nom>(...)` pour la valeur et `activation_<nom>_grad(...)` pour la
+ * dérivée. ID est le nom en majuscules. Le genre fixe la signature :
+ *
+ * - `0` : x ;
+ * - `1` : x et alpha ;
+ * - `ROWS` : x, sur la dernière dimension ; la dérivée est un produit
+ *   jacobienne-vecteur `activation_<nom>_grad(x, upstream)`.
+ *
+ * Le fichier est inclus plusieurs fois : l'appelant définit ACTIVATION_OP avant
+ * l'inclusion et le retire ensuite.
+ */
+/** @cond */
+ACTIVATION_OP(0, identity, IDENTITY)
+ACTIVATION_OP(0, relu, RELU)
+ACTIVATION_OP(0, sigmoid, SIGMOID)
+ACTIVATION_OP(0, tanh, TANH)
+ACTIVATION_OP(0, gelu, GELU)
+ACTIVATION_OP(1, leaky_relu, LEAKY_RELU)
+ACTIVATION_OP(1, elu, ELU)
+ACTIVATION_OP(ROWS, softmax, SOFTMAX)
+ACTIVATION_OP(ROWS, log_softmax, LOG_SOFTMAX)
+/** @endcond */

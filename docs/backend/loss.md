@@ -37,6 +37,12 @@ Les fonctions communes (`common.c`) valident la paire (`loss_check_pair`), la
 réduction (`loss_check_reduction`), réduisent (`loss_fold`), calculent le facteur
 du gradient (`loss_scale`) et construisent le résultat (`loss_make`).
 
+## Liste des pertes
+
+`include/loss_op_list.def` (X-macro `LOSS_OP(genre, nom, ID)`) liste les 29 pertes
+et leur signature (`L0`, `L1`, `P0`, `TRI`...). `autograd` la lit pour créer ses
+nœuds de perte.
+
 ## Calcul en float64
 
 Les entrées sont converties en `float64` contigu par `tensor_cast` : cela gère
