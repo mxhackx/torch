@@ -16,6 +16,38 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 > structure des **30 optimiseurs** est posée ; leur code, les couches, la
 > sérialisation et le reste de `linalg` et `stats` restent à écrire.
 
+## Le projet en bref
+
+Une pile d'apprentissage automatique complète, en C11 pur et sans dépendance :
+tenseurs, calcul scientifique, autograd, réseaux de neurones et modèles classiques,
+dans une seule bibliothèque partagée (`libtorch.so`) qu'on appelle depuis C, ou depuis
+tout langage capable de charger une bibliothèque C (Python via `ctypes`, Rust, Go...).
+
+| Module | Équivalent dans l'écosystème Python |
+| --- | --- |
+| `tensor`, `random`, `linalg` | NumPy (`ndarray`, `numpy.random`, `numpy.linalg`) |
+| `stats`, `proba` | `scipy.stats`, `statistics`, `math.comb` |
+| `activation`, `loss` | `torch.nn.functional` |
+| `autograd` | `torch.autograd` |
+| `optim` | `torch.optim` |
+| `layers`, `nn` | `torch.nn` (`Linear`, `Sequential`...) |
+| `cnn` | `torch.nn` (`Conv2d`, `MaxPool2d`...) |
+| `models` | scikit-learn |
+
+À l'état actuel, `tensor`, `random`, `stats` (en partie), `proba`, `activation`, `loss` et
+`autograd` sont écrits et testés ; `optim`, `layers`, `cnn`, `nn` et `models` ont leur
+structure posée, leur code reste à écrire.
+
+**À quoi ça sert**
+
+- **apprendre** : chaque algorithme (rétropropagation, Adam, arbre de décision...) se
+  lit en quelques dizaines de lignes de C, sans couche d'abstraction ;
+- **embarquer** : exécuter des modèles sur des machines sans Python (microcontrôleurs,
+  systèmes temps réel, serveurs minimaux), avec une empreinte mémoire maîtrisée ;
+- **intégrer** : une seule bibliothèque à lier, utilisable depuis n'importe quel langage ;
+- **référence** : des fonctions testées contre NumPy et SciPy, avec les messages
+  d'erreur et la documentation de chaque choix de conception.
+
 ## Fonctionnalités présentes
 
 ### Tenseurs
