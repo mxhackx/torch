@@ -17,6 +17,10 @@ torch/
 │   │   ├── linalg/     algèbre linéaire
 │   │   ├── stats/      statistiques
 │   │   ├── random/     générateur aléatoire
+│   │   ├── layers/     couches à la torch.nn (structure posée)
+│   │   ├── cnn/        convolutions et pooling (structure posée)
+│   │   ├── nn/         réseaux séquentiels et entraînement (structure posée)
+│   │   ├── models/     20 modèles à la scikit-learn (structure posée)
 │   │   ├── proba/      probabilités, combinatoire et lois (51 fonctions)
 │   │   ├── activation/ fonctions d'activation et dérivées (9 activations)
 │   │   ├── optim/      optimiseurs (structure posée, 30 prévus)

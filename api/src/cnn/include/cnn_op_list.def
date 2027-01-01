@@ -1,0 +1,29 @@
+/**
+ * @file
+ * @brief Liste unique des couches de convolution et de pooling (X-macro).
+ *
+ * Même format que layers/include/layer_op_list.def, avec la macro `CNN_OP(famille, nom,
+ * ID, nparams, nbuffers, (arguments))` : `cnn_<nom>(arguments...)` construit un layer_t
+ * de la famille CONV ou POOL (NORM pour batchnorm2d). Les couches de layers et de cnn
+ * partagent layer_kind_t et layer_forward : on les mélange librement dans un nn_t.
+ * Les images ont la forme (lot, canaux, hauteur, largeur), les signaux 1D
+ * (lot, canaux, longueur). Un padding de p ajoute p zéros de chaque côté.
+ *
+ * - CONV : noyau appris (sortie, entrée, hauteur, largeur) et biais optionnel ;
+ * - POOL : sans paramètre ;
+ * - conv_transpose2d : convolution transposée (décodeurs, segmentation).
+ *
+ * Le fichier est inclus plusieurs fois : l'appelant définit CNN_OP avant l'inclusion.
+ */
+/** @cond */
+CNN_OP(CONV, conv1d, CONV1D, 2, 0, (uint64_t in_channels, uint64_t out_channels, uint64_t kernel, uint64_t stride, uint64_t padding, bool bias))
+CNN_OP(CONV, conv2d, CONV2D, 2, 0, (uint64_t in_channels, uint64_t out_channels, uint64_t kernel_h, uint64_t kernel_w, uint64_t stride, uint64_t padding, bool bias))
+CNN_OP(CONV, conv_transpose2d, CONV_TRANSPOSE2D, 2, 0, (uint64_t in_channels, uint64_t out_channels, uint64_t kernel, uint64_t stride, uint64_t padding, bool bias))
+CNN_OP(POOL, maxpool2d, MAXPOOL2D, 0, 0, (uint64_t kernel, uint64_t stride, uint64_t padding))
+CNN_OP(POOL, avgpool2d, AVGPOOL2D, 0, 0, (uint64_t kernel, uint64_t stride, uint64_t padding))
+CNN_OP(POOL, adaptive_avgpool2d, ADAPTIVE_AVGPOOL2D, 0, 0, (uint64_t out_h, uint64_t out_w))
+CNN_OP(POOL, global_avgpool2d, GLOBAL_AVGPOOL2D, 0, 0, (void))
+CNN_OP(POOL, upsample2d, UPSAMPLE2D, 0, 0, (uint64_t scale_factor))
+CNN_OP(NORM, batchnorm2d, BATCHNORM2D, 2, 2, (uint64_t channels, double eps, double momentum))
+CNN_OP(STATELESS, dropout2d, DROPOUT2D, 0, 0, (double p))
+/** @endcond */

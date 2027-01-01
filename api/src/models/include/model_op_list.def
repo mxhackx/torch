@@ -1,0 +1,42 @@
+/**
+ * @file
+ * @brief Liste unique des modèles à la scikit-learn (X-macro).
+ *
+ * Chaque ligne `MODEL_OP(famille, nom, ID, (hyperparamètres))` décrit un modèle :
+ * `model_<nom>(hyperparamètres...)` le construit, `MODEL_<ID>` est sa constante dans
+ * model_kind_t. Les hyperparamètres sont la liste typée du constructeur, entre
+ * parenthèses, avec un nom par argument. Ils sont rangés, dans l'ordre, dans le
+ * tableau `hyper` de model_t (des double), au plus MODEL_MAX_HYPER. La famille fixe
+ * ce que le modèle sait faire :
+ *
+ * - REGRESSOR : fit(X, y), predict, score (R²) ;
+ * - CLASSIFIER : fit(X, y), predict, predict_proba quand il existe, score (exactitude) ;
+ * - CLUSTER : fit(X), predict (étiquette de classe), fit_predict ;
+ * - TRANSFORM : fit(X), transform, inverse_transform.
+ *
+ * Le fichier est inclus plusieurs fois : l'appelant définit MODEL_OP avant l'inclusion.
+ * Les valeurs par défaut de scikit-learn sont en commentaire de chaque ligne. Les
+ * hyperparamètres sont une première proposition à ajuster.
+ */
+/** @cond */
+MODEL_OP(REGRESSOR, linear_regression, LINEAR_REGRESSION, (bool fit_intercept))
+MODEL_OP(REGRESSOR, ridge, RIDGE, (double alpha, bool fit_intercept)) /* alpha 1.0 */
+MODEL_OP(REGRESSOR, lasso, LASSO, (double alpha, uint64_t max_iter, double tol)) /* 1.0, 1000, 1e-4 */
+MODEL_OP(REGRESSOR, elastic_net, ELASTIC_NET, (double alpha, double l1_ratio, uint64_t max_iter, double tol)) /* 1.0, 0.5, 1000, 1e-4 */
+MODEL_OP(CLASSIFIER, logistic_regression, LOGISTIC_REGRESSION, (double c, uint64_t max_iter, double tol)) /* 1.0, 100, 1e-4 */
+MODEL_OP(CLASSIFIER, perceptron, PERCEPTRON, (double alpha, uint64_t max_iter, double tol)) /* 1e-4, 1000, 1e-3 */
+MODEL_OP(CLASSIFIER, linear_svm, LINEAR_SVM, (double c, uint64_t max_iter, double tol)) /* 1.0, 1000, 1e-4 */
+MODEL_OP(CLASSIFIER, svm, SVM, (double c, int64_t kernel, double gamma, uint64_t degree, double tol)) /* kernel : 0 linéaire, 1 polynomial, 2 rbf ; 1.0, gamma = 1 / (n_features * var(X)) si 0 */
+MODEL_OP(CLASSIFIER, knn, KNN, (uint64_t n_neighbors, bool distance_weighted)) /* 5, uniforme */
+MODEL_OP(CLASSIFIER, gaussian_nb, GAUSSIAN_NB, (double var_smoothing)) /* 1e-9 */
+MODEL_OP(CLASSIFIER, lda, LDA, (double shrinkage)) /* 0 */
+MODEL_OP(CLASSIFIER, decision_tree, DECISION_TREE, (uint64_t max_depth, uint64_t min_samples_split, uint64_t min_samples_leaf)) /* 0 = sans limite, 2, 1 */
+MODEL_OP(CLASSIFIER, random_forest, RANDOM_FOREST, (uint64_t n_estimators, uint64_t max_depth, uint64_t min_samples_split, uint64_t seed)) /* 100, 0, 2 */
+MODEL_OP(CLASSIFIER, gradient_boosting, GRADIENT_BOOSTING, (uint64_t n_estimators, double learning_rate, uint64_t max_depth)) /* 100, 0.1, 3 */
+MODEL_OP(CLASSIFIER, adaboost, ADABOOST, (uint64_t n_estimators, double learning_rate)) /* 50, 1.0 */
+MODEL_OP(CLUSTER, kmeans, KMEANS, (uint64_t n_clusters, uint64_t max_iter, double tol, uint64_t seed)) /* 8, 300, 1e-4 */
+MODEL_OP(CLUSTER, dbscan, DBSCAN, (double eps, uint64_t min_samples)) /* 0.5, 5 */
+MODEL_OP(CLUSTER, gmm, GMM, (uint64_t n_components, uint64_t max_iter, double tol, uint64_t seed)) /* 1, 100, 1e-3 */
+MODEL_OP(CLUSTER, agglomerative, AGGLOMERATIVE, (uint64_t n_clusters, int64_t linkage)) /* 2 ; linkage : 0 ward, 1 complete, 2 average, 3 single */
+MODEL_OP(TRANSFORM, pca, PCA, (uint64_t n_components, bool whiten)) /* 0 = toutes */
+/** @endcond */

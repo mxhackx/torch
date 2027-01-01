@@ -1,0 +1,49 @@
+/**
+ * @file
+ * @brief Liste unique des couches de base (X-macro).
+ *
+ * Chaque ligne `LAYER_OP(famille, nom, ID, nparams, nbuffers, (arguments))` décrit une
+ * couche : `layer_<nom>(arguments...)` la construit, `LAYER_<ID>` est sa constante
+ * dans layer_kind_t. Les arguments sont la liste typée du constructeur, entre
+ * parenthèses, avec un nom par argument, `(void)` s'il n'y en a aucun. Le constructeur
+ * les range, dans l'ordre, dans le tableau `hyper` de layer_t (des double), au plus
+ * LAYER_MAX_HYPER.
+ *
+ * nparams est le nombre de paramètres appris (feuilles autograd avec gradient) et
+ * nbuffers le nombre de tenseurs sans gradient mis à jour pendant l'entraînement
+ * (statistiques mobiles de la normalisation par lot). La famille fixe le moteur du
+ * forward :
+ *
+ * - STATELESS : aucun paramètre, applique une fonction (activations, aplatissement,
+ *   dropout, qui dépend du mode training) ;
+ * - LEARNED : produit avec des poids appris (linéaire, embedding) ;
+ * - NORM : normalisation (par lot, par couche, par groupe) ;
+ * - RECURRENT : réseau récurrent déroulé sur l'axe du temps ;
+ * - ATTENTION : attention multi-têtes (auto-attention).
+ *
+ * Le fichier est inclus plusieurs fois : l'appelant définit LAYER_OP avant
+ * l'inclusion. Les couches de convolution sont dans cnn/include/cnn_op_list.def ;
+ * layer_all_list.def réunit les deux.
+ */
+/** @cond */
+LAYER_OP(STATELESS, identity, IDENTITY, 0, 0, (void))
+LAYER_OP(STATELESS, relu, RELU, 0, 0, (void))
+LAYER_OP(STATELESS, sigmoid, SIGMOID, 0, 0, (void))
+LAYER_OP(STATELESS, tanh, TANH, 0, 0, (void))
+LAYER_OP(STATELESS, gelu, GELU, 0, 0, (void))
+LAYER_OP(STATELESS, leaky_relu, LEAKY_RELU, 0, 0, (double alpha))
+LAYER_OP(STATELESS, elu, ELU, 0, 0, (double alpha))
+LAYER_OP(STATELESS, softmax, SOFTMAX, 0, 0, (int64_t axis))
+LAYER_OP(STATELESS, log_softmax, LOG_SOFTMAX, 0, 0, (int64_t axis))
+LAYER_OP(STATELESS, flatten, FLATTEN, 0, 0, (int64_t start_dim, int64_t end_dim))
+LAYER_OP(STATELESS, dropout, DROPOUT, 0, 0, (double p))
+LAYER_OP(LEARNED, linear, LINEAR, 2, 0, (uint64_t in_features, uint64_t out_features, bool bias))
+LAYER_OP(LEARNED, embedding, EMBEDDING, 1, 0, (uint64_t num_embeddings, uint64_t dim))
+LAYER_OP(NORM, batchnorm1d, BATCHNORM1D, 2, 2, (uint64_t features, double eps, double momentum))
+LAYER_OP(NORM, layernorm, LAYERNORM, 2, 0, (uint64_t features, double eps))
+LAYER_OP(NORM, groupnorm, GROUPNORM, 2, 0, (uint64_t groups, uint64_t channels, double eps))
+LAYER_OP(RECURRENT, rnn, RNN, 4, 0, (uint64_t input_size, uint64_t hidden_size, bool bias))
+LAYER_OP(RECURRENT, lstm, LSTM, 4, 0, (uint64_t input_size, uint64_t hidden_size, bool bias))
+LAYER_OP(RECURRENT, gru, GRU, 4, 0, (uint64_t input_size, uint64_t hidden_size, bool bias))
+LAYER_OP(ATTENTION, multihead_attention, MULTIHEAD_ATTENTION, 4, 0, (uint64_t embed_dim, uint64_t num_heads, bool bias))
+/** @endcond */

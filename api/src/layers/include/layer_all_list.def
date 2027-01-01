@@ -1,0 +1,14 @@
+/**
+ * @file
+ * @brief Réunit les couches de base et les couches de convolution (X-macro).
+ *
+ * Le fichier est inclus plusieurs fois : l'appelant définit LAYER_OP avant
+ * l'inclusion. Les lignes de cnn_op_list.def (macro CNN_OP) sont reprises comme des
+ * lignes LAYER_OP.
+ */
+/** @cond */
+#include "layer_op_list.def"
+#define CNN_OP(family, name, id, nparams, nbuffers, args) LAYER_OP(family, name, id, nparams, nbuffers, args)
+#include "../../cnn/include/cnn_op_list.def"
+#undef CNN_OP
+/** @endcond */

@@ -94,6 +94,17 @@ Prodigy, Muon, D-Muon, Sophia, SOAP, Shampoo, MARS, GaLore, K-FAC, LAMB et LARS.
 constructeurs sont déclarés (`optim_adam(params, n, lr, beta1, ...)`), pas encore
 implémentés.
 
+### Couches, CNN, réseaux et modèles (structure posée)
+
+Les prototypes, les listes `.def` et les types sont posés, le code reste à écrire :
+
+- `layers` : 20 couches à la `torch.nn` (linéaire, activations, normalisations,
+  récurrentes, attention), avec `layer_forward` commun ;
+- `cnn` : 10 couches de convolution et de pooling, plus `im2col` ;
+- `nn` : réseau séquentiel, perceptron multicouche, `nn_fit`, sauvegarde ;
+- `models` : 20 modèles à la scikit-learn (régressions, SVM, arbres, forêts,
+  k plus proches voisins, k-means, PCA...) avec `model_fit` et `model_predict`.
+
 ### Types d'éléments
 
 `bool`, `uint8`, `int32`, `int64`, `float32`, `float64`.
@@ -265,7 +276,11 @@ api/
 │   ├── random/     générateur aléatoire (xoshiro256**, tirages de tenseurs)
 │   ├── activation/ fonctions d'activation et dérivées (9 activations)
 │   ├── optim/      optimiseurs (structure posée, 30 prévus)
-│   ├── proba/      probabilités, combinatoire et lois (51 fonctions)
+│   ├── layers/     couches à la torch.nn (structure posée)
+│   │   ├── cnn/        convolutions et pooling (structure posée)
+│   │   ├── nn/         réseaux séquentiels et entraînement (structure posée)
+│   │   ├── models/     20 modèles à la scikit-learn (structure posée)
+│   │   ├── proba/      probabilités, combinatoire et lois (51 fonctions)
 │   ├── loss/       fonctions de perte et gradients (29 pertes)
 │   └── autograd/   graphe de calcul (nœuds, feuilles, références, 27 opérations, 38 opérations fusionnées, rétropropagation)
 └── tests/src/      tests
