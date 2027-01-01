@@ -17,6 +17,7 @@ torch/
 │   │   ├── linalg/     algèbre linéaire
 │   │   ├── stats/      statistiques
 │   │   ├── random/     générateur aléatoire
+│   │   ├── activation/ fonctions d'activation et dérivées (9 activations)
 │   │   ├── loss/       fonctions de perte et gradients (29 pertes)
 │   │   └── autograd/   graphe de calcul (nœuds, feuilles, opérations ; rétropropagation à venir)
 │   │       (chaque module a son dossier include/)
