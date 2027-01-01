@@ -14,7 +14,7 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 > et un **autograd** dynamique (27 opérations, 38 opérations fusionnées,
 > rétropropagation), chacun avec ses gradients vérifiés par différences finies. La
 > structure des **30 optimiseurs** est posée ; leur code, les couches, la
-> sérialisation et le reste de `linalg`, `stats` et `proba` restent à écrire.
+> sérialisation et le reste de `linalg` et `stats` restent à écrire.
 
 ## Fonctionnalités présentes
 
@@ -60,6 +60,21 @@ générateur est xoshiro256**, avec un état par thread et une graine reproducti
 `activation_identity`, `relu`, `sigmoid`, `tanh`, `gelu`, `leaky_relu`, `elu`, `softmax`
 et `log_softmax`, avec leur dérivée (`_grad`). Pour softmax, `_grad(x, upstream)` donne
 directement le produit jacobienne-vecteur, sans construire la jacobienne.
+
+### Probabilités
+
+Le module `proba` (51 fonctions) couvre :
+
+- **événements** : fréquence, complément, intersection, réunion, conditionnelle, Bayes,
+  indépendance, probabilités totales, aiguille de Buffon ;
+- **combinatoire** : factorielle, arrangements, combinaisons (avec ou sans répétition),
+  permutations, triangle de Pascal ;
+- **variables discrètes** : espérance, variance, répartition, moments ;
+- **lois** : Bernoulli, binomiale, Poisson, hypergéométrique, uniforme, Cauchy, normale,
+  Student et khi-deux (masse ou densité, répartition, quantiles), borne de Tchebychev ;
+- **ajustement** de lois binomiale, de Poisson et normale à des données groupées.
+
+Une erreur donne NaN (ou `NULL`, ou `false`) et `last_error()` en donne la cause.
 
 ### Autograd
 
@@ -143,6 +158,7 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `linalg_eye`, `linalg_diag`, `linalg_diagonal` | Matrice identité, vecteur vers matrice diagonale et inversement |
 | `random_*` | Tirages de tenseurs (voir Aléatoire) |
 | `loss_*`, `activation_*` | Pertes, activations et leurs gradients (voir ci-dessus) |
+| `proba_*` | Probabilités, combinatoire et lois (voir Probabilités) |
 | `autograd_*` | Graphe de calcul et rétropropagation (voir Autograd) |
 | `last_error`, `clear_error` | Lire et effacer le dernier message d'erreur |
 
@@ -225,7 +241,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 679 tests passent (couverture : 95 % des lignes).
+Les 706 tests passent (couverture : 95 % des lignes).
 
 ## Problèmes connus
 
@@ -249,7 +265,7 @@ api/
 │   ├── random/     générateur aléatoire (xoshiro256**, tirages de tenseurs)
 │   ├── activation/ fonctions d'activation et dérivées (9 activations)
 │   ├── optim/      optimiseurs (structure posée, 30 prévus)
-│   ├── proba/      probabilités (déclarées, à écrire)
+│   ├── proba/      probabilités, combinatoire et lois (51 fonctions)
 │   ├── loss/       fonctions de perte et gradients (29 pertes)
 │   └── autograd/   graphe de calcul (nœuds, feuilles, références, 27 opérations, 38 opérations fusionnées, rétropropagation)
 └── tests/src/      tests

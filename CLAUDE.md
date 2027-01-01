@@ -17,6 +17,7 @@ torch/
 │   │   ├── linalg/     algèbre linéaire
 │   │   ├── stats/      statistiques
 │   │   ├── random/     générateur aléatoire
+│   │   ├── proba/      probabilités, combinatoire et lois (51 fonctions)
 │   │   ├── activation/ fonctions d'activation et dérivées (9 activations)
 │   │   ├── optim/      optimiseurs (structure posée, 30 prévus)
 │   │   ├── loss/       fonctions de perte et gradients (29 pertes)

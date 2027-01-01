@@ -87,8 +87,21 @@ API bool proba_fit_poisson(const tensor_t *values, const tensor_t *counts,
 API bool proba_fit_normal(const tensor_t *edges, const tensor_t *counts,
                           double *mu, double *sigma, tensor_t **expected);
 
-/* Fonctions spéciales, internes à la bibliothèque */
+/* Internes, sans API */
+
+/* Fonction gamma incomplète régularisée P(a, x), a > 0, x >= 0 (NaN sinon) */
 double proba_gamma_inc(double a, double x);
+/* Fonction bêta incomplète régularisée I_x(a, b), a et b > 0, x dans [0, 1] (NaN sinon) */
 double proba_beta_inc(double a, double b, double x);
+/* Cherche x >= 0 tel que f(x, param) = target, f monotone (décroissante si decreasing) */
+double proba_invert(double (*f)(double x, double param), double param, double target,
+                    bool decreasing);
+/* Copie un tenseur non vide en float64 contigu ; n reçoit son nombre d'éléments (à libérer) */
+tensor_t *proba_load(const char *caller, const tensor_t *t, size_t *n);
+/* Vérifie des probabilités : chacune dans [0, 1], de somme 1 */
+bool proba_check_distribution(const char *caller, const double *p, size_t n);
+/* Probabilité, par comptage dans l'espace, d'être dans tous (all) ou au moins un événement */
+double proba_count(const char *caller, const tensor_t *space, const tensor_t *const *events,
+                   size_t count, bool all);
 
 #endif
