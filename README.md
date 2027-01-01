@@ -6,11 +6,15 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 
 > Projet en cours de développement. Tenseurs jusqu'à 8 dimensions (vues, diffusion,
 > opérations élément par élément, réductions, produit de matrices), algèbre
-> linéaire de base et une grande partie des statistiques (48 fonctions :
-> moyennes, quantiles, moments, corrélation, régression) et un générateur
-> aléatoire (xoshiro256**, 12 lois et tirages, dont mélange et permutation). Les
-> pertes, les activations et l'autograd (règles des activations et des pertes
-> comprises) sont en place, rétropropagation incluse ; optimiseurs et couches restent à faire.
+> linéaire de base, une grande partie des statistiques (48 fonctions : moyennes,
+> quantiles, moments, corrélation, régression) et un générateur aléatoire
+> (xoshiro256**, 12 lois et tirages, dont mélange et permutation).
+>
+> Le cœur d'apprentissage est en place : **29 fonctions de perte**, **9 activations**
+> et un **autograd** dynamique (27 opérations, 38 opérations fusionnées,
+> rétropropagation), chacun avec ses gradients vérifiés par différences finies. La
+> structure des **30 optimiseurs** est posée ; leur code, les couches, la
+> sérialisation et le reste de `linalg`, `stats` et `proba` restent à écrire.
 
 ## Fonctionnalités présentes
 
@@ -28,8 +32,52 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 - `linalg_diag` : vecteur vers matrice diagonale, ou matrice vers sa diagonale (avec décalage `k`).
 - `linalg_diagonal` : diagonale `k` de chaque matrice d'un batch.
 
-Les autres fonctions de `linalg` (normes, inverse, décompositions)
-sont prévues mais pas encore écrites.
+Les autres fonctions de `linalg` (normes, inverse, décompositions, valeurs propres,
+SVD) sont déclarées mais pas encore écrites.
+
+### Aléatoire
+
+`random_seed`, `random_rand`, `random_randn`, `random_randint`, `random_uniform`,
+`random_normal`, `random_bernoulli`, `random_binomial`, `random_poisson`,
+`random_cauchy`, `random_choice`, `random_shuffle` et `random_permutation`. Le
+générateur est xoshiro256**, avec un état par thread et une graine reproductible.
+
+### Fonctions de perte
+
+29 pertes, chacune avec son gradient (`loss_xxx` et `loss_xxx_grad`) et les réductions
+`REDUCTION_NONE`, `REDUCTION_MEAN` et `REDUCTION_SUM` :
+
+- **régression** : `mse`, `mae`, `huber`, `smooth_l1`, `log_cosh`, `poisson`, `mape`,
+  `mspe`, `msle`, `pinball`, `weighted_mse`, `rmse` ;
+- **classification binaire** : `bce`, `bce_with_logits`, `hinge`, `squared_hinge`,
+  `exponential`, `focal` ;
+- **distributions** : `kl_div`, `cce` ;
+- **classes** : `cross_entropy`, `nll`, `sparse_cce`, `brier` ;
+- **vecteurs** : `dice`, `wasserstein`, `contrastive`, `cosine_embedding`, `triplet`.
+
+### Activations
+
+`activation_identity`, `relu`, `sigmoid`, `tanh`, `gelu`, `leaky_relu`, `elu`, `softmax`
+et `log_softmax`, avec leur dérivée (`_grad`). Pour softmax, `_grad(x, upstream)` donne
+directement le produit jacobienne-vecteur, sans construire la jacobienne.
+
+### Autograd
+
+Un graphe de calcul construit à l'exécution, à la manière de PyTorch :
+
+- nœuds, feuilles et constantes, comptés en références, et un mode sans gradient ;
+- 27 opérations de base (`autograd_add`, `mul`, `matmul`, `sum`, `transpose`...) et
+  38 opérations fusionnées (les activations et les pertes) ;
+- `autograd_backward(loss)` calcule le gradient de toutes les feuilles qui le demandent,
+  `autograd_zero_grad` le remet à zéro.
+
+### Optimiseurs (structure posée)
+
+30 optimiseurs prévus : SGD, momentum, NAG, AdaGrad, RMSprop, Adadelta, Adam, AdamW,
+AMSGrad, Nadam, Adamax, RAdam, AdaBelief, Yogi, Adafactor, Lion, Adan, AdEMAMix, ADOPT,
+Prodigy, Muon, D-Muon, Sophia, SOAP, Shampoo, MARS, GaLore, K-FAC, LAMB et LARS. Leurs
+constructeurs sont déclarés (`optim_adam(params, n, lr, beta1, ...)`), pas encore
+implémentés.
 
 ### Types d'éléments
 
@@ -93,6 +141,9 @@ tensor_get: index 3 out of range for dim 1 of size 3
 | `tensor_is_empty` | Savoir si le tenseur est vide |
 | `tensor_is_valid` | Vérifier sa cohérence |
 | `linalg_eye`, `linalg_diag`, `linalg_diagonal` | Matrice identité, vecteur vers matrice diagonale et inversement |
+| `random_*` | Tirages de tenseurs (voir Aléatoire) |
+| `loss_*`, `activation_*` | Pertes, activations et leurs gradients (voir ci-dessus) |
+| `autograd_*` | Graphe de calcul et rétropropagation (voir Autograd) |
 | `last_error`, `clear_error` | Lire et effacer le dernier message d'erreur |
 
 `include/main.h` déclare aussi des fonctions internes : seules celles du tableau
@@ -198,6 +249,7 @@ api/
 │   ├── random/     générateur aléatoire (xoshiro256**, tirages de tenseurs)
 │   ├── activation/ fonctions d'activation et dérivées (9 activations)
 │   ├── optim/      optimiseurs (structure posée, 30 prévus)
+│   ├── proba/      probabilités (déclarées, à écrire)
 │   ├── loss/       fonctions de perte et gradients (29 pertes)
 │   └── autograd/   graphe de calcul (nœuds, feuilles, références, 27 opérations, 38 opérations fusionnées, rétropropagation)
 └── tests/src/      tests
