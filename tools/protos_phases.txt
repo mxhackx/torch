@@ -1,0 +1,90 @@
+/* ========================================================================
+ * PLANIFIÉ — Phase 3 : vision par ordinateur (module vision, pas encore codé)
+ * Images : tenseurs float32 de forme (C, H, W) ou (N, C, H, W), valeurs dans [0, 1].
+ * ======================================================================== */
+typedef struct { float x1, y1, x2, y2, score; int label; } vision_box_t;
+
+/* Filtres et convolution */
+API tensor_t *vision_convolve(const tensor_t *img, const tensor_t *kernel, int stride, int padding);
+API tensor_t *vision_sobel(const tensor_t *img, tensor_t **gx, tensor_t **gy); /* renvoie la magnitude */
+API tensor_t *vision_gaussian_blur(const tensor_t *img, int size, double sigma);
+API tensor_t *vision_grayscale(const tensor_t *img);
+API tensor_t *vision_resize(const tensor_t *img, int height, int width);
+
+/* Extraction de caractéristiques (manuelle) */
+API tensor_t *vision_histogram(const tensor_t *img, int bins);
+API tensor_t *vision_hog(const tensor_t *img, int cell, int bins);
+API tensor_t *vision_features(const tensor_t *img); /* histogramme + HOG concaténés */
+
+/* Augmentation */
+API tensor_t *vision_flip(const tensor_t *img, bool horizontal);
+API tensor_t *vision_rotate(const tensor_t *img, double degrees);
+API tensor_t *vision_crop(const tensor_t *img, int top, int left, int height, int width);
+API tensor_t *vision_adjust(const tensor_t *img, double brightness, double contrast);
+API tensor_t *vision_augment(const tensor_t *img, uint64_t seed); /* pipeline aléatoire */
+
+/* Classification (jeu de données simple, transfer learning) */
+API tensor_t *vision_load_dataset(const char *dir, tensor_t **labels);
+API nn_t *vision_classifier(int channels, int height, int width, int classes);
+API int vision_transfer(nn_t *model, int freeze_layers); /* gèle les premières couches */
+API tensor_t *vision_classify(nn_t *model, const tensor_t *img);
+
+/* Détection d'objets */
+API double vision_iou(const vision_box_t *a, const vision_box_t *b);
+API size_t vision_nms(vision_box_t *boxes, size_t count, double iou_threshold);
+API nn_t *vision_yolo_mini(int classes, int grid);
+API size_t vision_detect(nn_t *model, const tensor_t *img, double score_threshold,
+                         vision_box_t *out, size_t capacity);
+API size_t vision_detect_faces(const tensor_t *img, vision_box_t *out, size_t capacity);
+
+/* Webcam et API (nécessitent V4L2, hors C pur) */
+API int vision_webcam_open(const char *device, int width, int height);
+API tensor_t *vision_webcam_frame(int handle);
+API void vision_webcam_close(int handle);
+API int vision_api_serve(nn_t *model, int port);
+
+/* ========================================================================
+ * PLANIFIÉ — Phase 5 : NLP et transformers (module nlp, pas encore codé)
+ * Les ids de tokens sont des tenseurs int64 de forme (N, T).
+ * ======================================================================== */
+typedef struct nlp_vocab nlp_vocab_t;
+
+/* Prétraitement et tokenisation */
+API char *nlp_normalize(const char *text); /* minuscules, ponctuation, espaces */
+API size_t nlp_split_words(const char *text, char ***words);
+API nlp_vocab_t *nlp_vocab_build(const char **texts, size_t count, size_t max_size);
+API nlp_vocab_t *nlp_bpe_train(const char **texts, size_t count, size_t merges);
+API tensor_t *nlp_encode(const nlp_vocab_t *vocab, const char *text, size_t max_len);
+API char *nlp_decode(const nlp_vocab_t *vocab, const tensor_t *ids);
+API void nlp_vocab_free(nlp_vocab_t *vocab);
+
+/* Plongements (Word2Vec, skip-gram) */
+API tensor_t *nlp_skipgram_pairs(const tensor_t *ids, int window);
+API tensor_t *nlp_word2vec_train(const tensor_t *pairs, size_t vocab_size, int dim,
+                                 int epochs, double lr);
+API tensor_t *nlp_nearest(const tensor_t *embeddings, int64_t word_id, int k);
+
+/* Attention et transformer */
+API tensor_t *nlp_attention(const tensor_t *q, const tensor_t *k, const tensor_t *v,
+                            const tensor_t *mask);
+API tensor_t *nlp_self_attention(const tensor_t *x, const tensor_t *wq, const tensor_t *wk,
+                                 const tensor_t *wv);
+API tensor_t *nlp_positional_encoding(size_t length, size_t dim);
+API layer_t *nlp_encoder_block(size_t dim, size_t heads, size_t hidden);
+API layer_t *nlp_decoder_block(size_t dim, size_t heads, size_t hidden);
+
+/* Mini GPT et applications */
+API nn_t *nlp_gpt(size_t vocab, size_t dim, size_t heads, size_t layers, size_t context);
+API size_t nlp_gpt_params(const nn_t *model); /* cible : environ 1 million */
+API char *nlp_generate(nn_t *model, const nlp_vocab_t *vocab, const char *prompt,
+                       size_t max_tokens, double temperature, int top_k);
+API int nlp_finetune(nn_t *model, const tensor_t *ids, int epochs, double lr);
+API int nlp_sentiment(nn_t *model, const nlp_vocab_t *vocab, const char *text);
+API char *nlp_answer(nn_t *model, const nlp_vocab_t *vocab, const char *context,
+                     const char *question);
+
+/* Chatbot avec mémoire de contexte */
+typedef struct nlp_chat nlp_chat_t;
+API nlp_chat_t *nlp_chat_new(nn_t *model, const nlp_vocab_t *vocab, size_t memory_tokens);
+API char *nlp_chat_say(nlp_chat_t *chat, const char *message);
+API void nlp_chat_free(nlp_chat_t *chat);

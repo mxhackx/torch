@@ -319,7 +319,7 @@ api/
 bench/              comparaison avec NumPy et une classe Python pure
 roadmap/            feuille de route du projet
 docs/               documentation et site
-tools/              scripts du projet
+tools/              scripts du projet (gen_protos.py génère PROTOTYPES.h)
 ```
 
 Conventions : au plus 5 fonctions non statiques et 5 statiques par fichier ; les

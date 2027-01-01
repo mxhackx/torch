@@ -32,7 +32,8 @@ torch/
 ├── bench/              comparaison C / NumPy / Matrix (compare.py, un dossier par fonction)
 ├── roadmap/            feuille de route du projet (roadmap.md)
 ├── docs/               documentation et site
-├── tools/              scripts du projet (issues.py, compile_commands.py)
+├── PROTOTYPES.h        tous les prototypes du projet, généré (tools/gen_protos.py)
+├── tools/              scripts du projet (issues.py, compile_commands.py, gen_protos.py)
 ├── ISSUES.md           problèmes connus
 └── frontend/           environnement virtuel Python
 ```
@@ -106,6 +107,7 @@ Après chaque changement du code, vérifier :
 | `docs/build_site.py` (`PAGES`) | Page ajoutée au site |
 | `docs/Doxyfile` | Nouveau dossier de sources |
 | `.github/workflows/docs.yml` | Changement de la génération du site |
+| `PROTOTYPES.h` | Prototype ajouté, retiré ou modifié : `python3 tools/gen_protos.py` |
 | `.gitignore` | Nouveau type de fichier généré (ex. `api/compile_commands.json`) |
 | `CLAUDE.md` | Nouvelle règle ou nouvelle structure |
 
