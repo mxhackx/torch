@@ -175,9 +175,9 @@ static bool rule_##N(const autograd_node_t *node, size_t parent, tensor_t **out)
  * @param op Opération d'un nœud.
  * @return La règle, ou NULL si op n'est pas une activation ou une perte fusionnée.
  */
-autograd_fused_rule_t autograd_fused_rule(autograd_op_t op)
+autograd_rule_t autograd_fused_rule(autograd_op_t op)
 {
-    static const autograd_fused_rule_t rules[AG_COUNT] = {
+    static const autograd_rule_t rules[AG_COUNT] = {
     #define AG_OP(kind, name, enu) [AG_##enu] = rule_##enu,
     #include "ag_fused_op_list.def"
     #undef AG_OP

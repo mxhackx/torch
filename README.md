@@ -10,7 +10,7 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 > moyennes, quantiles, moments, corrélation, régression) et un générateur
 > aléatoire (xoshiro256**, 12 lois et tirages, dont mélange et permutation). Les
 > pertes, les activations et l'autograd (règles des activations et des pertes
-> comprises) sont en place ; la rétropropagation complète est en cours.
+> comprises) sont en place, rétropropagation incluse ; optimiseurs et couches restent à faire.
 
 ## Fonctionnalités présentes
 
@@ -174,7 +174,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 664 tests passent (couverture : 95 % des lignes).
+Les 679 tests passent (couverture : 95 % des lignes).
 
 ## Problèmes connus
 
@@ -198,7 +198,7 @@ api/
 │   ├── random/     générateur aléatoire (xoshiro256**, tirages de tenseurs)
 │   ├── activation/ fonctions d'activation et dérivées (9 activations)
 │   ├── loss/       fonctions de perte et gradients (29 pertes)
-│   └── autograd/   graphe de calcul (nœuds, feuilles, références, 27 opérations, 38 opérations fusionnées ; rétropropagation à venir)
+│   └── autograd/   graphe de calcul (nœuds, feuilles, références, 27 opérations, 38 opérations fusionnées, rétropropagation)
 └── tests/src/      tests
 bench/              comparaison avec NumPy et une classe Python pure
 roadmap/            feuille de route du projet

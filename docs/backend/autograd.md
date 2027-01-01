@@ -6,11 +6,10 @@ description: Conception du module autograd de libtorch en C : graphe construit �
 
 ## État
 
-Le module est en cours d'écriture. Sont en place : le nœud, les feuilles, le
-comptage de références, le compteur d'identifiants, le mode sans gradient et
-**27 opérations** qui construisent le graphe, plus **38 opérations fusionnées**
-(9 activations et 29 pertes). La rétropropagation
-(`autograd_backward` et les règles de dérivation) vient ensuite.
+Le module est complet pour le calcul du gradient : le nœud, les feuilles, le
+comptage de références, le mode sans gradient, **27 opérations** de base,
+**38 opérations fusionnées** (9 activations, 29 pertes) et la **rétropropagation**
+(`autograd_backward`) avec une règle de dérivation par opération.
 
 ## Principe
 
@@ -167,6 +166,56 @@ Le **genre** fixe la signature et les parents (`ACT_0`, `ACT_1`, `ACT_ROWS`,
 - **Triplet** : `loss_triplet_grad` a la forme `(3, n)` ; la règle en extrait la
   ligne du parent demandé et la remet à sa forme.
 
+## Rétropropagation
+
+`autograd_backward(root)` dérive une racine à un seul élément (une perte) par
+rapport à toutes les feuilles qui demandent un gradient.
+
+1. **Collecte** (`collect.c`) : `autograd_collect` liste les nœuds atteignables
+   depuis la racine qui ont `requires_grad`, par **id décroissant**. Un parent a
+   toujours un id plus petit que son enfant : en parcourant les ids dans l'ordre
+   décroissant, un nœud est traité après tous ceux qui en dépendent, donc quand son
+   gradient est complet. Un tas max (ordonné par id) évite de trier à la fin ; un
+   nœud atteint par plusieurs chemins entre plusieurs fois dans le tas, et ses
+   copies sortent à la suite : on les ignore en comparant au dernier nœud sorti.
+2. **Remise à zéro** : le gradient des nœuds intermédiaires est effacé (une
+   seconde passe repart de zéro) ; celui des feuilles s'accumule d'une passe à
+   l'autre, `autograd_zero_grad` le remet à zéro.
+3. **Graine** : la racine reçoit un gradient de 1.
+4. **Propagation** (`apply.c`) : pour chaque nœud, `autograd_apply_rule` choisit la
+   règle de son op et ajoute la contribution de chaque parent qui demande un
+   gradient avec `autograd_accumulate`.
+
+`autograd_accumulate` crée le gradient (une copie contiguë) à la première
+contribution, puis le remplace par la somme : jamais de modification en place,
+donc jamais de gradient partagé par erreur. Une contribution d'un autre dtype est
+convertie vers celui du nœud, une forme différente est refusée.
+
+### Règles
+
+Une règle a la forme `bool rule(node, parent, &out)` et rend la contribution du
+parent, **à la forme du parent**. Les règles des opérations de base sont rangées
+par famille :
+
+| Fichier | Opérations | Formule |
+| --- | --- | --- |
+| `rule_arith.c` | add, sub, mul, div, mod | g, ±g, g·autre, g/b et −g(a/b)/b, −g·trunc(a/b) |
+| `rule_extrema.c` | pow, maximum, minimum | g·b·a^(b−1) et g·a^b·log a ; le gagnant reçoit g, moitié chacun à égalité |
+| `rule_unary.c` | neg, abs, log, exp, sqrt | −g, g·signe a, g/a, g·exp a, g/(2√a) |
+| `rule_product.c` | square, sign, dot, matmul | 2a·g, aucun gradient, g·autre, g·Bᵀ et Aᵀ·g |
+| `rule_reduce.c` | sum, mean, max, min | g recopié sur l'axe, divisé par la taille ; max et min : aux éléments extrêmes, partagé en cas d'égalité |
+| `rule_shape.c` | transpose, unsqueeze, squeeze, expand | transposée, remise en forme, somme des axes diffusés |
+| `rule_copy.c` | contiguous, cast | g tel quel, reconverti vers le dtype d'entrée |
+
+- **Diffusion inverse** : quand un opérande a été diffusé, sa contribution a la
+  forme du résultat. `autograd_unbroadcast` somme les axes en tête en trop, puis
+  les axes où le parent vaut 1. `autograd_rule_finish` l'applique à la fin d'une règle.
+- **Matmul** : un vecteur est traité comme une ligne (premier opérande) ou une
+  colonne (second), et le gradient amont prend la forme (lignes, colonnes).
+- **Opérations fusionnées** : leurs règles sont dans `rules.c` (voir plus haut).
+- **Sans gradient** : `sign`, une cible, un poids et une constante ne reçoivent
+  rien (`out` vaut `NULL`).
+
 ## Fichiers
 
 | Fichier | Contenu |
@@ -186,3 +235,9 @@ Le **genre** fixe la signature et les parents (`ACT_0`, `ACT_1`, `ACT_ROWS`,
 | `activations.c` | les activations, générées par `ag_fused_op_list.def` |
 | `losses.c` | les pertes, générées par `ag_fused_op_list.def` |
 | `rules.c` | les règles de rétropropagation fusionnées et `autograd_fused_rule` |
+| `collect.c` | `autograd_collect` (tas max par id) |
+| `accumulate.c` | `autograd_accumulate`, `autograd_zero_grad` |
+| `apply.c` | `autograd_apply_rule` : choisit la règle d'un nœud |
+| `backward.c` | `autograd_backward` |
+| `rule_util.c` | `autograd_unbroadcast`, `autograd_reshape_like`, `autograd_scalar_like`, `autograd_rule_finish` |
+| `rule_*.c` | règles des opérations de base, par famille |

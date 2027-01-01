@@ -97,7 +97,7 @@ API autograd_node_t *autograd_loss_##n(autograd_node_t *anchor, autograd_node_t 
     #include "ag_op_list.def"
     #undef AG_OP
 
-/* À IMPLÉMENTER : rétropropagation */
+/* Rétropropagation */
 /* Dérive depuis root (une perte scalaire) : remplit le grad des nœuds requires_grad */
 API bool autograd_backward(autograd_node_t *root);
 /* Efface le gradient d'un nœud, avant une nouvelle passe */
@@ -131,9 +131,9 @@ autograd_node_t *autograd_fused(autograd_op_t op, tensor_t *value, uint8_t nnode
 /* Vérifie que n opérandes ne sont pas NULL */
 bool autograd_check_operands(const char *caller, uint8_t n, autograd_node_t *const *nodes);
 /* Règle de rétropropagation d'une opération fusionnée, NULL pour une autre opération */
-autograd_fused_rule_t autograd_fused_rule(autograd_op_t op);
+autograd_rule_t autograd_fused_rule(autograd_op_t op);
 
-/* À IMPLÉMENTER : internes de la rétropropagation */
+/* Internes de la rétropropagation */
 
 /* Ajoute contribution à node->grad (le crée à zéro s'il n'existe pas) */
 bool autograd_accumulate(autograd_node_t *node, const tensor_t *contribution);
@@ -143,5 +143,22 @@ tensor_t *autograd_unbroadcast(const tensor_t *grad, uint8_t ndim, const uint64_
 bool autograd_apply_rule(autograd_node_t *node);
 /* Nœuds atteignables depuis root avec requires_grad, triés par id décroissant */
 autograd_node_t **autograd_collect(autograd_node_t *root, size_t *count);
+
+
+/* Règles des opérations de base, une par famille : contribution du parent `parent` de node */
+bool autograd_rule_arith(const autograd_node_t *node, size_t parent, tensor_t **out);
+bool autograd_rule_extrema(const autograd_node_t *node, size_t parent, tensor_t **out);
+bool autograd_rule_unary(const autograd_node_t *node, size_t parent, tensor_t **out);
+bool autograd_rule_product(const autograd_node_t *node, size_t parent, tensor_t **out);
+bool autograd_rule_reduce(const autograd_node_t *node, size_t parent, tensor_t **out);
+bool autograd_rule_shape(const autograd_node_t *node, size_t parent, tensor_t **out);
+bool autograd_rule_copy(const autograd_node_t *node, size_t parent, tensor_t **out);
+
+/* Tenseur de rang 0 du dtype de like, valant value */
+tensor_t *autograd_scalar_like(const tensor_t *like, double value);
+/* Donne à grad la forme de like (nombre d'éléments égal) */
+tensor_t *autograd_reshape_like(const tensor_t *grad, const tensor_t *like);
+/* Ramène t à la forme de like (somme des axes diffusés), libère t, remplit out */
+bool autograd_rule_finish(const tensor_t *like, tensor_t *t, tensor_t **out);
 
 #endif

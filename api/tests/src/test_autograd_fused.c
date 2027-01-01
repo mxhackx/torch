@@ -45,7 +45,7 @@ static const double Y[4] = {0.5, -0.2, 1.0, 1.5};
 /* Donne à un nœud un gradient amont, puis lit la contribution d'un parent. */
 static tensor_t *contribution(autograd_node_t *node, tensor_t *upstream, size_t parent)
 {
-    autograd_fused_rule_t rule = autograd_fused_rule(node->op);
+    autograd_rule_t rule = autograd_fused_rule(node->op);
     tensor_t *out = (tensor_t *)1;
 
     cr_assert_not_null(rule, "op %d has no rule", (int)node->op);

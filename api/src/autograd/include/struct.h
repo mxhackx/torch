@@ -61,7 +61,7 @@ typedef tensor_t *(*autograd_reduce_fn_t)(const tensor_t *, int, bool);
  * (cible d'une perte, paramètre constant, poids).
  * @return true en cas de succès, false sinon (set_error).
  */
-typedef bool (*autograd_fused_rule_t)(const struct autograd_node *node, size_t parent,
+typedef bool (*autograd_rule_t)(const struct autograd_node *node, size_t parent,
                                       tensor_t **out);
 
 #endif
