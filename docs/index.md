@@ -13,6 +13,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 - [Opérations sur les tenseurs](api/operations.md) : calcul, dtypes et fonctions personnalisées.
 - [Algèbre linéaire](api/linalg.md) : matrice identité et diagonale.
 - [Nombres aléatoires](api/random.md) : graine, lois de tirage, choix et permutation.
+- [Fonctions de perte](api/loss.md) : pertes et gradients, réductions et erreurs.
 - [Référence des fonctions](api/reference.md) : signatures et comportements.
 - [Gestion des erreurs](api/erreurs.md) : lire et comprendre les messages.
 
@@ -24,6 +25,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 - [Module linalg](backend/linalg.md) : matrices, batch et diagonale.
 - [Module random](backend/random.md) : xoshiro256**, état par thread et algorithmes de tirage.
 - [Module autograd](backend/autograd.md) : graphe de calcul, nœud à parents flexibles, références et mode sans gradient.
+- [Module loss](backend/loss.md) : paires valeur et gradient, moteurs par élément, par ligne et par étiquette.
 - [Module storage](backend/storage.md) : mémoire et compteur de références.
 - [Types d'éléments](backend/dtype.md) : dtypes et promotion.
 - [Module error](backend/error.md) : messages d'erreur par thread.

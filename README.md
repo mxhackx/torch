@@ -173,7 +173,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 590 tests passent (couverture : 95 % des lignes).
+Les 630 tests passent (couverture : 95 % des lignes).
 
 ## Problèmes connus
 
@@ -195,7 +195,7 @@ api/
 │   ├── linalg/     algèbre linéaire
 │   ├── stats/      statistiques
 │   ├── random/     générateur aléatoire (xoshiro256**, tirages de tenseurs)
-│   ├── loss/       fonctions de perte (squelette)
+│   ├── loss/       fonctions de perte et gradients (29 pertes)
 │   └── autograd/   graphe de calcul (nœuds, feuilles, références, opérations ; rétropropagation à venir)
 └── tests/src/      tests
 bench/              comparaison avec NumPy et une classe Python pure
