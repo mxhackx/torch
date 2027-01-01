@@ -32,6 +32,7 @@ torch/
 ├── bench/              comparaison C / NumPy / Matrix (compare.py, un dossier par fonction)
 ├── roadmap/            feuille de route du projet (roadmap.md)
 ├── docs/               documentation et site
+├── project.mk          nom du projet (NAME), seul endroit à modifier pour le renommer
 ├── PROTOTYPES.h        tous les prototypes du projet, généré (tools/gen_protos.py)
 ├── tools/              scripts du projet (issues.py, compile_commands.py, gen_protos.py)
 ├── ISSUES.md           problèmes connus
@@ -108,6 +109,7 @@ Après chaque changement du code, vérifier :
 | `docs/Doxyfile` | Nouveau dossier de sources |
 | `.github/workflows/docs.yml` | Changement de la génération du site |
 | `PROTOTYPES.h` | Prototype ajouté, retiré ou modifié : `python3 tools/gen_protos.py` |
+| `project.mk` | Renommage du projet : changer `NAME` ; les Makefile, le site et le bench le suivent, le texte du README et de CLAUDE.md reste à corriger à la main |
 | `.gitignore` | Nouveau type de fichier généré (ex. `api/compile_commands.json`) |
 | `CLAUDE.md` | Nouvelle règle ou nouvelle structure |
 

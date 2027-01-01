@@ -1,3 +1,5 @@
+include ../project.mk
+
 CC      := gcc
 CFLAGS  := -std=c11 -Wall -Wextra
 
@@ -8,7 +10,7 @@ OBJ     := $(SRC:./%.c=build/lib/%.o)
 T_OBJ   := $(SRC:./%.c=build/test/%.o) $(T_SRC:./%.c=build/test/%.o)
 DEPS    := $(OBJ:.o=.d) $(T_OBJ:.o=.d)
 
-LIB     := libtorch.so
+LIB     := lib$(NAME).so
 TESTS   := unit_tests
 
 .PHONY: all clean fclean tests_run coverage re compile_commands

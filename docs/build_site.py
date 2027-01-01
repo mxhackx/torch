@@ -12,7 +12,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "build" / "site"
 SITE_URL = os.environ.get("SITE_URL", "https://example.com").rstrip("/")
-SITE_NAME = "libtorch"
+
+
+def project_name():
+    """Lit NAME dans project.mk, à la racine du dépôt."""
+    text = (ROOT.parent / "project.mk").read_text(encoding="utf-8")
+    return re.search(r"^NAME\s*:?=\s*(\S+)", text, re.M).group(1)
+
+
+SITE_NAME = "lib" + project_name()
+# Dans les sources Markdown, "libtorch" désigne la bibliothèque : il est remplacé
+# par SITE_NAME à la génération, pour qu'un renommage ne touche que project.mk.
+LEGACY_NAME = "libtorch"
 
 # Order of the navigation menu.
 PAGES = [
@@ -199,7 +210,7 @@ def render(source, meta, body):
 def main():
     urls = []
     for source, _ in PAGES:
-        text = (ROOT / source).read_text(encoding="utf-8")
+        text = (ROOT / source).read_text(encoding="utf-8").replace(LEGACY_NAME, SITE_NAME)
         _, front, content = text.split("---\n", 2)
         meta = dict(line.split(": ", 1) for line in front.strip().split("\n"))
         render(source, meta, markdown(content))

@@ -1,3 +1,6 @@
+include ../project.mk
+export NAME
+
 .PHONY: all site doxygen clean
 
 all: site doxygen

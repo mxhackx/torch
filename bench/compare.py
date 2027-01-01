@@ -21,11 +21,23 @@ import subprocess
 import sys
 import time
 
+import re
+
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = os.path.join(HERE, "..", "api")
 sys.path.insert(0, HERE)
+
+
+def project_name():
+    """Lit NAME dans project.mk, à la racine du dépôt."""
+    with open(os.path.join(HERE, "..", "project.mk"), encoding="utf-8") as f:
+        return re.search(r"^NAME\s*:?=\s*(\S+)", f.read(), re.M).group(1)
+
+
+NAME = project_name()
+LIB = "lib" + NAME
 
 
 def load_cases(names):
@@ -44,14 +56,14 @@ def load_cases(names):
 
 
 def build_c(case):
-    """Compile bench.c du dossier contre api/libtorch.so."""
+    """Compile bench.c du dossier contre api/lib<NAME>.so (NAME est dans project.mk)."""
     exe = os.path.join(case.DIR, "bench")
     subprocess.run(["make", "-C", API], check=True, capture_output=True)
     subprocess.run(
         ["gcc", "-std=c11", "-O3", os.path.join(case.DIR, "bench.c"),
          "-I" + API, "-I" + os.path.join(API, "include"),
          "-I" + os.path.join(API, "src", "tensor", "include"),
-         "-L" + API, "-ltorch", "-o", exe],
+         "-L" + API, "-l" + NAME, "-o", exe],
         check=True)
     return exe
 
@@ -116,7 +128,7 @@ def main():
     if not cases:
         sys.exit("aucun cas trouvé")
     rows = ["| fonction | dtype | n | Matrix (ms) | Python optimisé (ms) | NumPy (ms) "
-            "| libtorch C (ms) | NumPy ÷ C | Python opt. ÷ C | Matrix ÷ C | contrôle |",
+            "| " + LIB + " C (ms) | NumPy ÷ C | Python opt. ÷ C | Matrix ÷ C | contrôle |",
             "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |"]
     for case in cases:
         exe = build_c(case)
@@ -145,7 +157,7 @@ def main():
     print(table + "\n" + note)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
-            f.write("# Comparaison libtorch, NumPy et Matrix\n\n"
+            f.write("# Comparaison " + LIB + ", NumPy et Matrix\n\n"
                     "Généré par `make bench-save` (voir [README](README.md)).\n\n"
                     "## Environnement\n\n" + environment(args) + "\n"
                     "## Résultats\n\n" + table + "\n" + note)
