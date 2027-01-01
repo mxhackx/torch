@@ -8,7 +8,8 @@ description: Conception du module autograd de libtorch en C : graphe construit �
 
 Le module est en cours d'écriture. Sont en place : le nœud, les feuilles, le
 comptage de références, le compteur d'identifiants, le mode sans gradient et
-**27 opérations** qui construisent le graphe. La rétropropagation
+**27 opérations** qui construisent le graphe, plus **38 opérations fusionnées**
+(9 activations et 29 pertes). La rétropropagation
 (`autograd_backward` et les règles de dérivation) vient ensuite.
 
 ## Principe
@@ -115,6 +116,43 @@ portent tout le travail commun ; les opérations publiques tiennent en une ligne
 | réductions | `sum`, `mean`, `max`, `min` |
 | forme | `transpose`, `unsqueeze`, `squeeze`, `expand`, `contiguous`, `cast` |
 
+## Activations et pertes fusionnées
+
+Une activation ou une perte n'est pas décomposée en opérations du graphe : elle
+devient **un seul nœud**, dont la valeur vient de `activation_<nom>` ou
+`loss_<nom>` et dont la dérivée viendra de `activation_<nom>_grad` ou
+`loss_<nom>_grad`. `autograd` dépend donc de `activation` et de `loss`, jamais
+l'inverse.
+
+La liste `include/fused_op_list.def` (X-macro) décrit les 38 opérations :
+`FUSED_OP(genre, nom, ENUM)`. Elle génère, selon le fichier qui l'inclut :
+
+| Fichier | Génère |
+| --- | --- |
+| `struct.h` | les constantes `AG_<ENUM>` de `autograd_op_t` |
+| `proto.h` | les prototypes `autograd_<nom>` et `autograd_loss_<nom>` |
+| `activations.c`, `losses.c` | les fonctions du graphe |
+| `rules.c` | une règle de rétropropagation par opération et la table `autograd_fused_rule` |
+
+Le **genre** fixe la signature et les parents (`ACT_0`, `ACT_1`, `ACT_ROWS`,
+`LOSS_L0`, `LOSS_L1`, ...).
+
+- **Paramètres réels** (`alpha`, `delta`, `margin`...) : constantes de rang 0,
+  parents après les opérandes. `autograd_fused` les crée, puis rend sa référence
+  quand le nœud les a retenues.
+- **Réduction** : mémorisée dans `axes[0]`. Les fonctions du graphe la prennent en
+  `int` pour ne pas inclure `loss/struct.h` dans un en-tête d'`autograd` ; les
+  constantes `REDUCTION_*` conviennent.
+- **Règle** `bool rule(node, parent, &out)` : calcule la contribution d'un parent
+  à partir de `node->grad`, le gradient amont. Une activation multiplie sa dérivée
+  par l'amont ; softmax et log-softmax appellent directement leur produit
+  jacobienne-vecteur. Pour une perte, la dérivée est multipliée par l'amont
+  (scalaire, ou gagnant un axe de taille 1 quand la perte par ligne a perdu la
+  dernière dimension). Une **cible**, un **poids** ou une **constante** ne reçoit
+  jamais de gradient (`out` vaut `NULL`).
+- **Triplet** : `loss_triplet_grad` a la forme `(3, n)` ; la règle en extrait la
+  ligne du parent demandé et la remet à sa forme.
+
 ## Fichiers
 
 | Fichier | Contenu |
@@ -130,3 +168,7 @@ portent tout le travail commun ; les opérations publiques tiennent en une ligne
 | `unary.c` | `square`, `sign`, `squeeze`, `contiguous` |
 | `reductions.c` | `sum`, `mean`, `max`, `min` |
 | `shape.c` | `transpose`, `unsqueeze`, `expand`, `cast` |
+| `fused.c` | `autograd_fused`, `autograd_check_operands` |
+| `activations.c` | les activations, générées par `fused_op_list.def` |
+| `losses.c` | les pertes, générées par `fused_op_list.def` |
+| `rules.c` | les règles de rétropropagation fusionnées et `autograd_fused_rule` |

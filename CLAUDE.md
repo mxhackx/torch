@@ -19,7 +19,7 @@ torch/
 │   │   ├── random/     générateur aléatoire
 │   │   ├── activation/ fonctions d'activation et dérivées (9 activations)
 │   │   ├── loss/       fonctions de perte et gradients (29 pertes)
-│   │   └── autograd/   graphe de calcul (nœuds, feuilles, opérations ; rétropropagation à venir)
+│   │   └── autograd/   graphe de calcul (nœuds, feuilles, opérations, activations et pertes fusionnées ; rétropropagation à venir)
 │   │       (chaque module a son dossier include/)
 │   ├── tests/src/      tests Criterion
 │   └── Makefile

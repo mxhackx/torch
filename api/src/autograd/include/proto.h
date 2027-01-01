@@ -71,6 +71,49 @@ API autograd_node_t *autograd_expand(autograd_node_t *a, uint8_t ndim, const uin
 API autograd_node_t *autograd_contiguous(autograd_node_t *a);
 API autograd_node_t *autograd_cast(autograd_node_t *a, dtype_t dtype);
 
+/*
+ * Activations et pertes (générées depuis fused_op_list.def). Chacune calcule sa
+ * valeur avec activation_<nom> ou loss_<nom>, puis crée un nœud fusionné : la
+ * rétropropagation appelle leur dérivée (activation_<nom>_grad, loss_<nom>_grad)
+ * au lieu de descendre dans un graphe d'opérations.
+ *   autograd_<nom>(x)                                       activations
+ *   autograd_<nom>(x, alpha)                                leaky_relu, elu
+ *   autograd_loss_<nom>(pred, target, [réels], reduction)   pertes
+ * reduction est un reduction_t de loss/ (REDUCTION_NONE, MEAN, SUM). Les réels
+ * (alpha, delta, margin...) deviennent des constantes de rang 0. Une cible ou un
+ * poids ne reçoit jamais de gradient.
+ */
+    #define FUSED_PROTO_ACT_0(n) API autograd_node_t *autograd_##n(autograd_node_t *x);
+    #define FUSED_PROTO_ACT_ROWS(n) FUSED_PROTO_ACT_0(n)
+    #define FUSED_PROTO_ACT_1(n) API autograd_node_t *autograd_##n(autograd_node_t *x, double alpha);
+    #define FUSED_PROTO_LOSS_L0(n) \
+API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, int reduction);
+    #define FUSED_PROTO_LOSS_L1(n) \
+API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, double p, \
+                                       int reduction);
+    #define FUSED_PROTO_LOSS_L2(n) \
+API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, double a, \
+                                       double b, int reduction);
+    #define FUSED_PROTO_LOSS_LW(n) \
+API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, \
+                                       autograd_node_t *weight, int reduction);
+    #define FUSED_PROTO_LOSS_P0(n) \
+API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target);
+    #define FUSED_PROTO_LOSS_P1(n) \
+API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, double p);
+    #define FUSED_PROTO_LOSS_P2(n) \
+API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, double a, \
+                                       double b);
+    #define FUSED_PROTO_LOSS_COS(n) \
+API autograd_node_t *autograd_loss_##n(autograd_node_t *pred, autograd_node_t *target, int label, \
+                                       double margin);
+    #define FUSED_PROTO_LOSS_TRI(n) \
+API autograd_node_t *autograd_loss_##n(autograd_node_t *anchor, autograd_node_t *positive, \
+                                       autograd_node_t *negative, double margin);
+    #define FUSED_OP(kind, name, enu) FUSED_PROTO_##kind(name)
+    #include "fused_op_list.def"
+    #undef FUSED_OP
+
 /* À IMPLÉMENTER : rétropropagation */
 /* Dérive depuis root (une perte scalaire) : remplit le grad des nœuds requires_grad */
 API bool autograd_backward(autograd_node_t *root);
@@ -96,6 +139,16 @@ autograd_node_t *autograd_reduce_op(const char *caller, autograd_op_t op, autogr
                                     autograd_node_t *a, int axis, bool keepdim);
 /* Prochain identifiant de nœud, croissant, un compteur par thread */
 uint64_t autograd_next_id(void);
+
+/* Opération fusionnée : enregistre value avec les nœuds puis les réels en constantes de rang 0.
+ * reduction >= 0 est mémorisée dans axes[0]. Prend possession de value. */
+autograd_node_t *autograd_fused(autograd_op_t op, tensor_t *value, uint8_t nnodes,
+                                autograd_node_t *const *nodes, uint8_t nparams,
+                                const double *params, int reduction);
+/* Vérifie que n opérandes ne sont pas NULL */
+bool autograd_check_operands(const char *caller, uint8_t n, autograd_node_t *const *nodes);
+/* Règle de rétropropagation d'une opération fusionnée, NULL pour une autre opération */
+autograd_fused_rule_t autograd_fused_rule(autograd_op_t op);
 
 /* À IMPLÉMENTER : internes de la rétropropagation */
 

@@ -42,6 +42,10 @@ typedef enum autograd_op {
     AG_EXPAND, /**< Diffusion vers une forme. */
     AG_CONTIGUOUS, /**< Copie contiguë. */
     AG_CAST, /**< Changement de dtype. */
+    /* Opérations fusionnées (activations et pertes), générées par fused_op_list.def */
+    #define FUSED_OP(kind, name, enu) AG_##enu,
+    #include "fused_op_list.def"
+    #undef FUSED_OP
     AG_COUNT /**< Nombre d'opérations : sert à valider. */
 } autograd_op_t;
 
@@ -75,5 +79,16 @@ typedef tensor_t *(*autograd_unary_fn_t)(const tensor_t *);
 
 /** @brief Réduction de tensor sur un axe (sum, mean, max, min). */
 typedef tensor_t *(*autograd_reduce_fn_t)(const tensor_t *, int, bool);
+
+/**
+ * @brief Règle de rétropropagation d'une opération fusionnée.
+ * @param node Nœud dont on rétropropage : node->grad est le gradient amont.
+ * @param parent Indice du parent dont on veut la contribution.
+ * @param out Reçoit la contribution (à libérer), ou NULL si ce parent n'en a pas
+ * (cible d'une perte, paramètre constant, poids).
+ * @return true en cas de succès, false sinon (set_error).
+ */
+typedef bool (*autograd_fused_rule_t)(const struct autograd_node *node, size_t parent,
+                                      tensor_t **out);
 
 #endif
