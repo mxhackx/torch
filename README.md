@@ -197,6 +197,7 @@ api/
 │   ├── stats/      statistiques
 │   ├── random/     générateur aléatoire (xoshiro256**, tirages de tenseurs)
 │   ├── activation/ fonctions d'activation et dérivées (9 activations)
+│   ├── optim/      optimiseurs (structure posée, 30 prévus)
 │   ├── loss/       fonctions de perte et gradients (29 pertes)
 │   └── autograd/   graphe de calcul (nœuds, feuilles, références, 27 opérations, 38 opérations fusionnées, rétropropagation)
 └── tests/src/      tests

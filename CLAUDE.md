@@ -18,6 +18,7 @@ torch/
 │   │   ├── stats/      statistiques
 │   │   ├── random/     générateur aléatoire
 │   │   ├── activation/ fonctions d'activation et dérivées (9 activations)
+│   │   ├── optim/      optimiseurs (structure posée, 30 prévus)
 │   │   ├── loss/       fonctions de perte et gradients (29 pertes)
 │   │   └── autograd/   graphe de calcul (nœuds, feuilles, opérations, activations et pertes fusionnées, rétropropagation)
 │   │       (chaque module a son dossier include/)

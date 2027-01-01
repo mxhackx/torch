@@ -1,0 +1,54 @@
+/**
+ * @file
+ * @brief Liste unique des optimiseurs (X-macro).
+ *
+ * Chaque ligne `OPTIM_OP(famille, nom, ID, nstate)` décrit un optimiseur :
+ * `optim_<nom>(params, nparams, hyper)` le construit, `OPTIM_<ID>` est sa constante
+ * dans optim_kind_t. nstate est le nombre de tenseurs d'état par paramètre (moments,
+ * tampons), au plus OPTIM_MAX_STATE. La famille fixe le moteur qui applique le pas :
+ *
+ * - ELEMENT : chaque élément du paramètre se met à jour seul, à partir de son
+ *   gradient et de son état (SGD, Adam...) ;
+ * - GLOBAL : le pas a besoin de réductions sur le paramètre ou sur tous (normes de
+ *   couche de LAMB et LARS, moments factorisés d'Adafactor, estimation du pas de
+ *   Prodigy) ;
+ * - MATRIX : le pas traite le paramètre comme une matrice (Muon, Shampoo, SOAP...).
+ *
+ * Le tableau `hyper` d'un constructeur suit l'ordre donné ici, au plus OPTIM_MAX_HYPER
+ * valeurs. Les colonnes nstate et hyper sont une première proposition à ajuster.
+ *
+ * Le fichier est inclus plusieurs fois : l'appelant définit OPTIM_OP avant
+ * l'inclusion.
+ */
+/** @cond */
+OPTIM_OP(ELEMENT, sgd, SGD, 0) /* lr, weight_decay */
+OPTIM_OP(ELEMENT, sgd_momentum, SGD_MOMENTUM, 1) /* lr, momentum, dampening, weight_decay */
+OPTIM_OP(ELEMENT, nag, NAG, 1) /* lr, momentum, weight_decay */
+OPTIM_OP(ELEMENT, adagrad, ADAGRAD, 1) /* lr, lr_decay, eps, weight_decay */
+OPTIM_OP(ELEMENT, rmsprop, RMSPROP, 1) /* lr, alpha, eps, weight_decay */
+OPTIM_OP(ELEMENT, adadelta, ADADELTA, 2) /* lr, rho, eps, weight_decay */
+OPTIM_OP(ELEMENT, adam, ADAM, 2) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(ELEMENT, adamw, ADAMW, 2) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(ELEMENT, amsgrad, AMSGRAD, 3) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(ELEMENT, nadam, NADAM, 2) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(ELEMENT, adamax, ADAMAX, 2) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(ELEMENT, radam, RADAM, 2) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(ELEMENT, adabelief, ADABELIEF, 2) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(ELEMENT, yogi, YOGI, 2) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(GLOBAL, adafactor, ADAFACTOR, 2) /* lr, beta2_decay, eps1, eps2, clip_threshold, weight_decay */
+OPTIM_OP(ELEMENT, lion, LION, 1) /* lr, beta1, beta2, weight_decay */
+OPTIM_OP(ELEMENT, adan, ADAN, 4) /* lr, beta1, beta2, beta3, eps, weight_decay */
+OPTIM_OP(ELEMENT, ademamix, ADEMAMIX, 3) /* lr, beta1, beta2, beta3, alpha, eps, weight_decay */
+OPTIM_OP(ELEMENT, adopt, ADOPT, 2) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(GLOBAL, prodigy, PRODIGY, 4) /* lr, beta1, beta2, beta3, eps, weight_decay, d0, d_coef */
+OPTIM_OP(MATRIX, muon, MUON, 1) /* lr, momentum, nesterov, ns_steps, weight_decay */
+OPTIM_OP(MATRIX, d_muon, D_MUON, 1) /* lr, momentum, nesterov, ns_steps, weight_decay */
+OPTIM_OP(MATRIX, sophia, SOPHIA, 2) /* lr, beta1, beta2, rho, eps, weight_decay */
+OPTIM_OP(MATRIX, soap, SOAP, 4) /* lr, beta1, beta2, eps, weight_decay, precondition_frequency */
+OPTIM_OP(MATRIX, shampoo, SHAMPOO, 2) /* lr, momentum, eps, update_frequency, weight_decay */
+OPTIM_OP(MATRIX, mars, MARS, 3) /* lr, beta1, beta2, gamma, eps, weight_decay */
+OPTIM_OP(MATRIX, galore, GALORE, 3) /* lr, beta1, beta2, eps, rank, update_frequency, scale */
+OPTIM_OP(MATRIX, kfac, KFAC, 2) /* lr, damping, stat_decay, update_frequency, weight_decay */
+OPTIM_OP(GLOBAL, lamb, LAMB, 2) /* lr, beta1, beta2, eps, weight_decay */
+OPTIM_OP(GLOBAL, lars, LARS, 1) /* lr, momentum, trust_coefficient, eps, weight_decay */
+/** @endcond */
