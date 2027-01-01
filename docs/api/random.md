@@ -1,6 +1,6 @@
 ---
-title: Nombres aléatoires avec libtorch : tirages de tenseurs reproductibles
-description: Tirer des tenseurs aléatoires en C avec libtorch : loi uniforme, normale, Bernoulli, binomiale, Poisson, Cauchy, choix d'éléments et permutation, avec une graine par thread.
+title: Nombres aléatoires avec libfrost : tirages de tenseurs reproductibles
+description: Tirer des tenseurs aléatoires en C avec libfrost : loi uniforme, normale, Bernoulli, binomiale, Poisson, Cauchy, choix d'éléments et permutation, avec une graine par thread.
 ---
 # Nombres aléatoires
 

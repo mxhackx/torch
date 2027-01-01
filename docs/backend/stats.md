@@ -1,6 +1,6 @@
 ---
-title: Module stats de libtorch : formules et paramètres
-description: Référence du module stats de libtorch en C : formules des statistiques descriptives, des données en classes et de l'inférence, avec leurs paramètres.
+title: Module stats de libfrost : formules et paramètres
+description: Référence du module stats de libfrost en C : formules des statistiques descriptives, des données en classes et de l'inférence, avec leurs paramètres.
 ---
 # Module stats
 

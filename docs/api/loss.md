@@ -1,6 +1,6 @@
 ---
-title: Fonctions de perte avec libtorch : valeur et gradient en C
-description: Calculer en C des pertes de régression, de classification binaire, multiclasse, de distributions et de vecteurs avec libtorch, chacune avec son gradient et trois modes de réduction.
+title: Fonctions de perte avec libfrost : valeur et gradient en C
+description: Calculer en C des pertes de régression, de classification binaire, multiclasse, de distributions et de vecteurs avec libfrost, chacune avec son gradient et trois modes de réduction.
 ---
 # Fonctions de perte
 

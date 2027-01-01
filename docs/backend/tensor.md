@@ -1,6 +1,6 @@
 ---
 title: Module tensor : forme, strides et offset en C
-description: Représentation d'un tenseur dans libtorch : shape, strides, offset, calcul de la position d'un élément et contrôles de débordement.
+description: Représentation d'un tenseur dans libfrost : shape, strides, offset, calcul de la position d'un élément et contrôles de débordement.
 ---
 # Module tensor
 
@@ -116,7 +116,7 @@ un `offset`, puis appellent `tensor_view`, qui vérifie que tout tient dans le
 storage. Deux exceptions :
 
 - `tensor_reshape` d'un tenseur non contigu copie d'abord les éléments
-  (PyTorch sait parfois créer une vue dans ce cas, pas libtorch) ;
+  (PyTorch sait parfois créer une vue dans ce cas, pas libfrost) ;
 - un résultat vide a son propre storage, car `check_tensor_layout` refuse un
   tenseur vide posé sur un storage non vide.
 

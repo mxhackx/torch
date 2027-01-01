@@ -1,5 +1,5 @@
 ---
-title: Module proba de libtorch : conception des probabilités et des lois
+title: Module proba de libfrost : conception des probabilités et des lois
 description: Choix d'architecture du module proba en C : probabilité par comptage, fonctions gamma et bêta incomplètes, inversion par dichotomie, convention NaN et validation des distributions.
 ---
 # Module proba

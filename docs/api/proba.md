@@ -1,6 +1,6 @@
 ---
-title: Probabilités avec libtorch : événements, combinatoire et lois en C
-description: Calculer en C des probabilités d'événements, du dénombrement, des espérances et les lois usuelles (binomiale, Poisson, normale, Student, khi-deux) avec libtorch, et ajuster une loi à des données.
+title: Probabilités avec libfrost : événements, combinatoire et lois en C
+description: Calculer en C des probabilités d'événements, du dénombrement, des espérances et les lois usuelles (binomiale, Poisson, normale, Student, khi-deux) avec libfrost, et ajuster une loi à des données.
 ---
 # Probabilités
 

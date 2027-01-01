@@ -7,7 +7,7 @@ issues:
 issues-preview:
 	@python3 tools/sync_issues.py --dry-run
 
-# Compare libtorch, NumPy and the pure Python Matrix class.
+# Compare libfrost, NumPy and the pure Python Matrix class.
 # make bench                 every case in bench/
 # make bench F=matmul        one function (or several: F="matmul dot")
 # make bench-save            also writes bench/resultats.md

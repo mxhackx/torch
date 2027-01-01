@@ -1,4 +1,4 @@
-# Comparaison libtorch, NumPy et Matrix
+# Comparaison libfrost, NumPy et Matrix
 
 Généré par `make bench-save` (voir [README](README.md)).
 
@@ -12,7 +12,7 @@ Généré par `make bench-save` (voir [README](README.md)).
 
 ## Résultats
 
-| fonction | dtype | n | Matrix (ms) | Python optimisé (ms) | NumPy (ms) | libtorch C (ms) | NumPy ÷ C | Python opt. ÷ C | Matrix ÷ C | contrôle |
+| fonction | dtype | n | Matrix (ms) | Python optimisé (ms) | NumPy (ms) | libfrost C (ms) | NumPy ÷ C | Python opt. ÷ C | Matrix ÷ C | contrôle |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
 | add | int32 | 100 | 2.75 | 0.73 | 0.01 | 0.34 | 0.02x | 2.11x | 7.99x | ok |
 | add | int32 | 500 | 66.01 | 17.87 | 0.21 | 8.57 | 0.02x | 2.08x | 7.70x | ok |

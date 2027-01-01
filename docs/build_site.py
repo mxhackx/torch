@@ -21,9 +21,9 @@ def project_name():
 
 
 SITE_NAME = "lib" + project_name()
-# Dans les sources Markdown, "libtorch" désigne la bibliothèque : il est remplacé
+# Dans les sources Markdown, "libfrost" désigne la bibliothèque : il est remplacé
 # par SITE_NAME à la génération, pour qu'un renommage ne touche que project.mk.
-LEGACY_NAME = "libtorch"
+LEGACY_NAME = "libfrost"
 
 # Order of the navigation menu.
 PAGES = [

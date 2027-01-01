@@ -1,10 +1,10 @@
 ---
-title: libtorch, une bibliothèque de tenseurs en C
-description: Documentation de libtorch, bibliothèque de tenseurs écrite en C11 : guide de l'API pour les développeurs et conception interne.
+title: libfrost, une bibliothèque de tenseurs en C
+description: Documentation de libfrost, bibliothèque de tenseurs écrite en C11 : guide de l'API pour les développeurs et conception interne.
 ---
-# libtorch : des tenseurs en C
+# libfrost : des tenseurs en C
 
-libtorch est une bibliothèque de tenseurs multidimensionnels écrite en C11.
+libfrost est une bibliothèque de tenseurs multidimensionnels écrite en C11.
 Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 
 ## Utiliser la bibliothèque
@@ -36,7 +36,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 
 ## Vision
 
-- [Langage tensoriel](langage.md) : le langage envisagé pour le frontend, dont libtorch serait le runtime.
+- [Langage tensoriel](langage.md) : le langage envisagé pour le frontend, dont libfrost serait le runtime.
 
 ## État du projet
 

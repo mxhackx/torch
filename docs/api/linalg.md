@@ -1,6 +1,6 @@
 ---
-title: Algèbre linéaire avec libtorch : matrice identité et diagonale
-description: Créer une matrice identité (carrée, rectangulaire ou en batch) et passer d'un vecteur à une matrice diagonale avec linalg_eye et linalg_diag, en C avec libtorch.
+title: Algèbre linéaire avec libfrost : matrice identité et diagonale
+description: Créer une matrice identité (carrée, rectangulaire ou en batch) et passer d'un vecteur à une matrice diagonale avec linalg_eye et linalg_diag, en C avec libfrost.
 ---
 # Algèbre linéaire
 
@@ -106,7 +106,7 @@ Les échecs d'allocation viennent de `tensor_zeros` et gardent son message.
 
 ## À savoir
 
-- Ces fonctions sont exportées par `libtorch.so`, mais `include/main.h` ne
+- Ces fonctions sont exportées par `libfrost.so`, mais `include/main.h` ne
   déclare pas encore le module `linalg` : incluez son `proto.h`
   (`api/src/linalg/include/proto.h`) après `main.h`.
 - Les autres fonctions de `linalg` (produits, normes, inverse, décompositions)

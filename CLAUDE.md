@@ -4,7 +4,7 @@ Ce fichier décrit le rôle de Claude sur ce projet.
 
 ## Projet
 
-Bibliothèque de tenseurs en C (C11), construite en `libtorch.so` par `api/Makefile`.
+Bibliothèque de tenseurs en C (C11), construite en `libfrost.so` par `api/Makefile`.
 
 ```
 torch/

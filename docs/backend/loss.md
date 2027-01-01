@@ -1,6 +1,6 @@
 ---
-title: Module loss de libtorch : moteurs de pertes et gradients analytiques
-description: Conception du module loss de libtorch en C : paires valeur et gradient, moteurs élément par élément, par ligne et par étiquette, calcul en float64, validation et découpage des fichiers.
+title: Module loss de libfrost : moteurs de pertes et gradients analytiques
+description: Conception du module loss de libfrost en C : paires valeur et gradient, moteurs élément par élément, par ligne et par étiquette, calcul en float64, validation et découpage des fichiers.
 ---
 # Module loss
 

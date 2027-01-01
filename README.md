@@ -1,4 +1,4 @@
-# libtorch
+# libfrost
 
 Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 
@@ -20,7 +20,7 @@ Une bibliothèque de tenseurs multidimensionnels écrite en C11.
 
 Une pile d'apprentissage automatique complète, en C11 pur et sans dépendance :
 tenseurs, calcul scientifique, autograd, réseaux de neurones et modèles classiques,
-dans une seule bibliothèque partagée (`libtorch.so`) qu'on appelle depuis C, ou depuis
+dans une seule bibliothèque partagée (`libfrost.so`) qu'on appelle depuis C, ou depuis
 tout langage capable de charger une bibliothèque C (Python via `ctypes`, Rust, Go...).
 
 | Module | Équivalent dans l'écosystème Python |
@@ -247,7 +247,7 @@ int main(void)
 ```
 
 ```sh
-gcc -std=c11 demo.c -Iapi/include -Lapi -ltorch -o demo
+gcc -std=c11 demo.c -Iapi/include -Lapi -lfrost -o demo
 LD_LIBRARY_PATH=api ./demo
 ```
 
@@ -258,13 +258,13 @@ shape: 2x3
 
 ## Performances
 
-`bench/compare.py` compare libtorch, NumPy, une classe `Matrix` en Python pur et
+`bench/compare.py` compare libfrost, NumPy, une classe `Matrix` en Python pur et
 une version Python optimisée à la main (listes natives, `sum(map(mul, ...))`),
 fonction par fonction (`matmul`, `dot`, `add`), et vérifie que les résultats
 sont identiques. Exemple (un seul cœur, `-O3 -flto`, médiane de 3 mesures,
 `matmul` 1000 x 1000) :
 
-| dtype | Python pur | NumPy | libtorch |
+| dtype | Python pur | NumPy | libfrost |
 | --- | ---: | ---: | ---: |
 | int32 | non mesuré (trop lent) | 2 205 ms | 1 430 ms |
 | float64 | non mesuré (trop lent) | 1 346 ms | 996 ms |

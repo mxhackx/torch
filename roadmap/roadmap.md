@@ -1,6 +1,6 @@
 # Roadmap
 
-## Étape 1 : Verrouiller le moteur CPU (libtorch C11)
+## Étape 1 : Verrouiller le moteur CPU (libfrost C11)
 
 - **Parallélisme sûr** : rendre le compteur de références de `storage` atomique (`stdatomic.h`) et ajouter le drapeau `owns_data` pour les vues externes sans copie.
 - **Performance brute** : remplacer le dispatch générique lent sur `tensor_add`, `tensor_dot` et `tensor_matmul` par des fast paths contigus avec pointeurs `restrict`, alignement 64 octets, parallélisme multi-cœur (OpenMP / threads POSIX) et vectorisation SIMD (`-O3 -march=native`).

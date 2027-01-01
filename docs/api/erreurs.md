@@ -1,6 +1,6 @@
 ---
-title: Gérer les erreurs de libtorch en C
-description: Utiliser last_error et clear_error, comprendre les valeurs de retour et la liste des messages d'erreur des fonctions de libtorch.
+title: Gérer les erreurs de libfrost en C
+description: Utiliser last_error et clear_error, comprendre les valeurs de retour et la liste des messages d'erreur des fonctions de libfrost.
 ---
 # Gestion des erreurs
 

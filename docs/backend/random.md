@@ -1,6 +1,6 @@
 ---
-title: Module random de libtorch : générateur xoshiro256** et algorithmes de tirage
-description: Conception du module random de libtorch en C : xoshiro256** initialisé par SplitMix64, état par thread, Box-Muller, tirages sans biais, binomiale, Poisson et choix pondéré.
+title: Module random de libfrost : générateur xoshiro256** et algorithmes de tirage
+description: Conception du module random de libfrost en C : xoshiro256** initialisé par SplitMix64, état par thread, Box-Muller, tirages sans biais, binomiale, Poisson et choix pondéré.
 ---
 # Module random
 

@@ -1,6 +1,6 @@
 ---
-title: Dtypes de libtorch : X-macros et promotion
-description: Les six types d'éléments de libtorch, leur définition unique par X-macro, les règles de promotion et de conversion entre types.
+title: Dtypes de libfrost : X-macros et promotion
+description: Les six types d'éléments de libfrost, leur définition unique par X-macro, les règles de promotion et de conversion entre types.
 ---
 # Types d'éléments
 

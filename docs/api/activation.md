@@ -1,6 +1,6 @@
 ---
-title: Fonctions d'activation avec libtorch : valeur et dérivée en C
-description: Appliquer en C des activations (ReLU, sigmoïde, tanh, GeLU, Leaky ReLU, ELU, softmax, log-softmax) à des tenseurs avec libtorch, avec leur dérivée ou leur produit jacobienne-vecteur.
+title: Fonctions d'activation avec libfrost : valeur et dérivée en C
+description: Appliquer en C des activations (ReLU, sigmoïde, tanh, GeLU, Leaky ReLU, ELU, softmax, log-softmax) à des tenseurs avec libfrost, avec leur dérivée ou leur produit jacobienne-vecteur.
 ---
 # Fonctions d'activation
 

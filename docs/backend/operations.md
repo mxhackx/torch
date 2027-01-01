@@ -1,6 +1,6 @@
 ---
-title: Opérations élément par élément de libtorch : X-macros et moteurs
-description: Conception des opérations binaires, unaires et personnalisées de libtorch en C : listes X-macro, moteurs tensor_elementwise et tensor_unary, calculs entiers sans comportement indéfini.
+title: Opérations élément par élément de libfrost : X-macros et moteurs
+description: Conception des opérations binaires, unaires et personnalisées de libfrost en C : listes X-macro, moteurs tensor_elementwise et tensor_unary, calculs entiers sans comportement indéfini.
 ---
 # Opérations élément par élément
 

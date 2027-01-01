@@ -1,6 +1,6 @@
 ---
 title: Langage tensoriel : vision et feuille de route
-description: Vision d'un langage tensoriel à formes vérifiées dont libtorch serait le runtime : objectifs, syntaxe proposée, état du backend et feuille de route.
+description: Vision d'un langage tensoriel à formes vérifiées dont libfrost serait le runtime : objectifs, syntaxe proposée, état du backend et feuille de route.
 ---
 # Langage tensoriel : vision, conception et feuille de route
 
@@ -330,7 +330,7 @@ void main():
 | Compréhensions de listes | Le type de la variable est écrit : `list_t[int64_t] sq = [x * x for int64_t x in range(10) if x > 2];` |
 | Lambdas | Paramètres et retour typés : `fn_t[int64_t -> int64_t] double = lambda (int64_t x): x * 2;` Règle de capture des variables à définir. |
 | Contrôle de flux | `if` / `elif` / `else`, `while`, `for`, `break`, `continue`. |
-| Exceptions | `error("message")` lève une exception de type `Error`. `try:` / `except Type as e:` / `finally:` les rattrapent ; une exception personnalisée hérite de `Exception` (`class ShapeError(Exception):`). Une erreur de libtorch (`last_error()`) devient une exception dans le code généré. |
+| Exceptions | `error("message")` lève une exception de type `Error`. `try:` / `except Type as e:` / `finally:` les rattrapent ; une exception personnalisée hérite de `Exception` (`class ShapeError(Exception):`). Une erreur de libfrost (`last_error()`) devient une exception dans le code généré. |
 | `with` | `with file_t f = open("a.txt"):` : l'objet fournit `__enter__` et `__exit__`, appelés à l'entrée et à la sortie du bloc, même en cas d'exception. |
 | Décorateurs | `@nom` avant une fonction ou une classe, évalué à la compilation (le langage est compilé d'avance). |
 | `self` | Obligatoire pour lire ou écrire un membre dans une méthode (`self.W`, `self.forward(X)`). Il n'est pas écrit dans la liste des paramètres : son type est la classe, connu du compilateur. Un nom nu désigne seulement une variable locale, un paramètre ou une constante globale. |
@@ -377,7 +377,7 @@ Bibliothèque standard à écrire :
 
 La bibliothèque compile et ses 434 tests passent (`-O3`, AddressSanitizer et UBSan).
 
-| Langage | libtorch | Remarque |
+| Langage | libfrost | Remarque |
 |---|---|---|
 | `A @ B` | `tensor_matmul` | 2 dimensions au plus |
 | `*`, `-` | `tensor_mul`, `tensor_sub` | Formes identiques |
@@ -391,11 +391,11 @@ La bibliothèque compile et ses 434 tests passent (`-O3`, AddressSanitizer et UB
 - **Device :** CPU seulement.
 - **À corriger avant le parallélisme :** compteur de références de `storage` non atomique.
 - **Performances :** mesurées dans `bench/resultats.md`. `tensor_matmul` est 1,1 à 1,5 fois plus rapide que NumPy (sans BLAS) à partir de 200x200 ; `add` et `dot` sont 5 à 50 fois plus lents.
-- **Nom :** `libtorch` est aussi le nom de la distribution C++ de PyTorch.
+- **Nom :** le projet s'appelait `libtorch`, nom aussi utilisé par la distribution C++ de PyTorch ; il a été renommé `frost`.
 
 ## 6. Architecture du frontend
 
-Python : analyse syntaxique, vérification des types et formes, génération de C appelant libtorch.
+Python : analyse syntaxique, vérification des types et formes, génération de C appelant libfrost.
 
 ```c
 tensor_t *xw = tensor_matmul(X, W);

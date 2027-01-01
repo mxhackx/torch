@@ -1,4 +1,4 @@
-# libtorch
+# libfrost
 
 Référence générée à partir des sources : fichiers, dossiers, graphes
 d'inclusion et code annoté.

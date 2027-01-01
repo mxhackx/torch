@@ -1,6 +1,6 @@
 ---
-title: Démarrage rapide avec libtorch (tenseurs en C)
-description: Compiler libtorch, créer un tenseur en C, lire sa forme et ses éléments, et gérer les erreurs : un premier programme complet.
+title: Démarrage rapide avec libfrost (tenseurs en C)
+description: Compiler libfrost, créer un tenseur en C, lire sa forme et ses éléments, et gérer les erreurs : un premier programme complet.
 ---
 # Démarrage rapide
 
@@ -11,7 +11,7 @@ cd api
 make
 ```
 
-La commande produit `api/libtorch.so`.
+La commande produit `api/libfrost.so`.
 
 ## Premier programme
 
@@ -45,7 +45,7 @@ int main(void)
 Depuis la racine du projet, avec le programme dans `demo.c` :
 
 ```sh
-gcc -std=c11 demo.c -Iapi/include -Lapi -ltorch -o demo
+gcc -std=c11 demo.c -Iapi/include -Lapi -lfrost -o demo
 LD_LIBRARY_PATH=api ./demo
 ```
 

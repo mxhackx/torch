@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare libtorch (C), NumPy et la classe Matrix (Python pur), fonction par fonction.
+"""Compare libfrost (C), NumPy et la classe Matrix (Python pur), fonction par fonction.
 
 Chaque dossier de bench/ (matmul/, dot/, add/...) contient :
   bench.c  programme C : ./bench n [f64] -> "ms=<temps> checksum=<contrôle>"

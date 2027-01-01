@@ -1,6 +1,6 @@
 ---
-title: Module activation de libtorch : moteurs élément par élément et par ligne
-description: Conception du module activation de libtorch en C : termes valeur et dérivée, moteur élément par élément, moteur par ligne pour softmax, produit jacobienne-vecteur et stabilité numérique.
+title: Module activation de libfrost : moteurs élément par élément et par ligne
+description: Conception du module activation de libfrost en C : termes valeur et dérivée, moteur élément par élément, moteur par ligne pour softmax, produit jacobienne-vecteur et stabilité numérique.
 ---
 # Module activation
 

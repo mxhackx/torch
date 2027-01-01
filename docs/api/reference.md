@@ -1,6 +1,6 @@
 ---
-title: Référence de l'API C de libtorch
-description: Signatures, paramètres et valeurs de retour des fonctions publiques de libtorch : tensor_new, tensor_get, tensor_numel et les erreurs.
+title: Référence de l'API C de libfrost
+description: Signatures, paramètres et valeurs de retour des fonctions publiques de libfrost : tensor_new, tensor_get, tensor_numel et les erreurs.
 ---
 # Référence de l'API
 

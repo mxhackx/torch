@@ -1,6 +1,6 @@
 ---
-title: Module autograd de libtorch : graphe de calcul, nœuds et comptage de références
-description: Conception du module autograd de libtorch en C : graphe construit à l'exécution, nœud à parents flexibles, constantes en feuilles de rang 0, mode sans gradient par thread et libération itérative.
+title: Module autograd de libfrost : graphe de calcul, nœuds et comptage de références
+description: Conception du module autograd de libfrost en C : graphe construit à l'exécution, nœud à parents flexibles, constantes en feuilles de rang 0, mode sans gradient par thread et libération itérative.
 ---
 # Module autograd
 

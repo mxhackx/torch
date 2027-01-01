@@ -1,6 +1,6 @@
 ---
-title: Architecture de libtorch : modules et choix C
-description: Découpage de libtorch en modules error, storage, tensor, linalg et stats, visibilité des symboles, organisation des headers et système de build.
+title: Architecture de libfrost : modules et choix C
+description: Découpage de libfrost en modules error, storage, tensor, linalg et stats, visibilité des symboles, organisation des headers et système de build.
 ---
 # Architecture
 
@@ -126,7 +126,7 @@ avec `-include src/tensor/include/main.h`.
 
 ## Build et tests
 
-- `make` : `libtorch.so`, optimisée (`-O2`).
+- `make` : `libfrost.so`, optimisée (`-O2`).
 - `make tests_run` : tests Criterion avec AddressSanitizer et UBSan.
 - `make coverage` : couverture avec gcovr.
 

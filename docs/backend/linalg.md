@@ -1,6 +1,6 @@
 ---
-title: Module linalg de libtorch : conception de l'algèbre linéaire
-description: Conception du module linalg de libtorch en C : convention des matrices et du batch, construction de eye et diag, règles de découpage et état d'avancement.
+title: Module linalg de libfrost : conception de l'algèbre linéaire
+description: Conception du module linalg de libfrost en C : convention des matrices et du batch, construction de eye et diag, règles de découpage et état d'avancement.
 ---
 # Module linalg
 

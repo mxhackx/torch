@@ -1,6 +1,6 @@
 ---
-title: Opérations sur les tenseurs avec libtorch : calcul, dtypes et fonctions personnalisées
-description: Additionner, soustraire, multiplier, diviser, élever à une puissance, calculer log, exp et sqrt élément par élément en C avec libtorch, comprendre le dtype du résultat et définir ses propres opérations.
+title: Opérations sur les tenseurs avec libfrost : calcul, dtypes et fonctions personnalisées
+description: Additionner, soustraire, multiplier, diviser, élever à une puissance, calculer log, exp et sqrt élément par élément en C avec libfrost, comprendre le dtype du résultat et définir ses propres opérations.
 ---
 # Opérations sur les tenseurs
 
