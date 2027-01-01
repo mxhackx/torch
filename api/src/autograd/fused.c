@@ -4,9 +4,6 @@
  */
 #include "main.h"
 
-/** @brief Nombre maximal de parents d'une opération fusionnée (nœuds et constantes). */
-#define FUSED_MAX_PARENTS 4
-
 /**
  * @brief Vérifie que des opérandes ne sont pas NULL.
  * @param caller Nom de la fonction publique, pour l'erreur.
@@ -62,13 +59,13 @@ autograd_node_t *autograd_fused(autograd_op_t op, tensor_t *value, uint8_t nnode
                                 autograd_node_t *const *nodes, uint8_t nparams,
                                 const double *params, int reduction)
 {
-    autograd_node_t *parents[FUSED_MAX_PARENTS] = {NULL};
+    autograd_node_t *parents[AUTOGRAD_MAX_PARENTS] = {NULL};
     autograd_node_t *node;
 
     if (!value)
         return NULL;
-    if (nnodes + nparams > FUSED_MAX_PARENTS){
-        set_error("autograd_fused: %u parents, at most %d", (unsigned)(nnodes + nparams), FUSED_MAX_PARENTS);
+    if (nnodes + nparams > AUTOGRAD_MAX_PARENTS){
+        set_error("autograd_fused: %u parents, at most %d", (unsigned)(nnodes + nparams), AUTOGRAD_MAX_PARENTS);
         tensor_release(value);
         return NULL;
     }
