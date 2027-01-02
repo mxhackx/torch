@@ -11,7 +11,7 @@ API tensor_t *linalg_diag(const tensor_t *v, int64_t k);
 API tensor_t *linalg_diagonal(const tensor_t *m, int64_t k);
 API tensor_t *linalg_tril(const tensor_t *m, int64_t k);
 API tensor_t *linalg_triu(const tensor_t *m, int64_t k);
-API tensor_t *linalg_vander(const tensor_t *v, uint64_t n_cols);
+API tensor_t *linalg_vander(const tensor_t *v, uint64_t n_cols, bool increasing);
 
 /* Produits */
 API tensor_t *linalg_outer(const tensor_t *a, const tensor_t *b);
