@@ -5,34 +5,53 @@
 #include "main.h"
 
 /**
- * @brief Écrit une ligne de puissances : v^e pour chaque colonne.
+ * @brief Donne la colonne qui reçoit la puissance e.
+ *
+ * @param e Exposant, de 0 à n_cols - 1.
+ * @param n_cols Nombre de colonnes.
+ * @param increasing true si les puissances croissent avec la colonne.
+ * @return e si increasing, sinon n_cols - 1 - e.
+ */
+static uint64_t vander_column(uint64_t e, uint64_t n_cols, bool increasing)
+{
+    return increasing ? e : n_cols - 1 - e;
+}
+
+/**
+ * @brief Écrit une ligne de puissances par multiplications successives.
  *
  * @param v Tenseur source.
  * @param vander Tenseur résultat, créé avec une dimension de plus.
  * @param indices Indice de l'élément courant de v (ndim valeurs).
- * @param increasing true pour les puissances 0, 1, ..., n_cols - 1 ; false pour
- * n_cols - 1, ..., 0.
+ * @param increasing true pour les puissances 0, 1, ..., n_cols - 1 de gauche à droite ;
+ * false pour l'ordre inverse.
  * @return true si toutes les colonnes ont été écrites, false si apply_op a échoué.
- * @note L'exposant est calculé pour la colonne col : col si increasing, sinon
- * n_cols - 1 - col.
+ * @note La puissance 0 vaut 1 (x^0, calculé par OP_POW) ; chaque puissance e suivante est
+ * la précédente multipliée par x (OP_MUL), comme numpy.vander. Les calculs se font
+ * toujours dans l'ordre croissant des exposants, seule la colonne d'écriture change.
  */
 static bool vander_row(const tensor_t *v, tensor_t *vander, const uint64_t *indices,
     bool increasing)
 {
-    const char *src = storage_const_data(v->storage);
+    const char *x = (const char *)storage_const_data(v->storage) + tensor_byte_offset(v, indices);
     char *dst = storage_data(vander->storage);
     uint64_t out[MAX_NDIM];
     uint64_t n_cols = vander->shape[v->ndim];
-    int64_t exponent;
+    int64_t zero = 0;
+    const char *prev = NULL;
+    char *cur;
 
     memcpy(out, indices, sizeof(uint64_t) * v->ndim);
-    for (uint64_t col = 0; col < n_cols; col++){
-        out[v->ndim] = col;
-        exponent = (int64_t)(increasing ? col : n_cols - 1 - col);
-        if (apply_op("linalg_vander", src + tensor_byte_offset(v, indices), &exponent,
-            v->dtype, DT_INT64, v->dtype, OP_POW,
-            dst + tensor_byte_offset(vander, out), v->dtype, OPK_BINARY))
+    for (uint64_t e = 0; e < n_cols; e++){
+        out[v->ndim] = vander_column(e, n_cols, increasing);
+        cur = dst + tensor_byte_offset(vander, out);
+        if (e == 0 && apply_op("linalg_vander", x, &zero, v->dtype, DT_INT64, v->dtype,
+            OP_POW, cur, v->dtype, OPK_BINARY))
             return false;
+        if (e > 0 && apply_op("linalg_vander", prev, x, v->dtype, v->dtype, v->dtype,
+            OP_MUL, cur, v->dtype, OPK_BINARY))
+            return false;
+        prev = cur;
     }
     return true;
 }
