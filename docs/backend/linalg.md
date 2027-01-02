@@ -40,18 +40,25 @@ la diagonale sort de la matrice.
 | `eye.c` | `linalg_eye` |
 | `diag.c` | `linalg_diag`, `linalg_diagonal`, deux petites fonctions de calcul (`my_min`, `my_max`) et des fonctions `static` pour `k` |
 | `tril.c` | `linalg_tril`, `linalg_triu` et deux fonctions `static` de test d'appartenance (`tri_below`, `tri_above`) plus `tri_build`, commune aux deux |
+| `vander.c` | `linalg_vander` et `vander_row` (une ligne de puissances par valeur, via `apply_op` avec `OP_POW`) |
 | `gauss_jordan.c` | vide pour l'instant |
 | `include/proto.h` | prototypes de toutes les fonctions prévues, écrites ou non |
 | `include/struct.h` | structures du module, vide pour l'instant |
 
 `proto.h` déclare aussi des fonctions qui ne sont pas encore écrites (`inv`,
-`solve`, `qr`, `svd`…) : seules `linalg_eye`, `linalg_diag`, `linalg_diagonal`, `linalg_tril` et `linalg_triu` existent.
+`solve`, `qr`, `svd`…) : seules `linalg_eye`, `linalg_diag`, `linalg_diagonal`, `linalg_tril`, `linalg_triu` et `linalg_vander` existent.
 
 **Triangulaires.** `tril` et `triu` partagent `tri_build` : un tenseur créé à zéro, puis
 copie des éléments gardés en parcourant tout le tenseur avec `tensor_next_index`. Seuls les
 deux derniers indices décident, donc le batch et les entrées non contiguës marchent sans
 cas particulier. La comparaison `j - i <= k` se fait en non signé par cas de signe, pour
 qu'aucune valeur de `k` (même `INT64_MIN`) ne déborde.
+
+**Vandermonde.** Le résultat a une dimension de plus que `v` ; on parcourt `v` avec
+`tensor_next_index(v, ...)` et, pour chaque élément, on recopie ses indices puis on ajoute
+l'indice de colonne pour obtenir l'offset de sortie. La puissance passe par `apply_op`
+(`OP_POW`), qui fixe le dtype du résultat. Piège évité : les offsets de `v` et du résultat
+ne se mélangent pas, leurs strides diffèrent.
 
 ## Erreurs
 
@@ -61,5 +68,5 @@ quel.
 
 ## Tests
 
-`test_linalg_eye.c`, `test_linalg_diag.c`, `test_linalg_diagonal.c`, `test_linalg_diag_k.c` et `test_linalg_tril.c` (18 tests, dont un comparé à NumPy) couvrent les dtypes, les matrices
+`test_linalg_eye.c`, `test_linalg_diag.c`, `test_linalg_diagonal.c`, `test_linalg_diag_k.c` et `test_linalg_tril.c` (18 tests, dont un comparé à NumPy) et `test_linalg_vander.c` (9 tests comparés à NumPy) couvrent les dtypes, les matrices
 carrées et rectangulaires, le batch, une entrée non contiguë et les erreurs.

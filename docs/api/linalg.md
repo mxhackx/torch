@@ -51,6 +51,7 @@ int main(void)
 | `linalg_diagonal(tensor, k)` | Diagonale `k` de chaque matrice d'un tenseur (batch) |
 | `linalg_tril(tensor, k)` | Partie triangulaire inférieure : garde la diagonale `k` et en dessous |
 | `linalg_triu(tensor, k)` | Partie triangulaire supérieure : garde la diagonale `k` et au-dessus |
+| `linalg_vander(v, n_cols, increasing)` | Matrice de Vandermonde : les puissances de chaque valeur de `v` |
 
 ### linalg_eye
 
@@ -114,6 +115,22 @@ tensor_t *linalg_triu(const tensor_t *tensor, int64_t k);
   donne `[0 1 2; 0 0 5; 0 0 0]`. Le masque causal d'un transformer est
   `tril` d'une matrice de 1.
 
+### linalg_vander
+
+```c
+tensor_t *linalg_vander(const tensor_t *v, uint64_t n_cols, bool increasing);
+```
+
+- Pour chaque valeur `x` de `v`, une ligne de `n_cols` puissances : `x^0, x^1, ...,
+  x^(n_cols-1)` si `increasing`, l'ordre inverse sinon (ordre de `numpy.vander`).
+- `n_cols` est le degré du polynôme + 1 : avec `n_cols` égal à `n` la matrice est carrée
+  (interpolation), plus petit elle sert à une régression polynomiale.
+- `v` de forme `(..., n)` donne `(..., n, n_cols)` : chaque vecteur du lot a sa matrice.
+- Le dtype de `v` est conservé ; pour un entier le résultat est exact tant qu'il tient
+  dans le dtype (aucune détection de débordement).
+- `n_cols = 0` et un vecteur vide sont permis et donnent un tenseur vide.
+- Exemple, `v = [2, 3, 5]`, `n_cols = 3`, croissant : `[1 2 4; 1 3 9; 1 5 25]`.
+
 ## Erreurs
 
 | Message | Cause |
@@ -123,6 +140,8 @@ tensor_t *linalg_triu(const tensor_t *tensor, int64_t k);
 | `linalg_diag: ndim must be 1 or 2` | 3 dimensions ou plus |
 | `linalg_diag: k is too large` | `n + \|k\|` dépasse la capacité d'un `uint64_t` |
 | `linalg_diagonal: ndim must be greater or equal to 2` | moins de 2 dimensions |
+| `linalg_vander: ndim must be greater or equal to 1` | `v` est un scalaire |
+| `linalg_vander: ndim is equal to MAX_NDIM, ...` | pas de place pour la dimension des colonnes |
 | `linalg_tril: ndim must be greater or equal to 2` | moins de 2 dimensions (idem pour `linalg_triu`) |
 | `linalg_tril: ...` | tenseur `NULL` ou incohérent : message de `tensor_usable` (idem pour `linalg_triu`) |
 

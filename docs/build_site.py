@@ -182,7 +182,7 @@ def render(source, meta, body):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="{up}assets/favicon.svg">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:locale" content="fr_FR">
@@ -194,7 +194,7 @@ def render(source, meta, body):
 <style>{CSS}</style>
 </head>
 <body>
-<header><nav aria-label="Principale"><ul>{nav}</ul></nav></header>
+<header><img src="{up}assets/logo.svg" alt="Logo {SITE_NAME}" width="56" height="56"><nav aria-label="Principale"><ul>{nav}</ul></nav></header>
 <main>
 {body}
 </main>
@@ -215,6 +215,9 @@ def main():
         meta = dict(line.split(": ", 1) for line in front.strip().split("\n"))
         render(source, meta, markdown(content))
         urls.append(url_of(source))
+    (OUT / "assets").mkdir(parents=True, exist_ok=True)
+    for asset in (ROOT / "assets").glob("*.svg"):
+        (OUT / "assets" / asset.name).write_bytes(asset.read_bytes())
     entries = "".join(f"<url><loc>{u}</loc></url>\n" for u in urls)
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

@@ -1,5 +1,6 @@
 PROJECT_NAME           = lib$(NAME)
 PROJECT_BRIEF          = "Tenseurs en C11"
+PROJECT_LOGO           = assets/logo.svg
 OUTPUT_LANGUAGE        = French
 OUTPUT_DIRECTORY       = build/doxygen
 INPUT                  = doxygen_main.md ../api/include ../api/src
