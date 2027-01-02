@@ -40,13 +40,14 @@ la diagonale sort de la matrice.
 | `eye.c` | `linalg_eye` |
 | `diag.c` | `linalg_diag`, `linalg_diagonal`, deux petites fonctions de calcul (`my_min`, `my_max`) et des fonctions `static` pour `k` |
 | `tril.c` | `linalg_tril`, `linalg_triu` et deux fonctions `static` de test d'appartenance (`tri_below`, `tri_above`) plus `tri_build`, commune aux deux |
+| `outer.c` | `linalg_outer`, `outer_row` (une ligne du résultat) et `outer_check` (validation des opérandes) |
 | `vander.c` | `linalg_vander`, `vander_row` (une ligne de puissances par valeur) et `vander_column` |
 | `gauss_jordan.c` | vide pour l'instant |
 | `include/proto.h` | prototypes de toutes les fonctions prévues, écrites ou non |
 | `include/struct.h` | structures du module, vide pour l'instant |
 
 `proto.h` déclare aussi des fonctions qui ne sont pas encore écrites (`inv`,
-`solve`, `qr`, `svd`…) : seules `linalg_eye`, `linalg_diag`, `linalg_diagonal`, `linalg_tril`, `linalg_triu` et `linalg_vander` existent.
+`solve`, `qr`, `svd`…) : seules `linalg_eye`, `linalg_diag`, `linalg_diagonal`, `linalg_tril`, `linalg_triu` et `linalg_vander` et `linalg_outer` existent.
 
 **Triangulaires.** `tril` et `triu` partagent `tri_build` : un tenseur créé à zéro, puis
 copie des éléments gardés en parcourant tout le tenseur avec `tensor_next_index`. Seuls les
@@ -63,6 +64,14 @@ l'indice de colonne pour obtenir l'offset de sortie. La puissance 0 passe par `a
 dans l'ordre croissant, seule la colonne d'écriture dépend de `increasing`. Piège évité : les offsets de `v` et du résultat
 ne se mélangent pas, leurs strides diffèrent.
 
+**Produit extérieur.** `linalg_outer` parcourt les éléments de `a` avec `tensor_next_index` ;
+pour chacun, `outer_row` écrit toute la ligne `a[..., i] * b[..., j]` avec `apply_op`
+(`OP_MUL`), donc le dtype promu, les entrées non contiguës et tous les dtypes sont gérés
+sans code par type. Les indices de `a`, de `b` et du résultat sont construits séparément :
+leurs dernières dimensions et leurs strides diffèrent. Mesure : 16 ms pour 2000 x 2000 en
+`float64`, contre 4,3 ms pour NumPy et 3,6 ms pour PyTorch ; une boucle typée (comme le bloc
+rapide de `vander`) comblerait l'écart.
+
 ## Erreurs
 
 Chaque fonction vérifie ses arguments avant de créer quoi que ce soit, avec un
@@ -71,5 +80,5 @@ quel.
 
 ## Tests
 
-`test_linalg_eye.c`, `test_linalg_diag.c`, `test_linalg_diagonal.c`, `test_linalg_diag_k.c` et `test_linalg_tril.c` (18 tests, dont un comparé à NumPy) et `test_linalg_vander.c` (9 tests comparés à NumPy) couvrent les dtypes, les matrices
+`test_linalg_eye.c`, `test_linalg_diag.c`, `test_linalg_diagonal.c`, `test_linalg_diag_k.c` et `test_linalg_tril.c` (18 tests, dont un comparé à NumPy) `test_linalg_vander.c` (9 tests comparés à NumPy) et `test_linalg_outer.c` (9 tests, dont des lots comparés à NumPy) couvrent les dtypes, les matrices
 carrées et rectangulaires, le batch, une entrée non contiguë et les erreurs.

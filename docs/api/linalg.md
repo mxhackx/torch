@@ -52,6 +52,7 @@ int main(void)
 | `linalg_tril(tensor, k)` | Partie triangulaire inférieure : garde la diagonale `k` et en dessous |
 | `linalg_triu(tensor, k)` | Partie triangulaire supérieure : garde la diagonale `k` et au-dessus |
 | `linalg_vander(v, n_cols, increasing)` | Matrice de Vandermonde : les puissances de chaque valeur de `v` |
+| `linalg_outer(a, b)` | Produit extérieur : `resultat[i][j] = a[i] * b[j]`, par lot |
 
 ### linalg_eye
 
@@ -115,6 +116,24 @@ tensor_t *linalg_triu(const tensor_t *tensor, int64_t k);
   donne `[0 1 2; 0 0 5; 0 0 0]`. Le masque causal d'un transformer est
   `tril` d'une matrice de 1.
 
+### linalg_outer
+
+```c
+tensor_t *linalg_outer(const tensor_t *a, const tensor_t *b);
+```
+
+- Pour deux vecteurs `a` (m éléments) et `b` (n éléments), renvoie la matrice `m x n` dont
+  l'élément `[i][j]` vaut `a[i] * b[j]`. Elle est de rang 1.
+- Avec des lots, `a` de forme `(..., m)` et `b` de forme `(..., n)` donnent `(..., m, n)` :
+  chaque paire de vecteurs a sa matrice. Les dimensions de tête doivent être identiques
+  (pas de diffusion).
+- Le dtype du résultat est le dtype promu de `a` et `b` (`int32` et `float64` donnent
+  `float64`). Pour un entier, le produit est exact tant qu'il tient dans le dtype.
+- Un vecteur vide est permis : `m = 0` ou `n = 0` donne un tenseur vide.
+- Exemple, `a = [1, 2, 3]`, `b = [10, 20]` : `[10 20; 20 40; 30 60]`.
+- Utile pour le gradient d'une couche linéaire (`outer(grad_y, x)`) et les matrices de
+  covariance.
+
 ### linalg_vander
 
 ```c
@@ -141,6 +160,10 @@ tensor_t *linalg_vander(const tensor_t *v, uint64_t n_cols, bool increasing);
 | `linalg_diag: k is too large` | `n + \|k\|` dépasse la capacité d'un `uint64_t` |
 | `linalg_diagonal: ndim must be greater or equal to 2` | moins de 2 dimensions |
 | `linalg_vander: ndim must be greater or equal to 1` | `v` est un scalaire |
+| `linalg_outer: ndim must be greater or equal to 1` | `a` ou `b` est un scalaire |
+| `linalg_outer: a and b must have the same batch shape` | nombre de dimensions ou dimensions de tête différents |
+| `linalg_outer: ndim is equal to MAX_NDIM, ...` | pas de place pour la dimension du résultat |
+| `linalg_outer: cannot promote the dtypes of a and b` | dtypes sans type commun |
 | `linalg_vander: ndim is equal to MAX_NDIM, ...` | pas de place pour la dimension des colonnes |
 | `linalg_tril: ndim must be greater or equal to 2` | moins de 2 dimensions (idem pour `linalg_triu`) |
 | `linalg_tril: ...` | tenseur `NULL` ou incohérent : message de `tensor_usable` (idem pour `linalg_triu`) |
