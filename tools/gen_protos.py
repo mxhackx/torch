@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Génère PROTOTYPES.h à la racine : tous les prototypes, types et enums du projet.
 
-Le fichier est obtenu en passant les main.h de chaque module (et ceux de cuddle)
+Le fichier est obtenu en passant les main.h de chaque module
 dans le préprocesseur : les listes X-macro (.def) sont donc développées en vraies
 déclarations. Les lignes venant de la libc sont écartées. Ce fichier sert de
 référence à lire ; il n'est pas destiné à être inclus.
 
-Usage : python3 tools/gen_protos.py [--cuddle ../cuddle] (depuis la racine)
+Usage : python3 tools/gen_protos.py (depuis la racine)
 """
 import argparse
 import re
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = ["storage", "tensor", "linalg", "stats", "random", "proba", "activation",
-           "loss", "autograd", "optim", "layers", "cnn", "nn", "models"]
+           "loss", "autograd", "optim", "layers", "cnn", "nn", "models", "cuddle"]
 MARK = re.compile(r'^# (\d+) "([^"]*)"')
 
 
@@ -75,8 +75,7 @@ def section(title, lines):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cuddle", default=str(ROOT.parent / "G-AIA-200-COT-2-1-cuddle-29"))
-    args = ap.parse_args()
+    ap.parse_args()
     api = ROOT / "api"
     out = ['/**', ' * @file', ' * @brief Tous les prototypes du projet, à lire : généré par tools/gen_protos.py.',
            ' *', ' * Ne pas modifier à la main et ne pas inclure. Les listes .def sont développées.',
@@ -87,10 +86,6 @@ def main():
         out += section(f"Module {mod}", project_lines(text, str(api / "src" / mod)))
     out += section("Modules d'erreur et communs", project_lines(
         preprocess('#include "include/main.h"\n', [api, api / "include", api / "src"]), str(api / "include")))
-    cud = Path(args.cuddle)
-    if (cud / "include/cuddle.h").exists():
-        text = preprocess('#include "cuddle.h"\n', [cud / "include", api / "include", api / "src"])
-        out += section("cuddle (tables de données)", project_lines(text, str(cud / "include")))
     planned = (ROOT / "tools/protos_phases.txt").read_text()
     out += [planned, ""]
     (ROOT / "PROTOTYPES.h").write_text("\n".join(out))

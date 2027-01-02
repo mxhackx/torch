@@ -1,0 +1,16 @@
+/**
+ * @file
+ * @brief Liste unique des comparaisons d'un filtre (X-macro).
+ *
+ * `CMP(ID, opérateur C)` : DF_<ID> est la constante de cmp_op_t, l'opérateur est celui
+ * qu'on applique au signe d'une comparaison (-1, 0 ou 1) et à 0. Le fichier est inclus
+ * plusieurs fois : l'appelant définit CMP avant l'inclusion.
+ */
+/** @cond */
+CMP(EQ, ==)
+CMP(NE, !=)
+CMP(LT, <)
+CMP(LE, <=)
+CMP(GT, >)
+CMP(GE, >=)
+/** @endcond */

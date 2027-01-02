@@ -21,6 +21,7 @@ torch/
 │   │   ├── cnn/        convolutions et pooling (structure posée)
 │   │   ├── nn/         réseaux séquentiels et entraînement (structure posée)
 │   │   ├── models/     20 modèles à la scikit-learn (structure posée)
+│   │   ├── cuddle/     tables de données en colonnes typées (CSV, filtres, groupby, pont avec tensor)
 │   │   ├── proba/      probabilités, combinatoire et lois (51 fonctions)
 │   │   ├── activation/ fonctions d'activation et dérivées (9 activations)
 │   │   ├── optim/      optimiseurs (structure posée, 30 prévus)
@@ -29,6 +30,7 @@ torch/
 │   │       (chaque module a son dossier include/)
 │   ├── tests/src/      tests Criterion
 │   └── Makefile
+├── examples/           programmes d'exemple (cuddle_train.c)
 ├── bench/              comparaison C / NumPy / Matrix (compare.py, un dossier par fonction)
 ├── roadmap/            feuille de route du projet (roadmap.md)
 ├── docs/               documentation et site
@@ -74,6 +76,7 @@ La documentation est dans `docs/` (voir `docs/README.md`) :
 - `docs/build_site.py` : générateur du site statique (Python, sans dépendance
   ni JavaScript) ;
 - `docs/Doxyfile` : configuration Doxygen ;
+- `docs/assets/` : logo et favicon (SVG) du README, du site et de Doxygen ;
 - `make` dans `docs/` génère le tout dans `docs/build/`.
 
 Quand le code change, mettre à jour les pages concernées.

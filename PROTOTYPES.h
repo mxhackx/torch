@@ -1608,14 +1608,10 @@ _Bool model_check_input(const char *caller, const model_t *model, const tensor_t
 _Bool model_set_attr(model_t *model, size_t index, tensor_t *value);
 
 /* ========================================================================
- * Modules d'erreur et communs
+ * Module cuddle
  * ======================================================================== */
 
-/* ========================================================================
- * cuddle (tables de données)
- * ======================================================================== */
-
-/* --- cuddle_struct.h --- */
+/* --- include/struct.h --- */
 
 typedef int col_type_t;
 typedef enum cmp_op { DF_EQ, DF_NE, DF_LT, DF_LE, DF_GT, DF_GE, DF_CMP_COUNT } cmp_op_t;
@@ -1633,55 +1629,57 @@ typedef struct dataframe {
   column_t *cols;
 } dataframe_t;
 
-/* --- cuddle_proto.h --- */
+/* --- include/proto.h --- */
 
-const char *df_last_error(void);
-dataframe_t *df_read_csv(const char *path, char sep);
-_Bool df_write_csv(const dataframe_t *df, const char *path, char sep);
-void df_free(dataframe_t *df);
-int df_column_index(const dataframe_t *df, const char *name);
-const tensor_t *df_column_tensor(const dataframe_t *df, const char *name);
-dataframe_t *df_copy(const dataframe_t *df);
-_Bool df_get_int(const dataframe_t *df, size_t row, const char *column, int64_t *out);
-_Bool df_get_float(const dataframe_t *df, size_t row, const char *column, double *out);
-const char *df_get_string(const dataframe_t *df, size_t row, const char *column);
-_Bool df_is_null(const dataframe_t *df, size_t row, const char *column);
-dataframe_t *df_head(const dataframe_t *df, size_t n);
-dataframe_t *df_tail(const dataframe_t *df, size_t n);
-dataframe_t *df_filter(const dataframe_t *df, const tensor_t *mask);
-dataframe_t *df_sort(const dataframe_t *df, const char *column, _Bool ascending);
-tensor_t *df_where_num(const dataframe_t *df, const char *column, cmp_op_t op, double value);
-tensor_t *df_where_str(const dataframe_t *df, const char *column, cmp_op_t op, const char *value);
-tensor_t *df_mask_and(const tensor_t *a, const tensor_t *b);
-tensor_t *df_mask_or(const tensor_t *a, const tensor_t *b);
-tensor_t *df_mask_not(const tensor_t *a);
-dataframe_t *df_select(const dataframe_t *df, const char *const *names, size_t n);
-dataframe_t *df_drop(const dataframe_t *df, const char *const *names, size_t n);
-dataframe_t *df_with_column(const dataframe_t *df, const char *name, const tensor_t *values);
-dataframe_t *df_astype(const dataframe_t *df, const char *column, col_type_t type);
-dataframe_t *df_apply(const dataframe_t *df, const char *column, double (*f)(double));
-dataframe_t *df_dropna(const dataframe_t *df);
-dataframe_t *df_fillna_num(const dataframe_t *df, const char *column, double value);
-dataframe_t *df_fillna_str(const dataframe_t *df, const char *column, const char *value);
-dataframe_t *df_groupby(const dataframe_t *df, const char *key, const char *const *values, size_t n,
-                        agg_kind_t agg);
-dataframe_t *df_unique(const dataframe_t *df, const char *column);
-dataframe_t *df_value_counts(const dataframe_t *df, const char *column);
-dataframe_t *df_describe(const dataframe_t *df);
-dataframe_t *df_corr(const dataframe_t *df);
-void df_info(const dataframe_t *df);
-void df_print(const dataframe_t *df, size_t n);
-tensor_t *df_to_tensor(const dataframe_t *df, const char *const *names, size_t n, dtype_t dtype);
-dataframe_t *df_from_tensor(const tensor_t *t, const char *const *names);
-_Bool df_split_xy(const dataframe_t *df, const char *target, tensor_t **x, dtype_t x_dtype,
-                  tensor_t **y, dtype_t y_dtype);
+API dataframe_t *df_read_csv(const char *path, char sep);
+API _Bool df_write_csv(const dataframe_t *df, const char *path, char sep);
+API void df_free(dataframe_t *df);
+API int df_column_index(const dataframe_t *df, const char *name);
+API const tensor_t *df_column_tensor(const dataframe_t *df, const char *name);
+API dataframe_t *df_copy(const dataframe_t *df);
+API _Bool df_get_int(const dataframe_t *df, size_t row, const char *column, int64_t *out);
+API _Bool df_get_float(const dataframe_t *df, size_t row, const char *column, double *out);
+API const char *df_get_string(const dataframe_t *df, size_t row, const char *column);
+API _Bool df_is_null(const dataframe_t *df, size_t row, const char *column);
+API dataframe_t *df_head(const dataframe_t *df, size_t n);
+API dataframe_t *df_tail(const dataframe_t *df, size_t n);
+API dataframe_t *df_filter(const dataframe_t *df, const tensor_t *mask);
+API dataframe_t *df_sort(const dataframe_t *df, const char *column, _Bool ascending);
+API tensor_t *df_where_num(const dataframe_t *df, const char *column, cmp_op_t op, double value);
+API tensor_t *df_where_str(const dataframe_t *df, const char *column, cmp_op_t op,
+                           const char *value);
+API tensor_t *df_mask_and(const tensor_t *a, const tensor_t *b);
+API tensor_t *df_mask_or(const tensor_t *a, const tensor_t *b);
+API tensor_t *df_mask_not(const tensor_t *a);
+API dataframe_t *df_select(const dataframe_t *df, const char *const *names, size_t n);
+API dataframe_t *df_drop(const dataframe_t *df, const char *const *names, size_t n);
+API dataframe_t *df_with_column(const dataframe_t *df, const char *name, const tensor_t *values);
+API dataframe_t *df_astype(const dataframe_t *df, const char *column, col_type_t type);
+API dataframe_t *df_apply(const dataframe_t *df, const char *column, double (*f)(double));
+API dataframe_t *df_dropna(const dataframe_t *df);
+API dataframe_t *df_fillna_num(const dataframe_t *df, const char *column, double value);
+API dataframe_t *df_fillna_str(const dataframe_t *df, const char *column, const char *value);
+API dataframe_t *df_groupby(const dataframe_t *df, const char *key, const char *const *values,
+                            size_t n, agg_kind_t agg);
+API dataframe_t *df_unique(const dataframe_t *df, const char *column);
+API dataframe_t *df_value_counts(const dataframe_t *df, const char *column);
+API dataframe_t *df_describe(const dataframe_t *df);
+API dataframe_t *df_corr(const dataframe_t *df);
+API void df_info(const dataframe_t *df);
+API void df_print(const dataframe_t *df, size_t n);
+API tensor_t *df_to_tensor(const dataframe_t *df, const char *const *names, size_t n,
+                           dtype_t dtype);
+API dataframe_t *df_from_tensor(const tensor_t *t, const char *const *names);
+API _Bool df_split_xy(const dataframe_t *df, const char *target, tensor_t **x, dtype_t x_dtype,
+                      tensor_t **y, dtype_t y_dtype);
+char *df_strdup(const char *s);
+int text_casecmp(const char *a, const char *b);
 size_t csv_split_line(char *line, char sep, char **fields, size_t max);
 _Bool cell_is_null(const char *s);
 _Bool cell_is_bool(const char *s);
 _Bool cell_is_int(const char *s);
 _Bool cell_is_float(const char *s);
 col_type_t csv_infer_type(char *const *cells, size_t n);
-void df_error(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 _Bool column_init(column_t *c, const char *name, col_type_t type, size_t n);
 void column_free(column_t *c);
 _Bool column_set_null(column_t *c, size_t row, size_t nrows);
@@ -1706,6 +1704,10 @@ double agg_run(const column_t *c, const size_t *idx, size_t from, size_t to, agg
 _Bool column_missing(const column_t *c, size_t row);
 _Bool column_set_number(column_t *c, size_t row, double value);
 int column_compare(const column_t *c, size_t i, size_t j);
+
+/* ========================================================================
+ * Modules d'erreur et communs
+ * ======================================================================== */
 
 /* ========================================================================
  * PLANIFIÉ — Phase 3 : vision par ordinateur (module vision, pas encore codé)

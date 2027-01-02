@@ -16,6 +16,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 - [Fonctions d'activation](api/activation.md) : valeur, dérivée et produit jacobienne-vecteur.
 - [Probabilités](api/proba.md) : événements, combinatoire, lois et ajustements.
 - [Fonctions de perte](api/loss.md) : pertes et gradients, réductions et erreurs.
+- [Tables de données](api/cuddle.md) : lire un CSV, filtrer, trier, grouper et passer aux tenseurs.
 - [Référence des fonctions](api/reference.md) : signatures et comportements.
 - [Gestion des erreurs](api/erreurs.md) : lire et comprendre les messages.
 
@@ -30,6 +31,7 @@ Elle gère jusqu'à 8 dimensions et 6 types d'éléments.
 - [Module activation](backend/activation.md) : moteurs élément par élément et par ligne.
 - [Module proba](backend/proba.md) : comptage, fonctions incomplètes et quantiles.
 - [Module loss](backend/loss.md) : paires valeur et gradient, moteurs par élément, par ligne et par étiquette.
+- [Module cuddle](backend/cuddle.md) : colonnes portées par des tenseurs, types générés, tri stable.
 - [Module storage](backend/storage.md) : mémoire et compteur de références.
 - [Types d'éléments](backend/dtype.md) : dtypes et promotion.
 - [Module error](backend/error.md) : messages d'erreur par thread.

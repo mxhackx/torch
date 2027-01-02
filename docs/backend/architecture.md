@@ -14,8 +14,11 @@ description: Découpage de libfrost en modules error, storage, tensor, linalg et
 | [linalg](linalg.md) | Algèbre linéaire : matrices et batch | tensor, storage, error |
 | [stats](stats.md) | Statistiques le long d'un axe : moyennes, quantiles, moments, corrélation | tensor, storage, error |
 | [random](random.md) | Générateur xoshiro256** et tirages de tenseurs | tensor, error |
-| loss | Fonctions de perte (squelette : types et prototypes prévus) | tensor, stats |
-| autograd | Graphe de calcul et rétropropagation (squelette : nœud `autograd_node_t`) | tensor |
+| [proba](proba.md) | Probabilités, combinatoire et lois | tensor, error |
+| [activation](activation.md) | Fonctions d'activation et dérivées | tensor, error |
+| [loss](loss.md) | Fonctions de perte et gradients | tensor, stats |
+| [autograd](autograd.md) | Graphe de calcul et rétropropagation | tensor, loss, activation |
+| [cuddle](cuddle.md) | Tables de données en colonnes typées, pont avec les tenseurs | tensor, error |
 
 Les [types d'éléments](dtype.md) font partie du module tensor.
 

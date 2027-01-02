@@ -35,9 +35,10 @@ tout langage capable de charger une bibliothèque C (Python via `ctypes`, Rust, 
 | `layers`, `nn` | `torch.nn` (`Linear`, `Sequential`...) |
 | `cnn` | `torch.nn` (`Conv2d`, `MaxPool2d`...) |
 | `models` | scikit-learn |
+| `cuddle` | pandas (`read_csv`, `DataFrame`, `groupby`...) |
 
 À l'état actuel, `tensor`, `random`, `stats` (en partie), `proba`, `activation`, `loss` et
-`autograd` sont écrits et testés ; `optim`, `layers`, `cnn`, `nn` et `models` ont leur
+`autograd` et `cuddle` sont écrits et testés ; `optim`, `layers`, `cnn`, `nn` et `models` ont leur
 structure posée, leur code reste à écrire.
 
 **À quoi ça sert**
@@ -141,6 +142,23 @@ Les prototypes, les listes `.def` et les types sont posés, le code reste à éc
 - `nn` : réseau séquentiel, perceptron multicouche, `nn_fit`, sauvegarde ;
 - `models` : 20 modèles à la scikit-learn (régressions, SVM, arbres, forêts,
   k plus proches voisins, k-means, PCA...) avec `model_fit` et `model_predict`.
+
+### Tables de données (`cuddle`)
+
+Un dataframe en colonnes typées, branché sur les tenseurs : chaque colonne numérique est un
+`tensor_t` 1D contigu, donc utilisable sans copie par `stats`, `autograd` ou les modèles.
+
+- **Lecture et écriture de CSV** avec déduction des types (`bool`, `int64`, `float64`, texte),
+  guillemets et valeurs manquantes : `df_read_csv`, `df_write_csv` ;
+- **lignes et colonnes** : `df_head`, `df_tail`, `df_filter`, `df_sort` (tri stable),
+  `df_where_num`, `df_select`, `df_drop`, `df_astype`, `df_apply` ;
+- **manquants** : `df_dropna`, `df_fillna_num`, `df_fillna_str` ;
+- **analyse** : `df_groupby`, `df_unique`, `df_value_counts`, `df_describe`, `df_corr` ;
+- **pont avec les tenseurs** : `df_to_tensor`, `df_from_tensor`, `df_split_xy`.
+
+`examples/cuddle_train.c` lit un CSV, nettoie les données et entraîne une régression linéaire
+avec l'autograd. Sur 1 000 000 de lignes, `df_read_csv` prend environ 440 ms (`csv.reader`
+de Python seul : 630 ms).
 
 ### Types d'éléments
 
@@ -289,7 +307,7 @@ make tests_run    # lancer les tests
 make coverage     # couverture, avec gcovr
 ```
 
-Les 742 tests passent (couverture : 95 % des lignes).
+Les 768 tests passent (couverture : 95 % des lignes).
 
 ## Problèmes connus
 
@@ -317,10 +335,12 @@ api/
 │   ├── cnn/        convolutions et pooling (structure posée)
 │   ├── nn/         réseaux séquentiels et entraînement (structure posée)
 │   ├── models/     20 modèles à la scikit-learn (structure posée)
+│   ├── cuddle/     tables de données en colonnes typées (CSV, filtres, groupby)
 │   ├── proba/      probabilités, combinatoire et lois (51 fonctions)
 │   ├── loss/       fonctions de perte et gradients (29 pertes)
 │   └── autograd/   graphe de calcul (nœuds, feuilles, références, 27 opérations, 38 opérations fusionnées, rétropropagation)
 └── tests/src/      tests
+examples/           programmes d'exemple (cuddle_train.c)
 bench/              comparaison avec NumPy et une classe Python pure
 roadmap/            feuille de route du projet
 docs/               documentation et site
